@@ -1,0 +1,5 @@
+id,user_id,workflow,model,input_tokens,output_tokens,cost_usd,cost_pkr,latency_ms,status,error_code,error_message,created_at
+dff08f27-14f7-4d78-ae9b-2e86940aef3e,eb9a8228-cf1d-43f8-b589-50776c1bf0f5,opportunity-matches,qwen36-35b-a3b,,,,,12260,success,,,2026-11-28 20:42:01.458925+00
+3f8219b6-4aca-4e7b-a8ea-8fa3e516a4b3,eb9a8228-cf1d-43f8-b589-50776c1bf0f5,opportunity-matches,qwen36-35b-a3b,,,,,8392,success,,,2026-11-28 20:43:04.943426+00
+06ded267-38c3-4acc-af2e-806d0390e871,eb9a8228-cf1d-43f8-b589-50776c1bf0f5,opportunity-matches,qwen36-35b-a3b,,,,,9940,success,,,2026-11-28 20:43:18.756247+00
+8d9cefc0-17d3-4ebb-a8f0-c9ffb5a662af,eb9a8228-cf1d-43f8-b589-50776c1bf0f5,opportunity-matches,qwen36-35b-a3b,,,,,6751,success,,,2026-11-28 20:43:28.845893+00
