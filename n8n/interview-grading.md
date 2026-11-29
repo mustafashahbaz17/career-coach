@@ -121,8 +121,12 @@ that hadn't run, so the retry crashed. The retry now checks `$('Check answer').i
 **Not run yet (honestly):**
 - **With the real course model.** The fake model always returns valid JSON in the right shape, so grading
   quality and how often the real model needs the retry aren't measured yet. To do on Mustafa's own n8n with
-  `CC Model`: cases 1, 6, 9, 10, 13, and Wasit's 20-answer grading test set (`interview-grading` tab), comparing
-  the band to the expected band.
+  `CC Model`: Wasit's 20-answer A10 set (sheet "A10 test sets", tab `interview-grading`; copied to
+  `n8n/tests/interview-grading/a10_cases.json`). Run `python3 n8n/tests/interview-grading/run_a10.py`: it creates
+  a practice session per case in the builder's **test** Supabase, sends each answer to the builder's n8n, applies
+  the sheet's pass rule (band matches and each criterion within 1 point) and writes
+  `a10_interview_grading_results.csv` to paste into the sheet's "actual" columns. The runner itself was checked
+  end to end against the local n8n (20 calls, results file written, test sessions deleted afterwards).
 - **On the engine's n8n version.** Tested on n8n 2.49.8; node versions match the team's other workflows
   (Webhook 2, Execute Workflow 1.2, OpenAI 2.1, HTTP Request 4.2, Code 2).
 

@@ -98,14 +98,15 @@ class H(BaseHTTPRequestHandler):
                     "usage": {"input_tokens": 850, "output_tokens": 180, "total_tokens": 1030}})
             m = re.match(r"/rest/v1/(\w+)$", u.path)
             if m:
-                t = m.group(1); rows = b if isinstance(b, list) else [b]
+                t = m.group(1); rows = b if isinstance(b, list) else [b]; created = []
                 for r in rows:
                     if t == "interview_answers" and any(a["session_id"] == r["session_id"] and a["question_index"] == r["question_index"] for a in DB[t]):
                         return self.send(409, {"code": "23505", "message": "duplicate key value violates unique constraint"})
                     if t == "ai_runs" and r.get("status") not in ("success", "failed", "refused", "limit_reached"):
                         return self.send(400, {"code": "23514", "message": "bad status"})
-                    r = {"id": str(uuid.uuid4()), **r}; DB.setdefault(t, []).append(r)
-                return self.send(201, rows if "return=representation" in (self.headers.get("prefer") or "") else None)
+                    r = {"id": str(uuid.uuid4()), "status": "in_progress", **r} if t == "interview_sessions" else {"id": str(uuid.uuid4()), **r}
+                    DB.setdefault(t, []).append(r); created.append(r)
+                return self.send(201, created if "return=representation" in (self.headers.get("prefer") or "") else None)
         self.send(404, {"error": "not mocked " + u.path})
     def do_PATCH(self):
         u = urlparse(self.path); q = parse_qs(u.query); b = self.body()
@@ -116,6 +117,18 @@ class H(BaseHTTPRequestHandler):
                 for r in hit: r.update(b)
                 return self.send(204)
         self.send(404, {"error": "not mocked"})
+
+def do_DELETE(self):
+    u = urlparse(self.path); q = parse_qs(u.query)
+    with LOCK:
+        m = re.match(r"/rest/v1/(\w+)$", u.path)
+        if m:
+            t = m.group(1); DB[t] = [r for r in DB.get(t, []) if not match(r, q)]
+            if t == "interview_sessions":
+                ids = {r["id"] for r in DB[t]}; DB["interview_answers"] = [a for a in DB["interview_answers"] if a["session_id"] in ids]
+            return self.send(204)
+    self.send(404, {"error": "not mocked"})
+H.do_DELETE = do_DELETE
 
 if __name__ == "__main__":
     ThreadingHTTPServer(("127.0.0.1", int(sys.argv[1]) if len(sys.argv) > 1 else 8099), H).serve_forever()
