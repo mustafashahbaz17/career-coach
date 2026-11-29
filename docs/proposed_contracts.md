@@ -63,26 +63,41 @@ Page: `/cv` (`src/pages/app/CvStudio.tsx`).
 - The website then lets the student accept, edit or reject each one (it may update `status`, `final_text`,
   `decided_at`), and saves a new `cv_versions` row (`label` "<role> version", `parent_id`, `application_id`).
 
-## 4. `interview-session`: timed interview simulator (Premium)
+## 4. Interview practice (Premium): `interview-questions` + `interview-grading`
 
-Page: `/interview` (`src/pages/app/Interview.tsx`). One call per step; the `action` field says which.
+Page: `/interview` (`src/pages/app/Interview.tsx`). Tables: `interview_sessions`, `interview_answers` (n8n writes
+both; students read their own). Split between two workflows, as agreed in `docs/deploy_guide.md` §8.
 
-- **Start:** `{"action": "start", "role_title": "...", "track_key": "<career_tracks.key or null>",
+### 4a. `interview-questions` (Wasit): start a session
+
+- **Body:** `{"role_title": "Marketing MT at Sample Co", "track_key": "<career_tracks.key or null>",
   "application_id": "<uuid or null>", "question_count": 3-10, "seconds_per_answer": 60-300}`
-  - n8n creates the `interview_sessions` row and the questions.
-  - **Success:** `{"ok": true, "session_id": "...", "total": 5, "question_index": 0, "question": "..."}`.
-  - This is the call that counts against the monthly limit (one session = one run).
-- **Answer:** `{"action": "answer", "session_id": "...", "question_index": 0, "answer_text": "... or null if time ran out", "seconds_taken": 87}`
-  - n8n scores it and writes one `interview_answers` row (`score` 0-10, `feedback`, `rubric_scores`
-    `{"structure", "evidence", "relevance"}` each 0-5).
-  - **Success:** `{"ok": true, "score": 7.5, "feedback": "...", "rubric_scores": {...},
-    "next": {"question_index": 1, "question": "..."} | null,
-    "summary": null | {"overall_score": 7.1, "strengths": [], "improve": [], "next_steps": []}}`.
-  - After the last answer, `next` is null, `summary` is filled, and n8n sets the session to `completed`
-    with `overall_score`, `summary` and `completed_at`.
-- **Abandon:** `{"action": "abandon", "session_id": "..."}` → `{"ok": true}` (n8n sets `abandoned`).
-- **Codes:** `not_signed_in`, `bad_input` (wrong session or index), `limit_reached` (limit 0 on Free/Pro), `ai_unavailable`.
-- The website reads past sessions and answers from `interview_sessions` / `interview_answers` (read-own).
+- Picks `question_count` questions **from the question bank** (Wasit's sheet), suited to the role and track.
+- **Writes:** one `interview_sessions` row (`status` in_progress, `role_title`, `track_key`, `application_id`,
+  `question_count`, `seconds_per_answer`) and `ai_runs`.
+- **Success:** `{"ok": true, "session_id": "<uuid>", "questions": ["...", "...", "..."]}` (exactly `question_count` strings).
+- **Counts against the monthly allowance:** call `cc-auth-and-limits` with feature **`interview-session`** and log
+  `ai_runs` with `workflow` = **`interview-session`** (that's the `plan_limits` feature name), so one session = one run.
+- **Codes:** `not_signed_in` (401), `bad_input`, `limit_reached` (limit 0 on Free/Pro), `ai_unavailable`.
+
+### 4b. `interview-grading` (Mustafa): grade one answer, or end early
+
+- **Answer:** `{"action": "answer", "session_id": "<uuid>", "question_index": 0, "question": "the question text shown",
+  "answer_text": "... or null if time ran out", "seconds_taken": 87}`
+  - Grades with `docs/content/interview_rubric.md`: structure, relevance, evidence, communication, 1 to 5 each
+    (total out of 20); `score` = total ÷ 2, out of 10.
+  - **Writes:** one `interview_answers` row, and `ai_runs` (`workflow` `interview-grading`, with tokens and cost).
+    On the last question (when the session has `question_count` answers) it also sets the session to `completed`
+    with `overall_score` (average) and `summary`.
+  - **Success:** `{"ok": true, "score": 7.5, "feedback": "...", "rubric_scores": {"structure": 4, "relevance": 4,
+    "evidence": 3, "communication": 4}, "band": "strong" | "average" | "weak", "done": false, "summary": null}`.
+    On the last answer `done` is true and `summary` is `{"overall_score", "strengths": [], "improve": [], "next_steps": []}`.
+  - Sending the same `question_index` again returns the saved grade (no second AI run).
+- **Abandon:** `{"action": "abandon", "session_id": "<uuid>"}` → `{"ok": true}` (sets `abandoned` if still in progress).
+- **Plan:** Premium only (others get `limit_reached`, limit 0). Grading does **not** use up the allowance, so a
+  student who starts their last session of the month can still finish it.
+- **Codes:** `not_signed_in` (401), `bad_input` (bad fields, not their session, session finished), `limit_reached`, `ai_unavailable`.
+- Built and tested: `n8n/interview-grading.json`, guide `n8n/interview-grading.md`.
 
 ## 5. `negotiation-draft`: offer negotiation email (Premium, built by the data lead)
 
