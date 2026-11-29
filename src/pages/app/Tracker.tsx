@@ -143,7 +143,7 @@ export default function Tracker() {
 
   const isFree = plan === 'free'
   const full = isFree && apps.length >= FREE_TRACKER_LIMIT
-  const emailOn = profile?.email_reminders !== false
+  const emailOn = profile?.email_reminders === true
 
   return (
     <div className="wrap" style={{ paddingTop: 'clamp(16px,3vw,30px)', paddingBottom: 48 }}>
