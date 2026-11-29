@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## daily-reminders\nEvery day at 9:00 (Pakistan time) emails each student about tracker cards still **Saved** whose deadline is in **3 days** or **1 day**. Sends from the project Gmail. `email_log` stops the same reminder going out twice. No AI, so nothing goes in `ai_runs`.\n\n**After import:** credentials `CC Supabase service` and `CC Gmail`; needs `07_matches_and_emails.sql`; Settings → Error workflow → `cc-error-handler` (once it exists).",
+        "content": "## daily-reminders\nEvery day at 9:00 (Pakistan time) emails each student about tracker cards still **Saved** whose deadline is in **3 days** or **1 day**. Sends via Gmail SMTP (credential CC Gmail, app password). `email_log` stops the same reminder going out twice. No AI, so nothing goes in `ai_runs`.\n\n**After import:** credentials `CC Supabase service` and `CC Gmail`; needs `07_matches_and_emails.sql`; Settings → Error workflow → `cc-error-handler` (once it exists).",
         "height": 260,
         "width": 620,
         "color": 4

@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## weekly-digest\nMondays at 8:00 (Pakistan time). For each student with a deadline this week or a new eligible opportunity, the course model writes **one suggestion**, then one email goes out with the week's deadlines, up to 3 new matches and the suggestion. If the AI fails, a plain suggestion is used, so the email still goes. Logs `email_log` and `ai_runs` (workflow `weekly-digest`).\n\n**After import:** credentials `CC Supabase service`, `CC Model`, `CC Gmail`; needs `07_matches_and_emails.sql`; Settings → Error workflow → `cc-error-handler` (once it exists).",
+        "content": "## weekly-digest\nMondays at 8:00 (Pakistan time). For each student with a deadline this week or a new eligible opportunity, the course model writes **one suggestion**, then one email goes out with the week's deadlines, up to 3 new matches and the suggestion. If the AI fails, a plain suggestion is used, so the email still goes. Sends via Gmail SMTP (credential CC Gmail, app password). Logs `email_log` and `ai_runs` (workflow `weekly-digest`).\n\n**After import:** credentials `CC Supabase service`, `CC Model`, `CC Gmail`; needs `07_matches_and_emails.sql`; Settings → Error workflow → `cc-error-handler` (once it exists).",
         "height": 280,
         "width": 640,
         "color": 4
