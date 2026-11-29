@@ -2,7 +2,7 @@
 // The monthly limits are read from the `plan_limits` table, so the numbers on this page always match
 // what n8n actually enforces. Nothing about limits is typed into this page.
 // 0 in the table = not on that plan, shown as "—". The signed-in student's current plan is highlighted.
-// "Upgrade" shows "Coming soon" for now (a later n8n workflow will change the plan).
+// "Upgrade to …" opens /pricing/upgrade?plan=… (demo plan change through n8n `plan-upgrade`).
 // Reads: plan_limits, profiles.plan (own, via useAuth). Writes: nothing. Webhooks: none.
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -43,7 +43,6 @@ export default function Pricing() {
   const [features, setFeatures] = useState<string[]>([])
   const [loading, setLoading] = useState(true)
   const [failed, setFailed] = useState(false)
-  const [soonFor, setSoonFor] = useState<PlanKey | null>(null)
 
   const load = useCallback(async () => {
     if (!supabase) { setLoading(false); return }
@@ -127,10 +126,7 @@ export default function Pricing() {
                 ) : isCurrent ? (
                   <button className="btn full" disabled>Current plan</button>
                 ) : p.key === 'free' ? null : (
-                  <>
-                    <button className="btn full pri" onClick={() => setSoonFor(p.key)}>Upgrade to {p.name}</button>
-                    {soonFor === p.key && <p className="small muted" role="status" style={{ margin: 0, textAlign: 'center' }}>Coming soon — upgrades aren’t switched on yet.</p>}
-                  </>
+                  <Link className="btn full pri" to={`/pricing/upgrade?plan=${p.key}`}>Upgrade to {p.name}</Link>
                 )}
               </div>
             </article>

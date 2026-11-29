@@ -147,7 +147,7 @@ export default function Matches() {
       ) : loadFailed ? (
         <ErrorNotice failure={LOAD_FAILED} onRetry={load} />
       ) : neverRun ? (
-        <div className="card stack-m" style={{ alignItems: 'center', textAlign: 'center', padding: 'clamp(24px,4vw,40px)' }}>
+        <div className="card stack-m flexcol" style={{ alignItems: 'center', textAlign: 'center', padding: 'clamp(24px,4vw,40px)' }}>
           <BaraPose pose="offer" size={130} label="Bara holding an offer letter" />
           <h3>Let’s find what you qualify for</h3>
           <p className="muted" style={{ maxWidth: 520, margin: '0 auto' }}>We check your degree, CGPA, graduation year and career tracks against every open opportunity, then rank the ones that fit and tell you why.</p>
@@ -156,7 +156,7 @@ export default function Matches() {
           </button>
         </div>
       ) : matches.length === 0 ? (
-        <div className="card stack-s" style={{ alignItems: 'center', textAlign: 'center' }}>
+        <div className="card stack-s flexcol" style={{ alignItems: 'center', textAlign: 'center' }}>
           <BaraPose pose="hello" size={110} />
           <h3>No open opportunities match you yet.</h3>
           <p className="muted small" style={{ margin: 0 }}>New openings are added every week. Try again later, or update your profile if something has changed.</p>

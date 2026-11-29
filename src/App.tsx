@@ -13,7 +13,6 @@ import SignIn from './pages/auth/SignIn'
 import SignUp from './pages/auth/SignUp'
 import ForgotPassword from './pages/auth/ForgotPassword'
 import ResetPassword from './pages/auth/ResetPassword'
-import ComingNext from './pages/app/ComingNext'
 import SystemCheck from './pages/app/SystemCheck'
 import Onboarding from './pages/onboarding/Onboarding'
 import Dashboard from './pages/app/Dashboard'
@@ -21,6 +20,12 @@ import History from './pages/app/History'
 import Vent from './pages/app/Vent'
 import Matches from './pages/app/Matches'
 import Tracker from './pages/app/Tracker'
+import Admin from './pages/app/Admin'
+import CvStudio from './pages/app/CvStudio'
+import Interview from './pages/app/Interview'
+import Negotiate from './pages/app/Negotiate'
+import Coach from './pages/app/Coach'
+import Upgrade from './pages/app/Upgrade'
 
 export default function App() {
   // Welcome splash with Bara: decided once, when the site first loads (first visit this browser session).
@@ -52,7 +57,12 @@ export default function App() {
         <Route path="/vent" element={<RequireAuth><Vent /></RequireAuth>} />
         <Route path="/matches" element={<RequireAuth><Matches /></RequireAuth>} />
         <Route path="/tracker" element={<RequireAuth><Tracker /></RequireAuth>} />
-        <Route path="/pricing/upgrade" element={<RequireAuth><ComingNext title="Upgrade" text="Upgrading is coming soon." /></RequireAuth>} />
+        <Route path="/admin" element={<RequireAuth><Admin /></RequireAuth>} />
+        <Route path="/cv" element={<RequireAuth><CvStudio /></RequireAuth>} />
+        <Route path="/interview" element={<RequireAuth><Interview /></RequireAuth>} />
+        <Route path="/negotiate" element={<RequireAuth><Negotiate /></RequireAuth>} />
+        <Route path="/coach" element={<RequireAuth><Coach /></RequireAuth>} />
+        <Route path="/pricing/upgrade" element={<RequireAuth><Upgrade /></RequireAuth>} />
         <Route path="/system-check" element={<RequireAuth><SystemCheck /></RequireAuth>} />
 
         <Route path="*" element={<Placeholder title="Page not found" text="We couldn't find that page." bara="oops" />} />

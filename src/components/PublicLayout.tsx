@@ -1,23 +1,66 @@
 // The frame around every page except sign-in/sign-up: top bar and footer.
 // Signed out: Pricing, Sign in, Get started free.
-// Signed in: Dashboard, History, Pricing links, the student's email and a Sign out button.
-import { useState } from 'react'
+// Signed in: the tool links (main five + a More menu), the student's email and a Sign out button.
+import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useCardSpotlight, useScrollProgress, useScrollReveal } from '../lib/useMotion'
 import Logo from './Logo'
 import { homeFor, useAuth } from '../auth/AuthProvider'
 
 // Links for signed-in students. The current page is highlighted.
-function AppLinks() {
+// Desktop: the five main tools, then a "More" menu for the rest. Phones (flat): every link in one
+// sideways-scrolling row. The Admin link only shows for admins (profiles.is_admin).
+const MAIN = [
+  { to: '/dashboard', label: 'Dashboard' },
+  { to: '/matches', label: 'Matches' },
+  { to: '/tracker', label: 'Tracker' },
+  { to: '/cv', label: 'CV studio' },
+  { to: '/coach', label: 'Coach' },
+]
+const MORE = [
+  { to: '/interview', label: 'Interview practice' },
+  { to: '/negotiate', label: 'Negotiation help' },
+  { to: '/vent', label: 'Vent space' },
+  { to: '/history', label: 'History' },
+  { to: '/pricing', label: 'Pricing' },
+]
+
+function AppLinks({ flat, isAdmin }: { flat?: boolean; isAdmin?: boolean }) {
+  const { pathname } = useLocation()
+  const [open, setOpen] = useState(false)
+  const menuRef = useRef<HTMLDivElement>(null)
   const cls = ({ isActive }: { isActive: boolean }) => `btn sm ${isActive ? '' : 'ghost'}`
+  const more = isAdmin ? [...MORE, { to: '/admin', label: 'Admin' }] : MORE
+
+  useEffect(() => { setOpen(false) }, [pathname])
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e: MouseEvent) => { if (!menuRef.current?.contains(e.target as Node)) setOpen(false) }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey) }
+  }, [open])
+
+  if (flat) {
+    return <>{[...MAIN, ...more].map((l) => <NavLink key={l.to} className={cls} to={l.to} end={l.to === '/pricing'}>{l.label}</NavLink>)}</>
+  }
+  const moreActive = more.some((l) => pathname === l.to || (l.to !== '/pricing' && pathname.startsWith(l.to + '/')))
   return (
     <>
-      <NavLink className={cls} to="/dashboard">Dashboard</NavLink>
-      <NavLink className={cls} to="/matches">Matches</NavLink>
-      <NavLink className={cls} to="/tracker">Tracker</NavLink>
-      <NavLink className={cls} to="/history">History</NavLink>
-      <NavLink className={cls} to="/vent">Vent space</NavLink>
-      <NavLink className={cls} to="/pricing" end>Pricing</NavLink>
+      {MAIN.map((l) => <NavLink key={l.to} className={cls} to={l.to}>{l.label}</NavLink>)}
+      <div className="nav-more" ref={menuRef}>
+        <button type="button" className={`btn sm ${moreActive || open ? '' : 'ghost'}`} aria-expanded={open} aria-haspopup="true" onClick={() => setOpen((o) => !o)}>
+          More <span aria-hidden="true">▾</span>
+        </button>
+        {open && (
+          <div className="nav-more-menu" role="menu">
+            {more.map((l) => (
+              <NavLink key={l.to} role="menuitem" className={({ isActive }) => `nav-more-item${isActive ? ' on' : ''}`} to={l.to} end={l.to === '/pricing'}>{l.label}</NavLink>
+            ))}
+          </div>
+        )}
+      </div>
     </>
   )
 }
@@ -46,7 +89,7 @@ export default function PublicLayout() {
         </Link>
         {session && (
           <nav className="row desk-only" style={{ gap: 4, marginLeft: 18 }} aria-label="Main">
-            <AppLinks />
+            <AppLinks isAdmin={profile?.is_admin === true} />
           </nav>
         )}
         <div className="grow" />
@@ -69,7 +112,7 @@ export default function PublicLayout() {
       </header>
       {session && (
         <div className="mob-only blk" style={{ padding: '8px 10px 0' }}>
-          <nav className="row mob-nav" style={{ gap: 4 }} aria-label="Main"><AppLinks /></nav>
+          <nav className="row mob-nav" style={{ gap: 4 }} aria-label="Main"><AppLinks flat isAdmin={profile?.is_admin === true} /></nav>
           <div className="small muted" style={{ padding: '4px 6px 0' }}>Signed in as <b>{session.user.email}</b></div>
         </div>
       )}
