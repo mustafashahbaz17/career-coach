@@ -3,6 +3,8 @@
 One short entry per page: what it does, which tables it reads and writes, and which n8n webhooks it calls.
 Updated whenever a page changes. Read this before the presentation — you'll be asked about pages you didn't build.
 
+> **Waiting on n8n:** CV upload, Vent space, CV studio, Coach, Interview practice, Negotiation help and Upgrade are built on the website and show the polite "isn't working right now" message until their workflows exist. The proposed contracts for all of them are in **`docs/proposed_contracts.md`**. Tracker, Admin and everything from week 1 work today; Matches is connected, and its AI step is being fixed on the n8n side.
+
 ## How the website is put together (plain words)
 
 - **React + TypeScript app, built with Vite.** Each page is one file in `src/pages/`. Shared pieces (top bar, logo, icons) are in `src/components/`.
@@ -72,10 +74,10 @@ Tells a stranger who Career Coach is for, what it does and what it costs. Sectio
 - **Reads / writes / webhooks:** none. No testimonials, user counts or partner logos (course rule).
 
 ### `/pricing` — Plans (`src/pages/Pricing.tsx`)
-Three plan cards: **Free (PKR 0)**, **Pro (PKR 499/month, est.)**, **Premium (PKR 999/month, est.)**. Each card lists its monthly limits, **read from the `plan_limits` table** — nothing is typed into the page, so the numbers always match what n8n enforces. Feature names map to friendly labels (`cv-review` → "CV reviews", `opportunity-matches` → "Match refreshes", etc.); `0` shows as "—" (not on that plan). A signed-in student's current plan is outlined and labelled "Your plan"; **Upgrade** buttons say "Coming soon" until the upgrade workflow exists. Signed-out visitors see the plans and prices with Start free buttons.
+Three plan cards: **Free (PKR 0)**, **Pro (PKR 499/month, est.)**, **Premium (PKR 999/month, est.)**. Each card lists its monthly limits, **read from the `plan_limits` table** — nothing is typed into the page, so the numbers always match what n8n enforces. Feature names map to friendly labels (`cv-review` → "CV reviews", `opportunity-matches` → "Match refreshes", etc.); `0` shows as "—" (not on that plan). A signed-in student's current plan is outlined and labelled "Your plan"; **Upgrade to …** buttons open the Change your plan page (`/pricing/upgrade?plan=…`). Signed-out visitors see the plans and prices with Start free buttons.
 - **Note:** `plan_limits` is currently readable by **signed-in accounts only** (data lead's rule), so signed-out visitors see "Sign in to see each plan's exact monthly limits" instead of the numbers. If the data lead allows `anon` to read it, the numbers appear for everyone with no website change.
 - **Reads:** `plan_limits`, `profiles.plan` (own). **Writes / webhooks:** none.
-- *Tested:* all 21 limits match `supabase/02_core_tables.sql` exactly, on desktop and phone; plus signed-out view, current-plan highlight, Upgrade → Coming soon, and a load failure → message + Try again.
+- *Tested:* all 21 limits match `supabase/02_core_tables.sql` exactly, on desktop and phone; plus signed-out view, current-plan highlight, Upgrade → links to the upgrade page, and a load failure → message + Try again.
 
 ### `/privacy` — Privacy (`src/pages/Privacy.tsx`)
 - Public page, linked from the footer and the sign-up page.
@@ -135,7 +137,7 @@ Opened from the reset email (Supabase signs the student in from the link). Saves
 Where a student lands after onboarding. Greets them by first name and shows their **plan** as a badge (links to Pricing).
 - **Profile summary:** university, degree and major, current year, graduation year — with **Edit details**, which opens the About-you form at `/onboarding?edit=1` (saving there returns to the dashboard and never sends them back through the quiz).
 - **Career tracks:** the latest **`interest_results`** row (3 tracks with the AI's reasons and the date). If there isn't one yet, the top 3 from **`quiz_track_scores`**, labelled "Based on your quiz answers". No quiz yet → "No career tracks yet" with a button to take it.
-- **Your tools** cards: **Opportunity matches**, **Tracker** and **Vent space** open their pages; CV studio and Interview practice (Premium) say Coming soon.
+- **Your tools** cards: Opportunity matches, Tracker, CV studio, Coach, Interview practice (Premium), Negotiation help (Premium) and Vent space, each opening its page.
 - **Email reminders** switch under the profile summary.
 - If onboarding isn't finished, a "Finish setting up" banner links back to it.
 - **Reads:** `profiles` (own), `interest_results` (own), `quiz_track_scores` (own), `career_tracks`. **Writes / webhooks:** none.
@@ -169,6 +171,49 @@ Everything the student has run, **newest first**: career-track reports (**`inter
 ### Email reminders switch (`src/components/EmailRemindersToggle.tsx`)
 - On the **Dashboard** (under the profile summary) and the **Tracker**. Updates `profiles.email_reminders` (students may change it); the text says which email address reminders go to.
 
+### `/cv` — CV studio (`src/pages/app/CvStudio.tsx`)
+- **What it's for:** tailoring a CV to a role, with the student approving every change. On every plan (Free has 2 reviews a month).
+- **1. Your CV:** versions from `cv_versions` (own). Upload a PDF (read in the browser, like onboarding) or paste text; save, or "Save as a new version". The first one is labelled **Base CV** (also created by the onboarding CV upload).
+- **2. Tailor it for:** an application from the tracker, or a typed role and organisation, plus an optional pasted job ad. **Review my CV** calls n8n **`cv-review`** (proposed, `docs/proposed_contracts.md` §3); it refuses to run on unsaved edits. Shows "1 of 2 CV reviews left this month" (`useAllowance`).
+- **3. Suggestions:** each shows the old line (struck through, or "New line"), the suggestion and why. **Accept / Edit / Reject**, and **Undo**; each choice saves `status`, `final_text`, `decided_at` on `cv_suggestions` (the only columns students may change). Suggestions still waiting are shown again on the next visit.
+- **4. Your tailored CV:** a live preview (accepted lines swapped in, new lines added at the end), then **Save tailored version** → a new `cv_versions` row ("<role> version", `parent_id`, `application_id`), with **Copy text** and **Download .txt**.
+- **Reads/writes:** own `cv_versions`, `cv_suggestions` (decisions only), `applications` (read). **Webhooks:** `cv-review` (proposed).
+
+### `/coach` — Coach (`src/pages/app/Coach.tsx`)
+- **What it's for:** a chat for recruitment-season questions, answered with the student's profile, tracks and tracker in mind.
+- Starters fill the box (nothing is sent until Send). Enter sends, Shift+Enter adds a line, 1,500 characters max. Follow-up suggestion chips under each reply.
+- Calls n8n **`coach-message`** (proposed, §6) with `{message, history}` (last 10 turns). On failure the words go back in the box.
+- **Not saved to the account** (there's no table for it): the chat lives in this browser tab (`sessionStorage`), and the page says so. **New chat** clears it. Points to the Vent space for distress.
+- **Reads/writes:** nothing in the database. **Webhooks:** `coach-message` (proposed).
+
+### `/interview` — Interview practice (`src/pages/app/Interview.tsx`, Premium)
+- **Free and Pro** see the **Premium lock** (`src/components/PremiumGate.tsx`): what it does, Upgrade to Premium, Compare plans.
+- **Setup:** an application from the tracker or a typed role, optional career track (`career_tracks`), 3 / 5 / 8 questions, 1 / 2 / 3 minutes per answer.
+- **Running:** "Question 2 of 5", a countdown (turns orange in the last 15 seconds), the answer box, **Submit answer** → score out of 10, feedback and rubric chips (structure, evidence, relevance) → **Next question**. When time runs out, whatever is typed is sent (empty = skipped). **End session** asks first. Leaving the page mid-interview asks the browser to confirm.
+- **Summary:** overall score, what went well, what to improve, next steps; **Practise again**. **Past sessions** (side panel) open to show each question, answer, score and feedback.
+- Calls n8n **`interview-session`** (proposed, §4) with `action` start / answer / abandon.
+- **Reads:** `interview_sessions`, `interview_answers` (own, read-only), `applications`, `career_tracks`. **Webhooks:** `interview-session` (proposed).
+
+### `/negotiate` — Negotiation help (`src/pages/app/Negotiate.tsx`, Premium)
+- **Free and Pro** see the Premium lock.
+- **Form:** fill in from an offer/interview on the tracker, or type role*, company*, monthly salary offered*, joining date, benefits; what they'd like (a higher salary, which must be more than the offer, and/or something else); a competing offer (only if real); context; tone (Warm / Direct).
+- Calls n8n **`negotiation-draft`** (proposed, §5). The draft's subject and email are editable; **Copy email** and **Open in email app** (mailto). Talking points and "Be careful" notes below. Nothing about the offer is saved.
+- **Reads:** `applications`. **Writes:** nothing. **Webhooks:** `negotiation-draft` (proposed).
+
+### `/pricing/upgrade` — Change your plan (`src/pages/app/Upgrade.tsx`)
+- Opened from **Upgrade to …** on Pricing (`?plan=pro` / `?plan=premium` picks that plan) and from the Premium locks.
+- A clear **Demo only** note: no payment, no card, prices are estimates. Pick Free / Pro / Premium, **Switch to …** calls n8n **`plan-upgrade`** (proposed, §7), which changes `profiles.plan` (students can't change it themselves). Then the profile reloads and the page says "You're on Premium now".
+- **Webhooks:** `plan-upgrade` (proposed).
+
+### `/admin` — Admin (`src/pages/app/Admin.tsx`, admins only)
+- Only accounts with `profiles.is_admin = true` see it (and the **Admin** link in the More menu). Everyone else sees "Admins only". The admin views also return nothing to non-admins, so the data is protected by the database, not just the page.
+- **Overview:** students, % finished onboarding, AI cost (last 30 days), items to review, recent failures; plans breakdown; sign-ups per day (bars: sign-ups vs finished onboarding); AI runs and cost per feature (`admin_ai_costs`).
+- **Students:** search; one row per student (`admin_students`) with a **plan menu** that calls `admin_set_plan` (for testers).
+- **Opportunity review:** the scout's finds (`opportunity_candidates_pending`) with the exact words from the page, eligibility, apply link and source page. **Approve** needs the "I opened the link and it's real and still open" tick (`approve_opportunity_candidate`); **Reject** needs a reason (`reject_opportunity_candidate`). Database errors (already reviewed, deadline passed…) are shown in plain words.
+- **Failures:** the latest failed AI runs (`admin_failed_runs`), with feature, student, code and message.
+- **Vent safety:** counts per day of ok / distress / crisis labels (`vent_safety_daily`), never the words.
+- **Webhooks:** none. Works today: all of its views and functions are already in the database.
+
 ### `/vent` — Vent space (`src/pages/app/Vent.tsx`)
 - **What it's for:** a calm, private chat with Bara about recruitment stress (every plan). Linked from the top bar and the dashboard's Vent space card.
 - **Layout:** chat on the left (history, typing dots, message box with a 2,000-character counter; Enter sends, Shift+Enter adds a line), and two side cards: **Not a crisis service** (always shows Rescue 1122, plus "Show helplines") and **Your privacy** (who can see messages, "Delete my history" with an inline "this can't be undone" check).
@@ -177,9 +222,6 @@ Everything the student has run, **newest first**: career-track reports (**`inter
 - **Safety:** when `show_helplines` is true (or the label is `crisis`), a clear helpline card appears above Bara's reply and the side list opens. On reload the card stays on that reply (`showed_helplines`). Helplines live in **`src/lib/helplines.ts`**: only numbers that two recent sources agree on (1122, 1166, Punjab 15 then 7, Taskeen 0316-8275336). The data lead should call each once to confirm.
 - **`vent-message` is a proposed contract**: it needs the team to agree and add it to the Shared contracts. Until the n8n workflow is live, sending shows "Our AI is having a moment…" and nothing is lost.
 - **Reads/writes:** reads own `vent_messages`; deletes own `vent_messages`. **Webhooks:** `vent-message` (proposed).
-
-### `/pricing/upgrade` — Temporary (`src/pages/app/ComingNext.tsx`)
-Placeholder until upgrades are wired to n8n.
 
 ### `/system-check` — Team-only test page (`src/pages/app/SystemCheck.tsx`)
 Not linked anywhere. Shows which n8n base URL the site is using and has a button that calls a workflow that doesn't exist — it should show the polite `ai_unavailable` message with Try again, proving the failure handling works. Handy for Step 9 and for rehearsing the "we'll break something" part of the demo.
@@ -190,4 +232,4 @@ Not linked anywhere. Shows which n8n base URL the site is using and has a button
 ### Top bar and footer (`src/components/PublicLayout.tsx`)
 Wraps every page except the account pages.
 - **Signed out:** logo, Pricing, Sign in, Get started free (on phones Pricing is hidden in the bar and the button reads "Start free", so it fits on one line).
-- **Signed in:** **Dashboard / Matches / Tracker / History / Vent space / Pricing** links (the email address hides below 1100 px wide; on phones the links scroll sideways) (the current page is highlighted), the student's email and a **Sign out** button. On phones the links and "Signed in as …" sit in a row under the bar.
+- **Signed in:** **Dashboard / Matches / Tracker / CV studio / Coach**, then a **More** menu with Interview practice, Negotiation help, Vent space, History, Pricing (and Admin for admins). It closes on Escape, a click outside, or navigating. On phones every link is in one sideways-scrolling row. The email address hides below 1100 px wide. (the current page is highlighted), the student's email and a **Sign out** button. On phones the links and "Signed in as …" sit in a row under the bar.

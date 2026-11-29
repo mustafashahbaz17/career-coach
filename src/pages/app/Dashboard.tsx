@@ -3,7 +3,7 @@
 //  - Profile summary (university, major, graduation year) with "Edit details" → /onboarding?edit=1.
 //  - Their latest AI career tracks from `interest_results` (with reasons), or — if there are none yet —
 //    the top 3 from `quiz_track_scores`.
-//  - Tool cards: Matches, Tracker and Vent space open their pages; the rest say "Coming soon".
+//  - Tool cards: every tool opens its page (Premium ones show the Premium lock to other plans).
 //  - Email reminders switch (profiles.email_reminders) next to the profile summary.
 // Reads: profiles (own, via useAuth), interest_results (own), quiz_track_scores (own), career_tracks. Writes: nothing. Webhooks: none.
 import { useCallback, useEffect, useState } from 'react'
@@ -24,8 +24,10 @@ const YEAR_LABEL: Record<string, string> = { '1st': '1st year', '2nd': '2nd year
 const COMING: { title: string; text: string; icon: IconName; premium?: boolean; bara?: BaraPoseName; to?: string }[] = [
   { title: 'Opportunity matches', text: 'Programmes you’re eligible for, with why you qualify and what you’re missing.', icon: 'search', to: '/matches' },
   { title: 'Tracker', text: 'Every application on one board, with deadline reminders.', icon: 'board', bara: 'deadline', to: '/tracker' },
-  { title: 'CV studio', text: 'Tailor your CV to each role — you accept or reject every change.', icon: 'cv' },
-  { title: 'Interview practice', text: 'Timed mock interviews with scored feedback.', icon: 'mic', premium: true },
+  { title: 'CV studio', text: 'Tailor your CV to each role — you accept or reject every change.', icon: 'cv', to: '/cv' },
+  { title: 'Coach', text: 'Ask anything about recruitment season, answered with your profile in mind.', icon: 'chat', to: '/coach' },
+  { title: 'Interview practice', text: 'Timed mock interviews with scored feedback.', icon: 'mic', premium: true, to: '/interview' },
+  { title: 'Negotiation help', text: 'A polite email and talking points to ask for a better offer.', icon: 'mail', premium: true, to: '/negotiate' },
   { title: 'Vent space', text: 'A calm, private place to talk through recruitment stress.', icon: 'shield', bara: 'vent', to: '/vent' },
 ]
 
@@ -139,7 +141,7 @@ export default function Dashboard() {
           )}
         </section>
 
-        {/* Tools: live ones open, the rest say Coming soon */}
+        {/* Tools: each card opens its page */}
         <section className="stack-m" aria-label="Your tools">
           <h2>Your tools</h2>
           <div className="grid g3">
