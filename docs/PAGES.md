@@ -3,7 +3,7 @@
 One short entry per page: what it does, which tables it reads and writes, and which n8n webhooks it calls.
 Updated whenever a page changes. Read this before the presentation — you'll be asked about pages you didn't build.
 
-> **Waiting on n8n:** CV upload, Vent space, CV studio, Coach, Interview practice, Negotiation help and Upgrade are built on the website and show the polite "isn't working right now" message until their workflows exist. The proposed contracts for all of them are in **`docs/proposed_contracts.md`**. Tracker, Admin and everything from week 1 work today; Matches is connected, and its AI step is being fixed on the n8n side.
+> **Waiting on n8n:** CV upload, Vent space, CV studio, Interview practice and Upgrade are built on the website and show the polite "isn't working right now" message until their workflows exist. The proposed contracts for all of them are in **`docs/proposed_contracts.md`**. Tracker, Admin and everything from week 1 work today; Coach and Negotiation help are built in n8n and being published; Matches is connected, and its AI step is being fixed on the n8n side.
 
 ## How the website is put together (plain words)
 
@@ -181,10 +181,11 @@ Everything the student has run, **newest first**: career-track reports (**`inter
 
 ### `/coach` — Coach (`src/pages/app/Coach.tsx`)
 - **What it's for:** a chat for recruitment-season questions, answered with the student's profile, tracks and tracker in mind.
+- **History** loads from **`coach_messages`** (own rows, oldest first), so the chat is there on the next visit; the last reply's follow-up chips come back too. Loading failure → message + Try again.
 - Starters fill the box (nothing is sent until Send). Enter sends, Shift+Enter adds a line, 1,500 characters max. Follow-up suggestion chips under each reply.
-- Calls n8n **`coach-message`** (proposed, §6) with `{message, history}` (last 10 turns). On failure the words go back in the box.
-- **Not saved to the account** (there's no table for it): the chat lives in this browser tab (`sessionStorage`), and the page says so. **New chat** clears it. Points to the Vent space for distress.
-- **Reads/writes:** nothing in the database. **Webhooks:** `coach-message` (proposed).
+- Calls n8n **`coach-message`** with `{message}`; n8n reads the earlier turns itself and saves both new turns after a successful reply. On failure the words go back in the box.
+- **Clear chat** asks first, then deletes the student's `coach_messages` rows. Points to the Vent space for distress.
+- **Reads/deletes:** own `coach_messages`. **Webhooks:** `coach-message`.
 
 ### `/interview` — Interview practice (`src/pages/app/Interview.tsx`, Premium)
 - **Free and Pro** see the **Premium lock** (`src/components/PremiumGate.tsx`): what it does, Upgrade to Premium, Compare plans.
