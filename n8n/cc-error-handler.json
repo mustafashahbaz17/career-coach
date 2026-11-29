@@ -1,0 +1,118 @@
+{
+  "name": "cc-error-handler",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "db242e53-885f-45ee-90cf-fe5bfc9f9c32",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        16
+      ],
+      "notesInFlow": true,
+      "notes": "Starts when a live workflow fails"
+    },
+    {
+      "parameters": {
+        "fromEmail": "Career Coach <careercoachproject27@gmail.com>",
+        "toEmail": "muntahafatima1310@gmail.com",
+        "subject": "={{ 'Career Coach error: ' + $json.workflow.name }}",
+        "emailFormat": "text",
+        "text": "=Workflow: {{ $json.workflow.name }}\nFailed node: {{ $json.execution.lastNodeExecuted }}\nError: {{ $json.execution.error.message }}\nExecution link: {{ $json.execution.url }}",
+        "options": {}
+      },
+      "id": "cc9d2997-2669-4dac-ae84-203bccc58f9c",
+      "name": "Email Me",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        144,
+        16
+      ],
+      "notesInFlow": true,
+      "webhookId": "c568fdea-d130-49a9-977b-37ceeee3a243",
+      "credentials": {
+        "smtp": {
+          "id": "vgev2DvswvcjOycJ",
+          "name": "CC Gmail"
+        }
+      },
+      "notes": "Emails you the workflow, failed node, error and link"
+    },
+    {
+      "parameters": {
+        "tableId": "ai_runs",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "workflow",
+              "fieldValue": "={{ $json.workflow.name }}"
+            },
+            {
+              "fieldId": "status",
+              "fieldValue": "failed"
+            },
+            {
+              "fieldId": "error_code",
+              "fieldValue": "workflow_error"
+            },
+            {
+              "fieldId": "error_message",
+              "fieldValue": "={{ 'Node: ' + $json.execution.lastNodeExecuted + ' | ' + $json.execution.error.message }}"
+            }
+          ]
+        }
+      },
+      "id": "a9b60ca8-47d8-4556-ad66-5abec84c5d3d",
+      "name": "Log failed run",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        144,
+        -176
+      ],
+      "notesInFlow": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "do2E3vphY4yosOMR",
+          "name": "CC Supabase service"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "notes": "Writes a failed row to ai_runs"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Email Me",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Log failed run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "8db04310-e06b-45cc-b6eb-a143b330f863",
+  "meta": {
+    "instanceId": "7e4aa3bade0545e194969135507f0dbc0b52d580549fc735e82a6dbfadbe1ede"
+  },
+  "nodeGroups": [],
+  "id": "OjpfAixemvQ5SBne",
+  "tags": []
+}
