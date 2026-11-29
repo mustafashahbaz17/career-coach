@@ -3,7 +3,7 @@
 One short entry per page: what it does, which tables it reads and writes, and which n8n webhooks it calls.
 Updated whenever a page changes. Read this before the presentation — you'll be asked about pages you didn't build.
 
-> **Waiting on n8n:** CV upload, Vent space, CV studio, Interview practice and Upgrade are built on the website and show the polite "isn't working right now" message until their workflows exist. The proposed contracts for all of them are in **`docs/proposed_contracts.md`**. Tracker, Admin and everything from week 1 work today; Coach and Negotiation help are built in n8n and being published; Matches is connected, and its AI step is being fixed on the n8n side.
+> **Waiting on n8n:** CV upload, Vent space, CV studio, Interview practice and Upgrade are built on the website (interview-grading and plan-upgrade are built in n8n too, waiting to be published) and show the polite "isn't working right now" message until their workflows exist. The proposed contracts for all of them are in **`docs/proposed_contracts.md`**. Tracker, Admin and everything from week 1 work today; Coach and Negotiation help are built in n8n and being published; Matches is connected, and its AI step is being fixed on the n8n side.
 
 ## How the website is put together (plain words)
 
@@ -192,8 +192,8 @@ Everything the student has run, **newest first**: career-track reports (**`inter
 - **Setup:** an application from the tracker or a typed role, optional career track (`career_tracks`), 3 / 5 / 8 questions, 1 / 2 / 3 minutes per answer.
 - **Running:** "Question 2 of 5", a countdown (turns orange in the last 15 seconds), the answer box, **Submit answer** → score out of 10, feedback and rubric chips (structure, evidence, relevance) → **Next question**. When time runs out, whatever is typed is sent (empty = skipped). **End session** asks first. Leaving the page mid-interview asks the browser to confirm.
 - **Summary:** overall score, what went well, what to improve, next steps; **Practise again**. **Past sessions** (side panel) open to show each question, answer, score and feedback.
-- Calls n8n **`interview-session`** (proposed, §4) with `action` start / answer / abandon.
-- **Reads:** `interview_sessions`, `interview_answers` (own, read-only), `applications`, `career_tracks`. **Webhooks:** `interview-session` (proposed).
+- **Start** calls n8n **`interview-questions`** (Wasit, §4a), which creates the session and returns all its questions. Each **answer** calls **`interview-grading`** (Mustafa, §4b) with the question text; it returns score, feedback, four rubric scores (structure, relevance, evidence, communication) and, on the last one, the summary. **End session** sends `abandon` to `interview-grading`.
+- **Reads:** `interview_sessions`, `interview_answers` (own, read-only), `applications`, `career_tracks`. **Webhooks:** `interview-questions` (Wasit), `interview-grading` (built, `n8n/interview-grading.json`).
 
 ### `/negotiate` — Negotiation help (`src/pages/app/Negotiate.tsx`, Premium)
 - **Free and Pro** see the Premium lock.

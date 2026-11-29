@@ -1,12 +1,14 @@
 // /interview — Interview practice (Premium): a timed mock interview with a score and feedback per answer.
 //  - Setup: role (or pick from the tracker), optional career track, number of questions, time per answer.
-//  - n8n `interview-session` (PROPOSED, docs/proposed_contracts.md §4), one call per step:
-//      start  → first question; answer → score + feedback + next question (or the summary); abandon.
+//  - Two n8n workflows (docs/proposed_contracts.md §4):
+//      `interview-questions` (start): creates the session and returns all its questions.
+//      `interview-grading` (answer / abandon): grades one answer with the rubric (score, feedback,
+//        rubric_scores); on the last one it also returns the summary and completes the session.
 //    n8n writes interview_sessions / interview_answers; the website only reads them (past sessions list).
 //  - The timer runs per question. When it reaches zero, whatever is typed is sent (empty = skipped).
 //  - Free and Pro see what it does and an Upgrade button (PremiumGate); n8n also refuses them (limit 0).
 // Reads: interview_sessions, interview_answers, applications, career_tracks. Writes: nothing directly.
-// Webhooks: interview-session.
+// Webhooks: interview-questions, interview-grading.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import { callWorkflow, type WorkflowFailure } from '../../lib/callWorkflow'
@@ -18,8 +20,8 @@ import { useAllowance, allowanceText } from '../../lib/useAllowance'
 
 type Rubric = Record<string, number>
 type Summary = { overall_score: number; strengths: string[]; improve: string[]; next_steps: string[] }
-type StartReply = { session_id: string; total: number; question_index: number; question: string }
-type AnswerReply = { score: number; feedback: string; rubric_scores?: Rubric; next: { question_index: number; question: string } | null; summary: Summary | null }
+type StartReply = { session_id: string; questions: string[] }
+type AnswerReply = { score: number; feedback: string; rubric_scores?: Rubric; band?: string; summary: Summary | null; done: boolean }
 type Past = { id: string; role_title: string | null; status: string; question_count: number; overall_score: number | null; summary: Summary | null; started_at: string }
 type PastAnswer = { question_index: number; question: string; answer_text: string | null; score: number | null; feedback: string | null }
 
@@ -65,6 +67,7 @@ function Simulator() {
   // running
   const [sessionId, setSessionId] = useState('')
   const [total, setTotal] = useState(0)
+  const [questions, setQuestions] = useState<string[]>([])
   const [q, setQ] = useState<{ index: number; text: string } | null>(null)
   const [answer, setAnswer] = useState('')
   const [left, setLeft] = useState(0)
@@ -131,15 +134,17 @@ function Simulator() {
     const roleTitle = app ? `${app.title} at ${app.organisation}` : role.trim()
     if (!roleTitle) { setSetupError('Pick an application or type the role you’re practising for.'); return }
     setSetupError(''); setFailure(null); setBusy(true); setLastCall('start')
-    const r = await callWorkflow<StartReply>('interview-session', {
-      action: 'start', role_title: roleTitle, track_key: track || null, application_id: app?.id ?? null,
+    const r = await callWorkflow<StartReply>('interview-questions', {
+      role_title: roleTitle, track_key: track || null, application_id: app?.id ?? null,
       question_count: count, seconds_per_answer: secs,
     })
     setBusy(false)
     allowance.refresh()
     if (!r.ok) { setFailure(r.code === 'bad_input' ? { ...r, message: BAD_INPUT, retryable: false } : r); return }
-    setSessionId(r.data.session_id); setTotal(r.data.total); setScores([]); setSummary(null)
-    showQuestion(r.data.question_index, r.data.question)
+    const qs = (r.data.questions || []).filter((x) => typeof x === 'string' && x.trim())
+    if (!r.data.session_id || !qs.length) { setFailure({ ok: false, code: 'ai_unavailable', message: 'Our AI is having a moment. Your work is saved; please try again.', retryable: true }); return }
+    setSessionId(r.data.session_id); setQuestions(qs); setTotal(qs.length); setScores([]); setSummary(null)
+    showQuestion(0, qs[0])
   }
 
   async function submit(timeUp = false) {
@@ -150,8 +155,8 @@ function Simulator() {
     }
     if (!timeUp && !pending.current.text) { pending.current = null; return }
     setTiming(false); setBusy(true); setFailure(null); setLastCall('answer')
-    const r = await callWorkflow<AnswerReply>('interview-session', {
-      action: 'answer', session_id: sessionId, question_index: q.index,
+    const r = await callWorkflow<AnswerReply>('interview-grading', {
+      action: 'answer', session_id: sessionId, question_index: q.index, question: q.text,
       answer_text: pending.current.text, seconds_taken: pending.current.taken,
     })
     setBusy(false)
@@ -164,12 +169,12 @@ function Simulator() {
 
   async function end() {
     setConfirmEnd(false)
-    if (sessionId && !summary) void callWorkflow('interview-session', { action: 'abandon', session_id: sessionId })
+    if (sessionId && !summary) void callWorkflow('interview-grading', { action: 'abandon', session_id: sessionId })
     reset()
     void loadLists()
   }
   function reset() {
-    setSessionId(''); setQ(null); setResult(null); setSummary(null); setTiming(false); setFailure(null)
+    setSessionId(''); setQuestions([]); setQ(null); setResult(null); setSummary(null); setTiming(false); setFailure(null)
     setAnswer(''); setScores([]); pending.current = null; startedAt.current = 0
   }
 
@@ -221,8 +226,8 @@ function Simulator() {
           ) : (
             <>
               <Feedback r={result} />
-              {result.next && (
-                <div><button type="button" className="btn pri" onClick={() => showQuestion(result.next!.question_index, result.next!.question)}>Next question →</button></div>
+              {!result.done && questions[q.index + 1] && (
+                <div><button type="button" className="btn pri" onClick={() => showQuestion(q.index + 1, questions[q.index + 1])}>Next question →</button></div>
               )}
             </>
           )}
