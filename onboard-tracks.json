@@ -1285,6 +1285,7 @@
   "active": true,
   "settings": {
     "executionOrder": "v1",
+    "errorWorkflow": "OjpfAixemvQ5SBne",
     "binaryMode": "separate"
   },
   "versionId": "6e047540-3d31-4ecc-bf78-e300992ed69f",

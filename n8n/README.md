@@ -8,6 +8,13 @@ Exported n8n workflows go here: one JSON file per workflow, re-exported after ev
 
 | `opportunity-matches` | Webhook `POST /webhook/opportunity-matches` | Checks login and limit, reads the saved profile, gets the student's eligible opportunities from `matches_for_user` (no AI), asks the course model to rank the best 5 (Free) or 8 (paid) with "why you qualify" and "what you are missing", checks the answer (one retry), saves the list and replies. Gender, nationality and birth year never reach the model | `opportunity_matches` (replaced each refresh), `ai_runs` (success, failed and limit_reached; tokens and cost not logged yet) |
 
+## `cc-error-handler` status
+
+- **cc-error-handler:** Live and tested. An Error Trigger logs a failed `ai_runs` row and emails the owner. It is set as the Error workflow on onboard-tracks, linkedin-import, opportunity-matches, daily-reminders and weekly-digest. It is not set on cc-auth-and-limits, because a failure there already surfaces in its calling workflow.
+- **Limitation:** failure rows written by the handler have no `user_id`, because the Error Trigger doesn't carry the student.
+- **Limitation:** a failure that a node catches itself (On Error → Continue using error output) doesn't trigger the handler. Those go to the workflow's own Log failed node.
+- **Execution link** in the alert email reaches n8n. It was not opened on a live failure, because the test workflow was deleted afterwards.
+
 ## `linkedin-import` reply
 
 Success: `{"ok": true, "mapped": {...}, "extra": {...}}`.

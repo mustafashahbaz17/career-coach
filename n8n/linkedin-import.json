@@ -1275,6 +1275,7 @@
                    ],
     "settings":  {
                      "executionOrder":  "v1",
+                     "errorWorkflow":  "OjpfAixemvQ5SBne",
                      "binaryMode":  "separate"
                  },
     "staticData":  null,

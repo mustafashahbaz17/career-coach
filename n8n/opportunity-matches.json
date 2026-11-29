@@ -1360,6 +1360,7 @@
     "active":  false,
     "settings":  {
                      "executionOrder":  "v1",
+                     "errorWorkflow":  "OjpfAixemvQ5SBne",
                      "binaryMode":  "separate"
                  },
     "versionId":  "7cdfb828-e495-4bda-9914-55a0520a67d6",
