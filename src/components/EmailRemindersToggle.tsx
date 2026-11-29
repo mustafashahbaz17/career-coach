@@ -7,7 +7,7 @@ import { useAuth } from '../auth/AuthProvider'
 
 export default function EmailRemindersToggle({ compact }: { compact?: boolean }) {
   const { session, profile, refreshProfile } = useAuth()
-  const saved = profile?.email_reminders !== false // the column defaults to true
+  const saved = profile?.email_reminders === true // new accounts start off (supabase/10)
   const [value, setValue] = useState<boolean | null>(null) // local value while saving
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
