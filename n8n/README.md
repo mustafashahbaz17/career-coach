@@ -6,6 +6,8 @@ Exported n8n workflows go here: one JSON file per workflow, re-exported after ev
 |---|---|---|---|
 | `linkedin-import` | Webhook `POST /webhook/linkedin-import` | Checks login and limit, reads the public LinkedIn profile through Apify (`harvestapi~linkedin-profile-scraper`, no cookies), copies roles, dates, education, skills and languages exactly, lets the course model pick the city, university entry and degree name and write one-line role descriptions, and replies with `mapped` (form pre-fill) and `extra` (other CV sections) | `linkedin_imports` (attempt, `raw`, `mapped`), `ai_runs` (every run, USD 0.004 per Apify call) |
 
+| `opportunity-matches` | Webhook `POST /webhook/opportunity-matches` | Checks login and limit, reads the saved profile, gets the student's eligible opportunities from `matches_for_user` (no AI), asks the course model to rank the best 5 (Free) or 8 (paid) with "why you qualify" and "what you are missing", checks the answer (one retry), saves the list and replies. Gender, nationality and birth year never reach the model | `opportunity_matches` (replaced each refresh), `ai_runs` (success, failed and limit_reached; tokens and cost not logged yet) |
+
 ## `linkedin-import` reply
 
 Success: `{"ok": true, "mapped": {...}, "extra": {...}}`.
