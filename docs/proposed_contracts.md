@@ -84,7 +84,7 @@ Page: `/interview` (`src/pages/app/Interview.tsx`). One call per step; the `acti
 - **Codes:** `not_signed_in`, `bad_input` (wrong session or index), `limit_reached` (limit 0 on Free/Pro), `ai_unavailable`.
 - The website reads past sessions and answers from `interview_sessions` / `interview_answers` (read-own).
 
-## 5. `negotiation-draft`: offer negotiation email (Premium)
+## 5. `negotiation-draft`: offer negotiation email (Premium, built by the data lead)
 
 Page: `/negotiate` (`src/pages/app/Negotiate.tsx`).
 
@@ -100,16 +100,17 @@ Page: `/negotiate` (`src/pages/app/Negotiate.tsx`).
 - **Codes:** `not_signed_in`, `bad_input`, `limit_reached` (limit 0 on Free/Pro), `ai_unavailable`.
 - **Rule for the AI:** don't invent competing offers or market numbers; the student sends the email themselves.
 
-## 6. `coach-message`: career coach chat
+## 6. `coach-message`: career coach chat (built by the data lead)
 
-Page: `/coach` (`src/pages/app/Coach.tsx`).
+Page: `/coach` (`src/pages/app/Coach.tsx`). Table: `coach_messages` (`supabase/09_coach_messages.sql`).
 
-- **Body:** `{"message": "... (1 to 1,500 characters)", "history": [{"role": "user" | "assistant", "content": "..."}]}`
-  (the last 10 turns of this conversation).
+- **Body:** `{"message": "... (1 to 1,500 characters)"}`. n8n reads the recent chat from `coach_messages` itself.
 - n8n adds context itself: the student's profile, `interest_results` and `applications`.
 - **Success:** `{"ok": true, "reply": "...", "suggestions": ["up to 3 short follow-up questions"]}`.
-- **Writes:** `ai_runs` only. There's no table for coach chats, so the conversation stays in the browser tab
-  (the page says so). If we want history later, the data lead adds a `coach_messages` table like `vent_messages`.
+- **Writes:** `ai_runs` and `coach_messages` (both turns, after a successful reply: the student's message,
+  then the coach's answer with its `suggestions`).
+- The website loads the history from `coach_messages` (read own) and **Clear chat** deletes the student's rows
+  (delete own). Students can't insert or edit rows.
 - **Codes:** `not_signed_in`, `bad_input`, `limit_reached`, `ai_unavailable`.
 - Not for crises: the Vent space handles distress; the coach should point there if a message sounds distressed.
 
