@@ -8,13 +8,13 @@
         "width": 640,
         "color": 4
       },
-      "id": "4cc7b2af-d100-4ecf-b54b-52b34dc270c2",
+      "id": "bc2a5f94-074b-4a53-af61-412e6d89b96a",
       "name": "About",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        0,
-        -340
+        -96,
+        0
       ]
     },
     {
@@ -31,16 +31,16 @@
           ]
         }
       },
-      "id": "8835de36-6963-456d-ab9b-8a7b9ae42bbf",
+      "id": "ac43c7d8-15d3-4eed-8e60-f271e581d3f5",
       "name": "Every Monday 8:00",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        48,
-        300
+        -48,
+        640
       ],
-      "notes": "Runs Mondays at 8:00 Asia/Karachi (set in workflow settings)",
-      "notesInFlow": true
+      "notesInFlow": true,
+      "notes": "Runs Mondays at 8:00 Asia/Karachi (set in workflow settings)"
     },
     {
       "parameters": {
@@ -68,16 +68,16 @@
         },
         "options": {}
       },
-      "id": "afc5be4e-9cc5-4b6b-b733-6bcd010a7f32",
+      "id": "4a1e6cc1-d012-4e8e-8001-3bdd9bb5ab92",
       "name": "Settings",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        288,
-        300
+        192,
+        640
       ],
-      "notes": "The live site address used in email links (plus model settings where needed)",
-      "notesInFlow": true
+      "notesInFlow": true,
+      "notes": "The live site address used in email links (plus model settings where needed)"
     },
     {
       "parameters": {
@@ -92,23 +92,23 @@
           "timeout": 20000
         }
       },
-      "id": "83b76be5-1947-4025-ba87-871476c9e657",
+      "id": "bce2a806-40d2-4511-9999-c66f4781d316",
       "name": "Get recipients",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        528,
-        300
+        432,
+        640
       ],
-      "notes": "Database lists students with a deadline this week or a new match, emails on, not sent this week",
       "notesInFlow": true,
+      "alwaysOutputData": true,
       "credentials": {
         "supabaseApi": {
           "id": "do2E3vphY4yosOMR",
           "name": "CC Supabase service"
         }
       },
-      "alwaysOutputData": true
+      "notes": "Database lists students with a deadline this week or a new match, emails on, not sent this week"
     },
     {
       "parameters": {
@@ -135,16 +135,16 @@
         },
         "options": {}
       },
-      "id": "4056c513-dbba-4d7d-b1e1-a9d7d9a6f47f",
+      "id": "1f702dab-2e5c-4ea0-9b72-e1d033b09e77",
       "name": "Anyone?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
       "position": [
-        768,
-        300
+        672,
+        640
       ],
-      "notes": "Drops the empty item when nobody needs a digest",
-      "notesInFlow": true
+      "notesInFlow": true,
+      "notes": "Drops the empty item when nobody needs a digest"
     },
     {
       "parameters": {
@@ -160,16 +160,16 @@
         },
         "options": {}
       },
-      "id": "2c75bfa9-5363-4b1f-99bc-4cf5047002cc",
+      "id": "07722fa8-a83b-4e07-91bc-e9f2f80dcab6",
       "name": "Build prompt",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        1008,
-        300
+        912,
+        640
       ],
-      "notes": "Writes the student's week (tracks, tracker counts, deadlines, new matches) into one message; no personal details",
-      "notesInFlow": true
+      "notesInFlow": true,
+      "notes": "Writes the student's week (tracks, tracker counts, deadlines, new matches) into one message; no personal details"
     },
     {
       "parameters": {
@@ -180,17 +180,17 @@
           "systemPromptTemplate": "={{ $('Settings').first().json.system_prompt }}"
         }
       },
-      "id": "fde92194-854a-4bed-a821-d3d7f99c601d",
+      "id": "6442bf61-1355-4b0e-afaf-41e2bb16e8c5",
       "name": "AI suggestion",
       "type": "@n8n/n8n-nodes-langchain.informationExtractor",
       "typeVersion": 1,
       "position": [
-        1248,
-        300
+        1152,
+        640
       ],
-      "notes": "Course model writes one suggestion for the week; errors go on so the email still sends",
       "notesInFlow": true,
-      "onError": "continueErrorOutput"
+      "onError": "continueErrorOutput",
+      "notes": "Course model writes one suggestion for the week; errors go on so the email still sends"
     },
     {
       "parameters": {
@@ -200,22 +200,22 @@
           "maxRetries": 0
         }
       },
-      "id": "3dca8ddd-8700-42fc-8e24-e334be7ace4c",
+      "id": "deb5a3d2-9fc1-4b12-8794-6dac1dc6aa94",
       "name": "Course model",
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.1,
       "position": [
-        1392,
-        600
+        1296,
+        944
       ],
-      "notes": "The course model via CC Model; name comes from Settings",
       "notesInFlow": true,
       "credentials": {
         "openAiApi": {
           "id": "9xpaFr3wMlKqHVLu",
           "name": "CC Model"
         }
-      }
+      },
+      "notes": "The course model via CC Model; name comes from Settings"
     },
     {
       "parameters": {
@@ -224,13 +224,13 @@
             {
               "id": "2d8c45cd-d10a-402e-b50c-af2cf268265d",
               "name": "subject",
-              "value": "={{ 'Your week: ' + $('Get recipients').item.json.deadlines.length + ' deadline' + ($('Get recipients').item.json.deadlines.length === 1 ? '' : 's') + ', ' + $('Get recipients').item.json.new_matches.length + ' new match' + ($('Get recipients').item.json.new_matches.length === 1 ? '' : 'es') }}",
+              "value": "={{ 'Your week: ' + $('Get recipients').all()[$itemIndex].json.deadlines.length + ' deadline' + ($('Get recipients').all()[$itemIndex].json.deadlines.length === 1 ? '' : 's') + ', ' + $('Get recipients').all()[$itemIndex].json.new_matches.length + ' new match' + ($('Get recipients').all()[$itemIndex].json.new_matches.length === 1 ? '' : 'es') }}",
               "type": "string"
             },
             {
               "id": "71ad7a36-7135-44aa-be92-ebeb8744aca4",
               "name": "html",
-              "value": "=<div style=\"font-family:Arial,sans-serif;font-size:15px;color:#111827;max-width:560px\"><p>Hi {{ String($('Get recipients').item.json.first_name).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }}, here's your week.</p><h3 style=\"margin:20px 0 8px\">Deadlines this week</h3>{{ $('Get recipients').item.json.deadlines.length ? '<ul>' + $('Get recipients').item.json.deadlines.map(d => '<li><b>' + (d.apply_url ? '<a href=\"' + d.apply_url + '\">' + String(d.title).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</a>' : String(d.title).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')) + '</b>, ' + String(d.organisation).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + ' &middot; ' + DateTime.fromISO(d.deadline).toFormat('ccc, d LLL yyyy') + (d.status === 'saved' ? '' : ' (' + d.status + ')') + '</li>').join('') + '</ul>' : '<p>No deadlines in your tracker this week.</p>' }}<h3 style=\"margin:20px 0 8px\">New opportunities you qualify for</h3>{{ $('Get recipients').item.json.new_matches.length ? '<ul>' + $('Get recipients').item.json.new_matches.map(m => '<li><b>' + '<a href=\"' + m.apply_url + '\">' + String(m.title).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</a>' + '</b>, ' + String(m.organisation).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + (m.deadline ? ' &middot; closes ' + DateTime.fromISO(m.deadline).toFormat('ccc, d LLL yyyy') : ' &middot; rolling deadline') + (m.is_sample ? ' (Sample)' : '') + '</li>').join('') + '</ul>' : '<p>Nothing new this week. We add verified opportunities every few days.</p>' }}<h3 style=\"margin:20px 0 8px\">One thing to do this week</h3><p style=\"background:#f0fdf4;border-left:4px solid #15803d;padding:10px 14px\">{{ ((String($json.output?.suggestion ?? '').trim().length >= 10 && String($json.output?.suggestion ?? '').trim().length <= 300) ? String($json.output?.suggestion ?? '').trim() : ($('Get recipients').item.json.deadlines.some(d => d.status === 'saved') ? 'Block an hour today to finish ' + $('Get recipients').item.json.deadlines.find(d => d.status === 'saved').title + ' before it closes.' : $('Get recipients').item.json.new_matches.length ? 'Pick one new opportunity below and save it to your tracker today.' : 'Spend 30 minutes preparing for ' + $('Get recipients').item.json.deadlines[0].title + ': reread the role and your CV.')).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }}</p><p><a href=\"{{ $('Settings').first().json.site_url }}/dashboard\">Open Career Coach</a></p><p style=\"color:#6b7280;font-size:12px;border-top:1px solid #e5e7eb;padding-top:12px;margin-top:24px\">You get this Monday email because you have a Career Coach account. Turn emails off in your profile.</p></div>",
+              "value": "=<div style=\"font-family:Arial,sans-serif;font-size:15px;color:#111827;max-width:560px\"><p>Hi {{ String($('Get recipients').all()[$itemIndex].json.first_name).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }}, here's your week.</p><h3 style=\"margin:20px 0 8px\">Deadlines this week</h3>{{ $('Get recipients').all()[$itemIndex].json.deadlines.length ? '<ul>' + $('Get recipients').all()[$itemIndex].json.deadlines.map(d => '<li><b>' + (d.apply_url ? '<a href=\"' + d.apply_url + '\">' + String(d.title).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</a>' : String(d.title).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')) + '</b>, ' + String(d.organisation).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + ' &middot; ' + DateTime.fromISO(d.deadline).toFormat('ccc, d LLL yyyy') + (d.status === 'saved' ? '' : ' (' + d.status + ')') + '</li>').join('') + '</ul>' : '<p>No deadlines in your tracker this week.</p>' }}<h3 style=\"margin:20px 0 8px\">New opportunities you qualify for</h3>{{ $('Get recipients').all()[$itemIndex].json.new_matches.length ? '<ul>' + $('Get recipients').all()[$itemIndex].json.new_matches.map(m => '<li><b>' + '<a href=\"' + m.apply_url + '\">' + String(m.title).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</a>' + '</b>, ' + String(m.organisation).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + (m.deadline ? ' &middot; closes ' + DateTime.fromISO(m.deadline).toFormat('ccc, d LLL yyyy') : ' &middot; rolling deadline') + (m.is_sample ? ' (Sample)' : '') + '</li>').join('') + '</ul>' : '<p>Nothing new this week. We add verified opportunities every few days.</p>' }}<h3 style=\"margin:20px 0 8px\">One thing to do this week</h3><p style=\"background:#f0fdf4;border-left:4px solid #15803d;padding:10px 14px\">{{ ((String($json.output?.suggestion ?? '').trim().length >= 10 && String($json.output?.suggestion ?? '').trim().length <= 300) ? String($json.output?.suggestion ?? '').trim() : ($('Get recipients').all()[$itemIndex].json.deadlines.some(d => d.status === 'saved') ? 'Block an hour today to finish ' + $('Get recipients').all()[$itemIndex].json.deadlines.find(d => d.status === 'saved').title + ' before it closes.' : $('Get recipients').all()[$itemIndex].json.new_matches.length ? 'Pick one new opportunity below and save it to your tracker today.' : 'Spend 30 minutes preparing for ' + $('Get recipients').all()[$itemIndex].json.deadlines[0].title + ': reread the role and your CV.')).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }}</p><p><a href=\"{{ $('Settings').first().json.site_url }}/dashboard\">Open Career Coach</a></p><p style=\"color:#6b7280;font-size:12px;border-top:1px solid #e5e7eb;padding-top:12px;margin-top:24px\">You get this Monday email because you have a Career Coach account. Turn emails off in your profile.</p></div>",
               "type": "string"
             },
             {
@@ -249,45 +249,16 @@
         },
         "options": {}
       },
-      "id": "2a22bcab-8c06-42a0-8efe-63c86bf44239",
+      "id": "a578521f-ef11-43d4-8532-3783830b7420",
       "name": "Write email",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        1488,
-        300
+        1392,
+        640
       ],
-      "notes": "Builds the email; uses a plain suggestion if the AI failed or wrote something unusable",
-      "notesInFlow": true
-    },
-    {
-      "parameters": {
-        "sendTo": "={{ $('Get recipients').item.json.email }}",
-        "subject": "={{ $json.subject }}",
-        "emailType": "html",
-        "message": "={{ $json.html }}",
-        "options": {
-          "appendAttribution": false,
-          "senderName": "Career Coach"
-        }
-      },
-      "id": "ad19debd-05ce-4ec6-ae87-afc37a8d2721",
-      "name": "Send digest",
-      "type": "n8n-nodes-base.gmail",
-      "typeVersion": 2.1,
-      "position": [
-        1728,
-        300
-      ],
-      "notes": "Sends from the project Gmail (CC Gmail) to the student",
       "notesInFlow": true,
-      "credentials": {
-        "gmailOAuth2": {
-          "id": "",
-          "name": "CC Gmail"
-        }
-      },
-      "onError": "continueErrorOutput"
+      "notes": "Builds the email; uses a plain suggestion if the AI failed or wrote something unusable"
     },
     {
       "parameters": {
@@ -296,7 +267,7 @@
           "fieldValues": [
             {
               "fieldId": "user_id",
-              "fieldValue": "={{ $('Get recipients').item.json.user_id }}"
+              "fieldValue": "={{ $('Get recipients').all()[$itemIndex].json.user_id }}"
             },
             {
               "fieldId": "kind",
@@ -309,15 +280,14 @@
           ]
         }
       },
-      "id": "fbac8c89-a490-4ee0-bfce-4e7fe5d998bd",
+      "id": "28946dcf-492d-4098-acff-3bb5bd4d33c3",
       "name": "Log sent",
       "type": "n8n-nodes-base.supabase",
       "typeVersion": 1,
       "position": [
-        1968,
-        200
+        1872,
+        544
       ],
-      "notes": "Records the digest so the student gets only one this week",
       "notesInFlow": true,
       "credentials": {
         "supabaseApi": {
@@ -325,7 +295,8 @@
           "name": "CC Supabase service"
         }
       },
-      "onError": "continueRegularOutput"
+      "onError": "continueRegularOutput",
+      "notes": "Records the digest so the student gets only one this week"
     },
     {
       "parameters": {
@@ -334,7 +305,7 @@
           "fieldValues": [
             {
               "fieldId": "user_id",
-              "fieldValue": "={{ $('Get recipients').item.json.user_id }}"
+              "fieldValue": "={{ $('Get recipients').all()[$itemIndex].json.user_id }}"
             },
             {
               "fieldId": "kind",
@@ -351,15 +322,14 @@
           ]
         }
       },
-      "id": "d7bf8d52-aa69-4f7f-b613-d18d787558bb",
+      "id": "8d69e030-cb5f-46f8-9837-43cba0135a69",
       "name": "Log failed",
       "type": "n8n-nodes-base.supabase",
       "typeVersion": 1,
       "position": [
-        1968,
-        420
+        1872,
+        768
       ],
-      "notes": "Records a failed send for the admin page",
       "notesInFlow": true,
       "credentials": {
         "supabaseApi": {
@@ -367,7 +337,8 @@
           "name": "CC Supabase service"
         }
       },
-      "onError": "continueRegularOutput"
+      "onError": "continueRegularOutput",
+      "notes": "Records a failed send for the admin page"
     },
     {
       "parameters": {
@@ -376,7 +347,7 @@
           "fieldValues": [
             {
               "fieldId": "user_id",
-              "fieldValue": "={{ $('Get recipients').item.json.user_id }}"
+              "fieldValue": "={{ $('Get recipients').all()[$itemIndex].json.user_id }}"
             },
             {
               "fieldId": "workflow",
@@ -401,15 +372,14 @@
           ]
         }
       },
-      "id": "49dda7fe-ab28-47e7-bf2a-8259dc61c334",
+      "id": "5367bdee-4a1c-447c-a69b-c8068e8facc7",
       "name": "Log AI run",
       "type": "n8n-nodes-base.supabase",
       "typeVersion": 1,
       "position": [
-        2208,
-        300
+        2112,
+        640
       ],
-      "notes": "Logs the suggestion's AI run (success or failed) for the cost numbers",
       "notesInFlow": true,
       "credentials": {
         "supabaseApi": {
@@ -417,7 +387,35 @@
           "name": "CC Supabase service"
         }
       },
-      "onError": "continueRegularOutput"
+      "onError": "continueRegularOutput",
+      "notes": "Logs the suggestion's AI run (success or failed) for the cost numbers"
+    },
+    {
+      "parameters": {
+        "fromEmail": "Career Coach <careercoachproject27@gmail.com>",
+        "toEmail": "={{ $('Get recipients').all()[$itemIndex].json.email }}",
+        "subject": "={{ $json.subject }}",
+        "html": "={{ $json.html }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1584,
+        640
+      ],
+      "id": "4b0c0fe4-71c1-403f-8c44-045d0145bb2f",
+      "name": "Send digest",
+      "webhookId": "5fdbd260-5d32-431f-b52e-2a07d8b66636",
+      "notesInFlow": true,
+      "credentials": {
+        "smtp": {
+          "id": "vgev2DvswvcjOycJ",
+          "name": "CC Gmail"
+        }
+      },
+      "onError": "continueErrorOutput",
+      "notes": "Sends the weekly digest email from the project Gmail (SMTP, CC Gmail) to the student"
     }
   ],
   "pinData": {},
@@ -506,24 +504,6 @@
         ]
       ]
     },
-    "Send digest": {
-      "main": [
-        [
-          {
-            "node": "Log sent",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Log failed",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Log sent": {
       "main": [
         [
@@ -556,18 +536,37 @@
           }
         ]
       ]
+    },
+    "Send digest": {
+      "main": [
+        [
+          {
+            "node": "Log sent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
   "settings": {
     "executionOrder": "v1",
-    "binaryMode": "separate",
-    "timezone": "Asia/Karachi"
+    "binaryMode": "separate"
   },
-  "versionId": "4c9adce2-a285-41fc-87a8-ca2ea743b0cb",
+  "versionId": "a67876ce-c353-4d5e-b24a-584b67372976",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "7e4aa3bade0545e194969135507f0dbc0b52d580549fc735e82a6dbfadbe1ede"
   },
+  "nodeGroups": [],
+  "id": "SR1euAQqyOM0SWSI",
   "tags": []
 }
