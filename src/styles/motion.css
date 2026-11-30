@@ -249,7 +249,7 @@ mark.hl{color:inherit;background:linear-gradient(90deg,rgba(255,122,26,.24),rgba
 @keyframes bara-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px) scale(1.01,1.015)}}
 .bara-pop > svg{animation:bara-pop .8s cubic-bezier(.34,1.56,.64,1) .15s both,bara-bob 4.4s ease-in-out 1s infinite;transform-origin:50% 100%}
 @keyframes bara-pop{from{opacity:0;transform:translateY(18px) scale(.8)}}
-@media (prefers-reduced-motion:reduce){.bara-pose > svg{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.bara-pose,.bara-pose > svg{animation:none!important}}
 
 /* error messages: a small "oops" Bara on the left */
 .err.has-bara{align-items:center}

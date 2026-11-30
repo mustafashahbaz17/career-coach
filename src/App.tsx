@@ -8,6 +8,7 @@ import RequireAuth from './auth/RequireAuth'
 import Landing from './pages/Landing'
 import Placeholder from './pages/Placeholder'
 import Privacy from './pages/Privacy'
+import Walkthrough from './pages/Walkthrough'
 import Pricing from './pages/Pricing'
 import SignIn from './pages/auth/SignIn'
 import SignUp from './pages/auth/SignUp'
@@ -49,6 +50,7 @@ export default function App() {
         <Route path="/" element={<Landing />} />
         <Route path="/pricing" element={<Pricing />} />
         <Route path="/privacy" element={<Privacy />} />
+        <Route path="/walkthrough" element={<Walkthrough />} />
 
         {/* Private (sign-in required) */}
         <Route path="/onboarding" element={<RequireAuth><Onboarding /></RequireAuth>} />

@@ -70,8 +70,32 @@ Bara also appears on the Matches first-visit card (offer) and the empty Tracker 
 ## Public pages (no sign-in needed)
 
 ### `/` — Landing page (`src/pages/Landing.tsx`)
-Tells a stranger who Career Coach is for, what it does and what it costs. Sections: hero with a **Sample**-labelled tracker preview, 01 who it's for, 02 how it works in 4 steps, three honesty promises, 03 plans summary (Free PKR 0, Pro PKR 499 est., Premium PKR 999 est.), and 04 an FAQ — with a numbered side menu on wide screens.
-- **Reads / writes / webhooks:** none. No testimonials, user counts or partner logos (course rule).
+A marketing page that explains what Career Coach is and does, modelled on the structure our lecturer pointed to
+(getmemsync.com: promise + product video, before/after, steps, features with recordings, trust, plans, closing CTA).
+Reads nothing from the database and calls no webhooks.
+- **Hero:** "Your recruitment season, handled.", one paragraph on what it does, **Get started free** and **Watch the walkthrough**, "Free to start. No card needed." Below it, a recording of the real app (dashboard → matches → tracker → CV studio) in a browser frame, with Bara perched on the corner.
+- **Before and after** (`#why`): four pains without Career Coach next to four outcomes with it.
+- **How it works** (`#how`): three numbered steps (it's a real sequence) and a link to the walkthrough.
+- **What's inside** (`#features`): seven features, each with a short description, three specifics, a **How to use it** link to the matching walkthrough step, and its own recording, alternating sides: Matches, Tracker, CV studio, Interview practice (Premium), Coach, Negotiation help (Premium), Vent space.
+- **Built for students in Pakistan, honestly** (`#trust`): eligibility first, you approve every change, your data stays yours, made for here.
+- **Plans** (`#plans`), **Questions** (`#faq`, including "Do the videos show real students?"), and a closing call to action with Bara.
+- Honesty rules kept: no testimonials, user counts or logos; every recording's caption says it uses a sample student and sample organisations, and that AI replies are examples.
+
+### `/walkthrough` — Walkthrough (`src/pages/Walkthrough.tsx`)
+- Public. "How to use Career Coach" in eleven numbered steps: create your account, fill in your profile, take the interest quiz, find what you're eligible for, track every application, tailor your CV, ask the coach, practise the interview (Premium), negotiate an offer (Premium), use the Vent space, choose a plan.
+- Each step: **Do this** (button names in bold), **You'll see**, sometimes a short note, and its recording with a caption. The intro says the text covers everything, so the videos are optional.
+- A contents list (sticky on desktop, on top on phones) with a **Get started free** button; a closing call to action.
+- Step anchors (`#signup` … `#plans`) are linked from the landing page's **How to use it** links. Opening a page at `#section` from another page scrolls there once it has rendered (`useScrollToHash` in `PublicLayout`).
+
+### Recordings (`src/components/DemoVideo.tsx`, `public/media/`)
+- Twelve silent clips (9 to 22 seconds, 3.7 MB in total) with poster images, shown in a browser-window frame with the page address.
+- They play muted and looping **only while on screen**, and pause when scrolled away. Feature clips load nothing until needed (`preload="none"`); only the hero loads straight away.
+- **Reduce motion:** nothing autoplays; the poster shows with a Play button and the browser's controls.
+- Made by `scripts/walkthrough-clips/` (see its README): a script drives the real build with a fake backend holding one sample student and fictional "(sample)" organisations, with a visible cursor and a "Demo · sample student" badge. Re-run it when a screen changes.
+
+### Top bar and footer (public pages)
+- Signed out, the top bar shows **How it works**, **Features**, **Walkthrough** and **Pricing** (desktop), **Sign in** and **Get started free**.
+- The footer (every page) has the brand line and three link columns: Product (How it works, Features, Walkthrough, Pricing), Trust (Privacy, Our promises, Questions) and Account.
 
 ### `/pricing` — Plans (`src/pages/Pricing.tsx`)
 Three plan cards: **Free (PKR 0)**, **Pro (PKR 499/month, est.)**, **Premium (PKR 999/month, est.)**. Each card lists its monthly limits, **read from the `plan_limits` table** — nothing is typed into the page, so the numbers always match what n8n enforces. Feature names map to friendly labels (`cv-review` → "CV reviews", `opportunity-matches` → "Match refreshes", etc.); `0` shows as "—" (not on that plan). A signed-in student's current plan is outlined and labelled "Your plan"; **Upgrade to …** buttons open the Change your plan page (`/pricing/upgrade?plan=…`). Signed-out visitors see the plans and prices with Start free buttons.

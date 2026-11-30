@@ -65,6 +65,24 @@ function AppLinks({ flat, isAdmin }: { flat?: boolean; isAdmin?: boolean }) {
   )
 }
 
+// When the address has #section (e.g. /walkthrough#cv), scroll there once the page has rendered.
+// The browser tries this itself on load, but our pages render a moment later, so it would miss.
+function useScrollToHash() {
+  const { pathname, hash } = useLocation()
+  useEffect(() => {
+    if (!hash) return
+    let tries = 0
+    let timer = 0
+    const go = () => {
+      const el = document.getElementById(decodeURIComponent(hash.slice(1)))
+      if (el) { el.scrollIntoView({ block: 'start' }); return }
+      if (++tries < 20) timer = window.setTimeout(go, 100)
+    }
+    timer = window.setTimeout(go, 60)
+    return () => window.clearTimeout(timer)
+  }, [pathname, hash])
+}
+
 export default function PublicLayout() {
   const { session, profile, signOut } = useAuth()
   const navigate = useNavigate()
@@ -73,6 +91,7 @@ export default function PublicLayout() {
   useScrollReveal(main, pathname) // fade/slide headings and cards in as they scroll into view
   useCardSpotlight() // soft glow that follows the mouse on cards
   useScrollProgress() // fills the thin orange line under the top bar as you scroll
+  useScrollToHash() // opening /walkthrough#cv or /#features from another page lands on that section
 
   async function onSignOut() {
     await signOut()
@@ -92,7 +111,7 @@ export default function PublicLayout() {
             <AppLinks isAdmin={profile?.is_admin === true} />
           </nav>
         )}
-        <div className="grow" />
+        {session && <div className="grow" />}
         {session ? (
           <>
             <span className="small muted desk-only nav-email" title="Signed in">{session.user.email}</span>
@@ -100,8 +119,14 @@ export default function PublicLayout() {
           </>
         ) : (
           <>
-            {/* On phones, Pricing is hidden here (it's in the footer and the "See plans" button) so the bar fits on one line */}
-            <Link className="btn ghost sm desk-only" to="/pricing">Pricing</Link>
+            {/* On phones these are hidden (they're in the footer) so the bar fits on one line */}
+            <nav className="row desk-only" style={{ gap: 2, marginLeft: 18 }} aria-label="Main">
+              <a className="btn ghost sm" href="/#how">How it works</a>
+              <a className="btn ghost sm" href="/#features">Features</a>
+              <NavLink className={({ isActive }) => `btn sm ${isActive ? '' : 'ghost'}`} to="/walkthrough">Walkthrough</NavLink>
+              <NavLink className={({ isActive }) => `btn sm ${isActive ? '' : 'ghost'}`} to="/pricing">Pricing</NavLink>
+            </nav>
+            <div className="grow" />
             <Link className="btn sm" to="/signin">Sign in</Link>
             <Link className="btn pri sm" to="/signup">
               <span className="desk-only">Get started free</span>
@@ -125,12 +150,37 @@ export default function PublicLayout() {
       </main>
 
       <footer className="wrap" style={{ paddingTop: 30, paddingBottom: 40, borderTop: '1px solid var(--line)', marginTop: 48 }}>
-        <div className="row between small muted">
-          <span>Career Coach — a student project. Prices are estimates.</span>
-          <span className="row">
-            <Link to="/pricing">Pricing</Link>
-            <Link to="/privacy">Privacy</Link>
-          </span>
+        <div className="foot-cols">
+          <div className="stack-s">
+            <span className="row" style={{ gap: 8 }}><Logo /><b>Career Coach</b></span>
+            <span className="small muted">A recruitment-season co-pilot for university students in Pakistan. A student project for a Generative AI course; prices are estimates.</span>
+          </div>
+          <div>
+            <h4>Product</h4>
+            <ul>
+              <li><a href="/#how">How it works</a></li>
+              <li><a href="/#features">Features</a></li>
+              <li><Link to="/walkthrough">Walkthrough</Link></li>
+              <li><Link to="/pricing">Pricing</Link></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Trust</h4>
+            <ul>
+              <li><Link to="/privacy">Privacy</Link></li>
+              <li><a href="/#trust">Our promises</a></li>
+              <li><a href="/#faq">Questions</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Account</h4>
+            <ul>
+              {session ? <li><Link to={homeFor(profile)}>Your dashboard</Link></li> : <>
+                <li><Link to="/signup">Create an account</Link></li>
+                <li><Link to="/signin">Sign in</Link></li>
+              </>}
+            </ul>
+          </div>
         </div>
       </footer>
     </>

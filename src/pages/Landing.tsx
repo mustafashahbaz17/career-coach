@@ -1,22 +1,85 @@
-// The public home page at "/". Says who Career Coach is for, what it does and what it costs.
+// The public home page at "/": markets Career Coach. What it is, who it's for, what each feature does
+// (each shown with a short recording of the real app, src/components/DemoVideo.tsx), plans and questions.
+// Every clip uses a sample student and sample organisations, and says so in its caption.
 // It reads nothing from the database and calls no n8n webhooks.
-import { useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
-import { useActiveSection, useParallax, useWordScrub } from '../lib/useMotion'
+import DemoVideo, { type DemoClip } from '../components/DemoVideo'
+import BaraPose from '../components/mascot/BaraPose'
 import Icon from '../components/Icon'
 
-// Sample cards for the dark "tracker preview" in the hero. Clearly labelled Sample on screen.
-const SAMPLE_BOARD = [
-  { stage: 'Saved', cards: [{ co: 'Reckitt', role: 'Brand Mgmt Trainee', days: 2, ready: 41 }, { co: 'Nestlé', role: 'MT — Marketing', days: 16, ready: 52 }] },
-  { stage: 'Applied', cards: [{ co: 'Unilever', role: 'Future Leaders', days: 9, ready: 68 }] },
-  { stage: 'Interview', cards: [{ co: 'KPMG', role: 'Advisory Intern', days: 5, ready: 74 }] },
+const ADDR = 'careercoach-pk.vercel.app'
+const SAMPLE = 'Sample student and organisations; AI replies are examples.'
+const SAMPLE_NO_AI = 'Sample student and organisations.'
+
+const BEFORE = [
+  'Deadlines scattered across WhatsApp groups, emails and careers pages',
+  'Guessing whether your CGPA and degree even qualify',
+  'One general CV sent to every company',
+  'Walking into interviews without any practice',
+]
+const AFTER = [
+  'The openings you qualify for, and why you qualify',
+  'Every application on one board, with reminders 3 days and 1 day before',
+  'A CV tailored to each role, line by line, with your approval',
+  'Timed interview practice with feedback before the real thing',
 ]
 
 const STEPS = [
-  { title: 'Import your profile & take the quiz', text: 'Bring in your LinkedIn profile or type your details, then answer a 3-minute interest quiz.' },
-  { title: 'See your tracks & matches', text: 'Career tracks that fit you, and programmes you’re eligible for — with why you qualify.' },
-  { title: 'Track deadlines & tailor your CV', text: 'Every application on one board with reminders. Approve CV changes bullet by bullet.' },
-  { title: 'Practise & negotiate', text: 'Timed mock interviews with scored feedback, and help with your offer.', premium: true },
+  { title: 'Set up in about 3 minutes', text: 'Upload your CV or paste your LinkedIn link to fill in your profile, then answer a short interest quiz.' },
+  { title: 'See where you fit', text: 'Get your top career tracks and the openings you’re eligible for, ranked, with what you’re still missing.' },
+  { title: 'Apply and prepare', text: 'Save openings to your tracker, tailor your CV for each one, and practise the interview.' },
+]
+
+const FEATURES: { id: string; clip: DemoClip; path: string; title: string; text: string; points: string[]; premium?: boolean; caption: string }[] = [
+  {
+    id: 'matches', clip: 'matches', path: '/matches', title: 'Know what you’re eligible for',
+    text: 'Career Coach checks your degree, CGPA and graduation year against every open internship, trainee programme and scholarship first, then ranks the ones that fit you.',
+    points: ['Why you qualify, in plain words', 'What you’re still missing, so you can fix it', 'Openings our team hasn’t checked yet are labelled'],
+    caption: `Finding matches and saving one to the tracker. ${SAMPLE}`,
+  },
+  {
+    id: 'tracker', clip: 'tracker', path: '/tracker', title: 'Never miss a deadline',
+    text: 'Every application on one board: Saved, Applied, Interview, Offer. Move cards as things change, and get an email 3 days and 1 day before a deadline.',
+    points: ['Add openings from your matches, or ones you found yourself', 'Days left, counted in Pakistan time', 'Reminders on or off for each card'],
+    caption: `Adding an application, moving a card and setting a reminder. ${SAMPLE_NO_AI}`,
+  },
+  {
+    id: 'cv', clip: 'cv', path: '/cv', title: 'A CV for every role, with your approval',
+    text: 'Pick a role and the AI suggests changes line by line. Nothing changes until you accept it, and it only rewords what’s already in your CV.',
+    points: ['Accept, edit or reject each suggestion', 'Save a tailored version for each application', 'Upload a PDF or paste your CV once'],
+    caption: `Reviewing a CV for a role and accepting two suggestions. ${SAMPLE}`,
+  },
+  {
+    id: 'interview', clip: 'interview', path: '/interview', title: 'Practise before the real interview', premium: true,
+    text: 'Timed questions written for your role, then a score out of 10 with specific feedback on structure, relevance, evidence and communication.',
+    points: ['A timer on every answer, like the real thing', 'Feedback that quotes what you actually said', 'A summary of what to work on next'],
+    caption: `Answering a timed question and getting feedback. ${SAMPLE}`,
+  },
+  {
+    id: 'coach', clip: 'coach', path: '/coach', title: 'Ask anything about recruitment season',
+    text: 'A coach that already knows your profile, career tracks and tracker, so its answers are about your season, not anyone’s.',
+    points: ['Follow-up questions suggested under each answer', 'Your chat is saved, and only you can see it', 'Clear it any time'],
+    caption: `Asking the coach what to focus on this week. ${SAMPLE}`,
+  },
+  {
+    id: 'negotiate', clip: 'negotiate', path: '/negotiate', title: 'Ask for a better offer, politely', premium: true,
+    text: 'Turn an offer into a polite, confident email to HR, with talking points if they call you instead. You edit it and send it yourself.',
+    points: ['Warm or direct tone', 'Talking points and what not to say', 'Nothing about your offer is saved'],
+    caption: `Drafting a salary email from an offer. ${SAMPLE}`,
+  },
+  {
+    id: 'vent', clip: 'vent', path: '/vent', title: 'A calm place when it gets heavy',
+    text: 'Rejections and pressure from home are part of the season. Talk them through with Bara, privately. It isn’t a crisis service, so helplines are always on the page.',
+    points: ['Only you can read your messages', 'Delete your history any time', 'Helplines shown when a message sounds serious'],
+    caption: `Talking through a rejection in the Vent space. ${SAMPLE}`,
+  },
+]
+
+const PROMISES = [
+  { title: 'Eligibility first', text: 'Hard rules like CGPA, degree and graduation year are checked before anything is ranked. Optional details like gender are only used for programmes with those rules, never to steer your career.' },
+  { title: 'You approve every change', text: 'CV suggestions wait for you to accept, edit or reject them. Career Coach never invents experience, never applies for you and never emails a recruiter.' },
+  { title: 'Your data stays yours', text: 'Each account can only ever read its own profile, applications and chats. You can delete your chats and vent messages yourself.' },
+  { title: 'Made for here', text: 'Pakistani universities and cities, prices in PKR, and every deadline counted in Pakistan time. Anything we haven’t checked by hand is labelled.' },
 ]
 
 const PLANS = [
@@ -26,218 +89,112 @@ const PLANS = [
 ]
 
 const FAQ = [
-  {
-    q: 'Is my data private?',
-    a: 'Yes. Your details, quiz answers and applications are visible only to you — each account can only ever read its own data. Optional details like gender or nationality are used only to check eligibility rules for specific programmes (for example a women-only scholarship), never to decide what careers you should consider.',
-  },
-  {
-    q: 'Is this a replacement for a career counsellor?',
-    a: 'No. Career Coach helps you organise and prepare for recruitment season, but it isn’t professional career advice, and it isn’t mental-health support. Talk to your university’s career office or someone you trust for the big decisions.',
-  },
-  {
-    q: 'What does the AI do?',
-    a: 'It reads your profile and quiz answers to suggest career tracks, matches you to programmes you’re eligible for, suggests CV changes that you accept or reject, and gives feedback on practice interview answers. It never sends anything or applies anywhere on your behalf.',
-  },
+  { q: 'Who is Career Coach for?', a: 'Final-year and penultimate-year university students in Pakistan applying for management-trainee programmes, Big 4 and corporate internships, graduate jobs, fellowships and scholarships.' },
+  { q: 'Is my data private?', a: 'Yes. Your details, quiz answers, applications and chats are visible only to you: each account can only ever read its own data. Optional details like gender or nationality are used only to check eligibility rules for specific programmes (for example a women-only scholarship), never to decide what careers you should consider.' },
+  { q: 'What does the AI do, and what doesn’t it do?', a: 'It suggests career tracks from your quiz, ranks the openings you’re eligible for, suggests CV changes that you accept or reject, gives feedback on practice answers, and drafts negotiation emails. It never sends anything, applies anywhere or contacts a recruiter on your behalf.' },
+  { q: 'Do the videos show real students?', a: 'No. They’re recordings of the real app using a sample student we made up. The organisations in them are sample names, and the AI replies shown are examples.' },
+  { q: 'Is this a replacement for a career counsellor?', a: 'No. Career Coach helps you organise and prepare for recruitment season, but it isn’t professional career advice or mental-health support. Talk to your university’s career office or someone you trust for big decisions.' },
 ]
 
-// A small 4-point sparkle used as a decorative accent next to a few headings.
-function Sparkle({ orange }: { orange?: boolean }) {
+export default function Landing() {
   return (
-    <svg className={`sparkle ${orange ? 'o' : ''}`} viewBox="0 0 24 24" aria-hidden="true">
-      <path fill="currentColor" d="M12 0c.6 5.6 3.4 9.4 12 12-8.6 2.6-11.4 6.4-12 12-.6-5.6-3.4-9.4-12-12C8.6 9.4 11.4 5.6 12 0z" />
-    </svg>
-  )
-}
+    <div className="wrap landing mk">
+      {/* 1. Hero: the promise, then the app itself */}
+      <section className="mk-hero" aria-labelledby="mk-title">
+        <div className="mk-hero-text">
+          <span className="chip teal">For final- and penultimate-year students in Pakistan</span>
+          <h1 id="mk-title">Your recruitment season, handled.</h1>
+          <p className="lead">
+            Career Coach finds the internships, trainee programmes and scholarships you’re eligible for, keeps every deadline on one board,
+            and helps you tailor your CV and practise the interview.
+          </p>
+          <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
+            <Link className="btn pri" to="/signup">Get started free</Link>
+            <Link className="btn" to="/walkthrough">Watch the walkthrough</Link>
+          </div>
+          <p className="small mk-note">Free to start. No card needed.</p>
+        </div>
+        <div className="mk-hero-media">
+          <BaraPose pose="hello" size={92} className="mk-bara" label="Bara, the Career Coach capybara, waving" />
+          <DemoVideo clip="hero" priority address={`${ADDR}/dashboard`} title="A tour of Career Coach: dashboard, matches, tracker and CV studio"
+            caption={`From your dashboard to matches, your tracker and CV studio. ${SAMPLE}`} />
+        </div>
+      </section>
 
-// The numbered sections, taken from the page's own headings. Used by the side menu and the big numbers.
-const SECTIONS = [
-  { id: 'who', num: '01', label: "Who it's for" },
-  { id: 'how', num: '02', label: 'How it works' },
-  { id: 'plans', num: '03', label: 'Plans' },
-  { id: 'faq', num: '04', label: 'Questions' },
-]
-const SECTION_IDS = SECTIONS.map((x) => x.id)
+      {/* 2. Before and after */}
+      <section id="why" className="mk-sec" aria-labelledby="why-h">
+        <h2 id="why-h">Recruitment season, before and after</h2>
+        <div className="mk-ba">
+          <div className="mk-ba-col before">
+            <h3>Without Career Coach</h3>
+            <ul>{BEFORE.map((x) => <li key={x}><span className="mk-x" aria-hidden="true">✕</span>{x}</li>)}</ul>
+          </div>
+          <div className="mk-ba-col after">
+            <h3>With Career Coach</h3>
+            <ul>{AFTER.map((x) => <li key={x}><Icon name="check" size={16} />{x}</li>)}</ul>
+          </div>
+        </div>
+      </section>
 
-// Big orange section number shown beside a heading (decorative; screen readers skip it).
-function SecNum({ n }: { n: string }) {
-  return <span className="sec-num" aria-hidden="true">{n}</span>
-}
-
-// Numbered side menu (wide screens). Lights up the section you're in; clicking scrolls there smoothly.
-function SideMenu() {
-  const active = useActiveSection(SECTION_IDS)
-  const idx = SECTIONS.findIndex((x) => x.id === active)
-  return (
-    <aside className="side-menu" aria-label="On this page">
-      <nav>
-        <ol style={{ ['--rail-i' as string]: String(Math.max(idx, 0)) } as CSSProperties}>
-          {SECTIONS.map((x) => (
-            <li key={x.id} className={x.id === active ? 'on' : ''}>
-              <a href={`#${x.id}`} aria-current={x.id === active ? 'true' : undefined}>
-                <span className="n">{x.num}</span>{x.label}
-              </a>
+      {/* 3. How it works: a real sequence, so it's numbered */}
+      <section id="how" className="mk-sec" aria-labelledby="how-h">
+        <div className="mk-head">
+          <h2 id="how-h">How it works</h2>
+          <Link className="btn sm" to="/walkthrough">See every step in the walkthrough</Link>
+        </div>
+        <ol className="mk-steps">
+          {STEPS.map((s, i) => (
+            <li key={s.title}>
+              <span className="mk-n" aria-hidden="true">{i + 1}</span>
+              <h3>{s.title}</h3>
+              <p className="muted">{s.text}</p>
             </li>
           ))}
         </ol>
-      </nav>
-    </aside>
-  )
-}
+      </section>
 
-// Splits a sentence into word spans for the word-by-word brightening. The text itself is unchanged.
-function ScrubText({ text, className }: { text: string; className?: string }) {
-  const [el, setEl] = useState<HTMLParagraphElement | null>(null)
-  useWordScrub(el)
-  return (
-    <p ref={setEl} className={`scrub ${className || ''}`}>
-      {text.split(' ').map((w, i, all) => <span key={i} className="w">{w}{i < all.length - 1 ? ' ' : ''}</span>)}
-    </p>
-  )
-}
-
-// Soft curved edge for the lighter band in the middle of the page.
-function Wave({ className }: { className: string }) {
-  return (
-    <svg className={className} viewBox="0 0 1440 48" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0 48 C 320 8, 620 0, 900 14 S 1300 44, 1440 20 L 1440 48 Z" />
-    </svg>
-  )
-}
-
-function readyColour(v: number) {
-  return v >= 70 ? 'var(--teal)' : v >= 45 ? 'var(--gold)' : 'var(--coral)'
-}
-
-export default function Landing() {
-  const [root, setRoot] = useState<HTMLDivElement | null>(null)
-  useParallax(root) // background glows drift slightly slower than the page as you scroll
-
-  return (
-    <div className="wrap landing landing-layout" ref={setRoot}>
-      <SideMenu />
-      <div className="landing-main">
-      {/* 1. Hero (decorations behind it: soft glows and fine rings) */}
-      <div className="hero-shell">
-      <div className="deco orb a" aria-hidden="true" />
-      <div className="deco orb b" aria-hidden="true" />
-      <div className="deco orb c" aria-hidden="true" />
-      <div className="deco halo r1" aria-hidden="true" />
-      <div className="deco halo r2" aria-hidden="true" />
-      <section className="hero">
-        <div className="stack-m">
-          <span className="chip teal">For final- and penultimate-year students in Pakistan</span>
-          <h1>Your recruitment season, <span className="hl-accent">handled.</span></h1>
-          <p className="lead">
-            Find the programmes you're eligible for, tailor your CV to each, practise the interview, and never miss a deadline. <b>Free to start.</b>
-          </p>
-          <div className="row">
-            <Link className="btn pri" to="/signup">Get started free</Link>
-            <a className="btn" href="#plans">See plans</a>
-          </div>
-          <div className="row small muted">
-            <span className="row" style={{ gap: 6 }}><Icon name="check" size={16} /> Nothing is sent to a recruiter without your approval</span>
-            <span className="row" style={{ gap: 6 }}><Icon name="check" size={16} /> Your data is visible only to you</span>
+      {/* 4. Features: text beside a recording of the real screen, alternating sides */}
+      <section id="features" className="mk-sec" aria-labelledby="feat-h">
+        <div className="mk-head">
+          <div>
+            <h2 id="feat-h">What’s inside</h2>
+            <p className="muted" style={{ margin: 0 }}>Every screen below is a recording of the real app, using a sample student.</p>
           </div>
         </div>
-
-        <div className="hero-board-wrap">
-        {/* small floating UI cards around the sample board (decorative) */}
-        <div className="float-ui f1" aria-hidden="true"><span className="ic o"><Icon name="board" size={13} /></span>Reminder set · 3 days before</div>
-        <div className="float-ui f2" aria-hidden="true"><span className="ic g"><Icon name="check" size={13} /></span>CV bullet approved</div>
-        <div className="float-ui f3" aria-hidden="true"><span className="ic y"><Icon name="mic" size={13} /></span>Practice answer scored</div>
-        <div className="hero-board" aria-label="Sample preview of the application tracker">
-          <div className="row between" style={{ marginBottom: 12 }}>
-            <b>A student's season</b>
-            <span className="chip" style={{ background: 'rgba(255,255,255,.12)', color: 'var(--on-stage)' }}>Sample</span>
-          </div>
-          <div className="cols">
-            {SAMPLE_BOARD.map((col) => (
-              <div className="hb-col" key={col.stage}>
-                <h5>{col.stage}</h5>
-                {col.cards.map((c) => (
-                  <div className="hb-card" key={c.co}>
-                    <span className="small muted">{c.co}</span>
-                    <b>{c.role}</b>
-                    <div className="row between" style={{ marginTop: 6 }}>
-                      <span className={`cd num ${c.days <= 3 ? 'urgent' : ''}`}>{c.days}d left</span>
-                      <span className="num" style={{ fontWeight: 800 }}>{c.ready}</span>
-                    </div>
-                    <div className="bar" style={{ marginTop: 6, height: 5 }}>
-                      <i style={{ width: `${c.ready}%`, background: readyColour(c.ready) }} />
-                    </div>
-                  </div>
-                ))}
+        <div className="mk-features">
+          {FEATURES.map((f, i) => (
+            <article key={f.id} id={`f-${f.id}`} className={`mk-feature${i % 2 ? ' flip' : ''}`} aria-labelledby={`f-${f.id}-h`}>
+              <div className="mk-feature-text">
+                <h3 id={`f-${f.id}-h`}>{f.title}{f.premium && <span className="chip gold mk-prem">Premium</span>}</h3>
+                <p>{f.text}</p>
+                <ul className="mk-points">{f.points.map((p) => <li key={p}><Icon name="check" size={15} />{p}</li>)}</ul>
+                <Link className="mk-link" to={`/walkthrough#${f.id}`}>How to use it</Link>
               </div>
-            ))}
-          </div>
-          <div className="small" style={{ color: 'var(--on-stage-2)', marginTop: 6 }}>Readiness = CV match + practice done + days left</div>
-        </div>
-        </div>
-      </section>
-      </div>
-
-      {/* Sections 2–3 and the promises sit on a lighter band with curved edges */}
-      <div className="band">
-      <Wave className="top" />
-      <div className="deco orb d" aria-hidden="true" />
-      <div className="deco orb e" aria-hidden="true" />
-
-      {/* 2. Who it's for */}
-      <section id="who" className="pub-sec grid g2" style={{ alignItems: 'start' }}>
-        <div>
-          <h2 className="numbered"><SecNum n="01" />Who it's for</h2>
-          <ScrubText className="statement" text="Final-year and penultimate-year university students in Pakistan going through recruitment season." />
-        </div>
-        <div className="card">
-          <ul className="who-list">
-            <li>Management-trainee (MT) programmes</li>
-            <li>Big 4 and corporate internships</li>
-            <li>Graduate jobs, fellowships and scholarships</li>
-          </ul>
+              <DemoVideo clip={f.clip} address={`${ADDR}${f.path}`} title={f.title} caption={f.caption} />
+            </article>
+          ))}
         </div>
       </section>
 
-      {/* 3. How it works */}
-      <section id="how" className="pub-sec stack-m">
-        <h2 className="numbered"><SecNum n="02" />How it works<Sparkle /></h2>
-        <div className="journey four">
-          {STEPS.map((s, i) => (
-            <div className="step" key={s.title}>
-              <div className="n">{i + 1}</div>
-              <h4>
-                {s.title} {s.premium && <span className="chip gold" style={{ fontSize: 11 }}>Premium</span>}
-              </h4>
-              <p className="small muted">{s.text}</p>
+      {/* 5. Promises */}
+      <section id="trust" className="mk-sec" aria-labelledby="trust-h">
+        <h2 id="trust-h">Built for students in Pakistan, honestly</h2>
+        <div className="mk-promises">
+          {PROMISES.map((p) => (
+            <div className="card" key={p.title}>
+              <h3>{p.title}</h3>
+              <p className="muted small" style={{ margin: 0 }}>{p.text}</p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* What we promise (honesty) */}
-      <section className="pub-sec grid g3">
-        <div className="card">
-          <h3>Eligibility first</h3>
-          <p className="muted small">Hard rules like CGPA, degree and graduation year are checked before anything is ranked. Optional demographics are used only for rules like women-only scholarships — <mark className="hl">never to steer your career</mark>.</p>
-        </div>
-        <div className="card">
-          <h3>You approve every change</h3>
-          <p className="muted small">CV suggestions wait for you to accept, edit or reject them. We <mark className="hl">never invent experience</mark>, never auto-apply and never email a recruiter.</p>
-        </div>
-        <div className="card">
-          <h3>Honest by design</h3>
-          <p className="muted small">Anything we haven't checked by hand is labelled Sample, and <mark className="hl">every estimate says it's an estimate</mark>.</p>
-        </div>
-      </section>
-      <Wave className="bot" />
-      </div>
-
-      {/* 4. Plans summary */}
-      <section id="plans" className="pub-sec stack-m plans-shell">
-        <div className="deco orb f" aria-hidden="true" />
-        <div className="sec-title">
+      {/* 6. Plans */}
+      <section id="plans" className="mk-sec stack-m" aria-labelledby="plans-h">
+        <div className="mk-head">
           <div>
-            <h2 className="numbered"><SecNum n="03" />Plans<Sparkle orange /></h2>
-            <p className="muted">Prices are early estimates we're testing with students.</p>
+            <h2 id="plans-h">Plans</h2>
+            <p className="muted" style={{ margin: 0 }}>Prices are early estimates we’re testing with students.</p>
           </div>
           <Link className="btn sm" to="/pricing">Compare plans</Link>
         </div>
@@ -263,9 +220,9 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* 5. FAQ */}
-      <section id="faq" className="pub-sec faq" style={{ maxWidth: 780 }}>
-        <h2 className="numbered" style={{ marginBottom: 14 }}><SecNum n="04" />Questions</h2>
+      {/* 7. Questions */}
+      <section id="faq" className="mk-sec faq" style={{ maxWidth: 780 }} aria-labelledby="faq-h">
+        <h2 id="faq-h" style={{ marginBottom: 14 }}>Questions</h2>
         {FAQ.map((f) => (
           <details key={f.q}>
             <summary>{f.q}</summary>
@@ -273,7 +230,19 @@ export default function Landing() {
           </details>
         ))}
       </section>
-      </div>
+
+      {/* 8. Closing call to action */}
+      <section className="mk-close" aria-labelledby="close-h">
+        <BaraPose pose="offer" size={120} label="Bara holding an offer letter" />
+        <div className="stack-s">
+          <h2 id="close-h">Start your season organised</h2>
+          <p className="muted" style={{ margin: 0 }}>Set up takes about 3 minutes, and the Free plan stays free.</p>
+        </div>
+        <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
+          <Link className="btn pri" to="/signup">Get started free</Link>
+          <Link className="btn" to="/walkthrough">Watch the walkthrough</Link>
+        </div>
+      </section>
     </div>
   )
 }
