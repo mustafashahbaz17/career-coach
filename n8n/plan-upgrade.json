@@ -8,13 +8,13 @@
         "width": 560,
         "color": 4
       },
-      "id": "f655d1b5-a9c2-4f88-aad7-d2662ab23073",
+      "id": "d0530321-4c89-4abb-bbfc-e029487ae493",
       "name": "About",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -40,
-        -200
+        0,
+        0
       ]
     },
     {
@@ -26,13 +26,13 @@
           "allowedOrigins": "https://careercoach-pk.vercel.app,https://career-coach-pink.vercel.app"
         }
       },
-      "id": "4b05be36-252d-427e-bf8c-0e8bd4382afd",
+      "id": "f5345252-ea85-4290-97c2-095bf5f53ded",
       "name": "Webhook",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
-        48,
-        368
+        96,
+        576
       ],
       "webhookId": "2f1b714b-251f-4a03-8fa5-9f1a6c9b0ff2"
     },
@@ -56,13 +56,13 @@
           "timeout": 10000
         }
       },
-      "id": "79684a58-6dcb-45d5-82ba-7d5915de62ed",
+      "id": "f9d1a490-8f68-41f3-aa70-34a090354f88",
       "name": "Check token",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        272,
-        368
+        320,
+        576
       ],
       "onError": "continueErrorOutput"
     },
@@ -74,13 +74,13 @@
           "responseCode": 401
         }
       },
-      "id": "641ea170-9088-45e4-ba7e-6e427cc4e12b",
+      "id": "11679ca5-9ac1-4a36-a108-09a23853ef99",
       "name": "Reply 401",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        496,
-        576
+        544,
+        784
       ]
     },
     {
@@ -108,13 +108,13 @@
         },
         "options": {}
       },
-      "id": "8d0d7691-9d19-4b18-b48c-0e9c7fb472a8",
+      "id": "f9e9ae7e-3455-4aeb-98cc-e993445cf731",
       "name": "Valid plan?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
       "position": [
-        496,
-        352
+        544,
+        560
       ]
     },
     {
@@ -123,13 +123,13 @@
         "responseBody": "{\n  \"ok\": false,\n  \"code\": \"bad_input\",\n  \"retryable\": false\n}",
         "options": {}
       },
-      "id": "73cc1145-c19a-4a96-aea8-a8507d4112cf",
+      "id": "52e542da-e695-4630-994c-d3d043027706",
       "name": "Reply bad_input",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        720,
-        528
+        768,
+        736
       ]
     },
     {
@@ -154,13 +154,13 @@
           ]
         }
       },
-      "id": "9e911266-ec69-468e-9dbd-ce7e5b58e6c7",
+      "id": "fd1ea620-3402-4acb-aea1-79c895cf1dc3",
       "name": "Set plan",
       "type": "n8n-nodes-base.supabase",
       "typeVersion": 1,
       "position": [
-        720,
-        336
+        768,
+        544
       ],
       "credentials": {
         "supabaseApi": {
@@ -176,13 +176,13 @@
         "responseBody": "={{ { ok: true, plan: $('Webhook').first().json.body.plan } }}",
         "options": {}
       },
-      "id": "e9eebe9f-e8be-4472-9c68-a38fb50410d7",
+      "id": "21525cfa-096f-425e-a38f-7644e624a275",
       "name": "Reply ok",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        944,
-        320
+        992,
+        528
       ]
     },
     {
@@ -191,13 +191,13 @@
         "responseBody": "{\n  \"ok\": false,\n  \"code\": \"ai_unavailable\",\n  \"retryable\": true\n}",
         "options": {}
       },
-      "id": "f77760ae-f47b-4e17-b32b-506aaaa9be2c",
+      "id": "d3bd72ba-779b-414f-8da0-7957548ca8b7",
       "name": "Reply failed",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        944,
-        512
+        992,
+        720
       ]
     }
   ],
@@ -269,14 +269,20 @@
       ]
     }
   },
-  "active": false,
+  "active": true,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
-    "timezone": "Asia/Karachi"
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "OjpfAixemvQ5SBne",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
   },
+  "versionId": "4dc110aa-ed60-4f46-ac51-b145c32a642a",
   "meta": {
-    "templateCredsSetupCompleted": true
+    "instanceId": "7e4aa3bade0545e194969135507f0dbc0b52d580549fc735e82a6dbfadbe1ede"
   },
+  "nodeGroups": [],
+  "id": "sP6bHorrVGnYNB1E",
   "tags": []
 }
