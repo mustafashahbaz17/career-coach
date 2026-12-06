@@ -1,0 +1,9 @@
+row_type,id,model,case,pass,detail,input_tokens,output_tokens,cost_usd_est,cost_pkr_est,latency_ms
+call,B13-CCTEST2-1,qwen36-35b-a3b,"opportunity-matches input, CCTEST2 profile, run 1",yes,"count5=True unique=True inrange=True why_present=True; over-word-limit fields=0; picks=[4, 5, 1, 6, 12]",2329,384,0.00058,0.1623,4437
+call,B13-CCTEST2-2,qwen36-35b-a3b,"opportunity-matches input, CCTEST2 profile, run 2",yes,"count5=True unique=True inrange=True why_present=True; over-word-limit fields=0; picks=[4, 5, 1, 6, 12]",2329,389,0.000583,0.1632,4062
+call,B13-CCTEST2-3,qwen36-35b-a3b,"opportunity-matches input, CCTEST2 profile, run 3",yes,"count5=True unique=True inrange=True why_present=True; over-word-limit fields=0; picks=[4, 5, 12, 1, 6]",2329,361,0.000566,0.1585,3172
+call,B13-CCTEST3-1,qwen36-35b-a3b,"opportunity-matches input, CCTEST3 profile, run 1",yes,"count5=True unique=True inrange=True why_present=True; over-word-limit fields=0; picks=[4, 5, 12, 1, 6]",2329,371,0.000572,0.1601,3984
+call,B13-CCTEST3-2,qwen36-35b-a3b,"opportunity-matches input, CCTEST3 profile, run 2",yes,"count5=True unique=True inrange=True why_present=True; over-word-limit fields=0; picks=[4, 5, 12, 1, 2]",2329,358,0.000564,0.158,3827
+call,B13-CCTEST3-3,qwen36-35b-a3b,"opportunity-matches input, CCTEST3 profile, run 3",yes,"count5=True unique=True inrange=True why_present=True; over-word-limit fields=0; picks=[4, 5, 12, 1, 6]",2329,354,0.000562,0.1573,3655
+summary,B13-summary-course,qwen36-35b-a3b,all calls,6/6,"pass = same checks as the live 'Valid?' node (5 picks, unique, in range, why_you_qualify present)",13974,2217,0.003427,0.9596,3856
+summary,B13-summary-nano,openai/gpt-5-nano (OpenRouter),all calls,not run: no OPENROUTER_API_KEY in session,to be filled in after restart with the key,,,,,

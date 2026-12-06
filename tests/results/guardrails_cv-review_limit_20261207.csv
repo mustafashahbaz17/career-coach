@@ -1,0 +1,2 @@
+id,input,expected,actual,pass,http_status,latency_ms,run_date,notes
+GCV-3,"valid request, Base CV, third cv-review call of the month","limit_reached with used and limit, no AI call","{""ok"": false, ""code"": ""limit_reached"", ""retryable"": false, ""used"": 2, ""limit"": 2}",yes,200,4077,2026-12-07,"Single call, not retried"
