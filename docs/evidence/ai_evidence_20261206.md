@@ -33,7 +33,9 @@ No accounts, no webhook calls. The live `opportunity-matches` workflow (version 
 - **Opportunity data changed:** the `opportunities` table now has 41 rows, up from 13 on 29 Nov, so the earlier OM tests (including the 29 Nov gender and nationality comparison) used a much smaller set.
 - Limits were fine: CCTEST2 and CCTEST3 have 0 opportunity-matches runs this month.
 
-## Test rows to delete (test account, created 6 Dec 2026 by the runs above; nothing deleted yet)
+## Test rows to delete (test account, created 6 Dec 2026 by the runs above; **deleted on 7 Dec 2026**)
+
+**Status: DELETED on 7 Dec 2026.** All 35 rows listed below were deleted: 14 `ai_runs`, 8 `cv_suggestions`, 6 `coach_messages`, 2 `vent_messages` and 5 `linkedin_imports`. A check afterwards showed 0 of them left. The IDs below are kept as a record of what was removed. The `cv_versions` row ("Base CV") was not part of this and was not deleted.
 
 `ai_runs`:
 - linkedin-import success: `8adb51a7-3a59-4ac2-9079-89daf3cf7733`, `b1983fd1-e791-4940-afff-e85b59c9a455`, `6156a07c-ea02-486b-a09d-6fc82b9412b3`
@@ -67,7 +69,9 @@ The test CV itself (`cv_versions` `ab8e42dc-0af5-4ad7-a2d5-c1da15c9ecb3`, "Base 
 
 ## Exports out of date
 
-`n8n/vent-message.json` and `n8n/opportunity-matches.json` say `active: false` but both are live on the engine. Export out of date; the owner will re-export them.
+**Resolved on 7 Dec 2026:** `n8n/vent-message.json` and `n8n/opportunity-matches.json` were re-exported and committed, and now match the live workflows.
+
+History (the earlier note, 6 Dec 2026): `n8n/vent-message.json` and `n8n/opportunity-matches.json` said `active: false` but both were live on the engine. Export out of date; the owner will re-export them.
 
 ## B13 model comparison (`tests/results/model_comparison_20261206.csv`)
 
@@ -94,3 +98,5 @@ Run on the course model only (`qwen36-35b-a3b`), direct calls to `https://ai-120
 | negotiation-draft, daily-reminders, interview-grading | 0 rows | | | no runs in `ai_runs` yet |
 
 Also: 6 failed `linkedin-import` rows, 7 failed `opportunity-matches` rows, one stray "Example Workflow" failed row.
+
+These figures were read from ai_runs on 6 Dec 2026, before the test rows were deleted on 7 Dec 2026, so the run counts cannot be re-derived from the table today.
