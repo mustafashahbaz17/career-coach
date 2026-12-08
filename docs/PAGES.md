@@ -259,3 +259,18 @@ Not linked anywhere. Shows which n8n base URL the site is using and has a button
 Wraps every page except the account pages.
 - **Signed out:** logo, Pricing, Sign in, Get started free (on phones Pricing is hidden in the bar and the button reads "Start free", so it fits on one line).
 - **Signed in:** **Dashboard / Matches / Tracker / CV studio / Coach**, then a **More** menu with Interview practice, Negotiation help, Vent space, History, Pricing (and Admin for admins). It closes on Escape, a click outside, or navigating. On phones every link is in one sideways-scrolling row. The email address hides below 1100 px wide. (the current page is highlighted), the student's email and a **Sign out** button. On phones the links and "Signed in as …" sit in a row under the bar.
+
+## Vent pop-up (Dashboard, Tracker, Matches)
+
+`src/components/VentDock.tsx`: a round "Vent to Bara" button in the bottom-right corner opens the Vent space chat
+in a panel on the page. Same chat as `/vent` (both use `src/lib/useVentChat.ts`): same history (`vent_messages`),
+same webhook (`vent-message`), same helpline card when the safety check asks for it, and "Not a crisis service ·
+call 1122" always visible. Loads nothing until first opened; Escape or × closes it and returns focus to the button.
+Not shown on `/vent` itself.
+
+## Onboarding: "More from your LinkedIn"
+
+After a LinkedIn import, `extra` (honours, courses, certifications, projects, publications, volunteering; field names
+in `n8n/README.md`) shows in a collapsed block under the import, listing only sections with content. Ticking a
+section adds it to the end of the student's Base CV (`cv_versions`) when they press Continue; a previous LinkedIn
+block is replaced, not duplicated. Nothing else is stored. Share links (`?utm_source=...`) are trimmed before checking.

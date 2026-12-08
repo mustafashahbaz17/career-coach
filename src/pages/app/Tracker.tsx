@@ -15,6 +15,7 @@ import EmailRemindersToggle from '../../components/EmailRemindersToggle'
 import BaraPose from '../../components/mascot/BaraPose'
 import { deadlineText, normaliseUrl, todayPk } from '../../lib/deadlines'
 import { addApplication, FREE_TRACKER_LIMIT, TRACKER_FULL } from '../../lib/tracker'
+import VentDock from '../../components/VentDock'
 
 const STATUSES = [
   { key: 'saved', label: 'Saved' },
@@ -249,6 +250,7 @@ export default function Tracker() {
           </div>
         </>
       )}
+      <VentDock />
     </div>
   )
 }

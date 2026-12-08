@@ -7,6 +7,9 @@
 //        The reply has the same `mapped` shape as `linkedin-import`.
 //  - The form saves to the student's own `profiles` row on Continue, and moves them on to the quiz
 //    (`onboarding_step = 'quiz'`). A refresh keeps everything because the form is filled from `profiles`.
+//  - LinkedIn's other sections (`extra`: honours, courses, certifications, projects, publications, volunteering)
+//    show in a collapsed "More from your LinkedIn" block; only sections with content appear. Ticked ones are added
+//    to the end of the Base CV when the student presses Continue. Nothing else stores them.
 // Reads: profiles (own row), cv_versions (own). Writes: profiles (own row), cv_versions (own). Webhooks: linkedin-import, cv-import.
 import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { supabase } from '../../lib/supabase'
@@ -52,6 +55,9 @@ export default function AboutYou({ editing, onSaved }: { editing: boolean; onSav
   const [importing, setImporting] = useState(false)
   const [importFailure, setImportFailure] = useState<WorkflowFailure | null>(null)
   const [importDone, setImportDone] = useState('')
+  // The other LinkedIn sections (honours, courses, ...): shown collapsed; ticked ones are added to the Base CV on Continue
+  const [liExtra, setLiExtra] = useState<LinkedInExtra | null>(null)
+  const [keepExtra, setKeepExtra] = useState<Set<ExtraKey>>(new Set())
 
   // CV import state
   const [cvText, setCvText] = useState('') // kept so "Try again" doesn't need the file again
@@ -77,21 +83,25 @@ export default function AboutYou({ editing, onSaved }: { editing: boolean; onSav
     setLiError('')
     setImportFailure(null)
     setImportDone('')
-    const url = form.linkedin_url.trim()
+    const url = form.linkedin_url.trim().split(/[?#]/)[0] // share links end in ?utm_source=...; drop it before checking and sending
     if (!LINKEDIN_RE.test(url)) {
       setLiError(messageFor('bad_url'))
       return
     }
     setImporting(true)
-    const r = await callWorkflow<{ mapped: Mapped }>('linkedin-import', { linkedin_url: url }, { timeoutMs: 90000 })
+    const r = await callWorkflow<{ mapped: Mapped; extra?: LinkedInExtra }>('linkedin-import', { linkedin_url: url }, { timeoutMs: 90000 })
     setImporting(false)
     // Keep the link on their profile whatever happened (best effort).
+    // (.then() is what actually sends a Supabase query; without it this update never ran.)
     if (supabase && session) void supabase.from('profiles').update({ linkedin_url: url }).eq('id', session.user.id)
+      .then(({ error }) => { if (error) console.error('Saving the LinkedIn link failed', error) })
 
     if (r.ok) {
       const { form: next, filled } = applyImport(form, r.data.mapped || {})
       setForm(next)
       markFilled(filled, 'LinkedIn')
+      setLiExtra(r.data.extra || null)
+      setKeepExtra(new Set())
       setImportDone(filled.length ? `We filled in ${filled.length} field${filled.length === 1 ? '' : 's'} from LinkedIn. Check them below.` : 'We read your profile, but your form already had those details, so nothing was changed.')
       return
     }
@@ -151,6 +161,24 @@ export default function AboutYou({ editing, onSaved }: { editing: boolean; onSav
     if (res.error) console.error('Saving Base CV failed', res.error)
   }
 
+  // Adds the ticked LinkedIn sections to the end of the Base CV (one row in cv_versions; created if there isn't one).
+  // A previous LinkedIn block is replaced, so pressing Continue twice doesn't add it twice. Best effort, like saveBaseCv.
+  async function addExtraToBaseCv(extra: LinkedInExtra, keys: Set<ExtraKey>) {
+    if (!supabase || !session) return
+    const block = extraToText(extra, keys)
+    if (!block) return
+    const { data, error } = await supabase.from('cv_versions').select('id, content_text')
+      .eq('label', 'Base CV').is('application_id', null).order('created_at', { ascending: false }).limit(1)
+    if (error) { console.error('Reading Base CV failed', error); return }
+    const current = String(data?.[0]?.content_text || '')
+    const kept = current.includes(EXTRA_MARK) ? current.slice(0, current.indexOf(EXTRA_MARK)).trimEnd() : current.trimEnd()
+    const text = (kept ? kept + '\n\n' : '') + block
+    const res = data?.length
+      ? await supabase.from('cv_versions').update({ content_text: text }).eq('id', data[0].id)
+      : await supabase.from('cv_versions').insert({ label: 'Base CV', content_text: text })
+    if (res.error) console.error('Adding LinkedIn sections to the Base CV failed', res.error)
+  }
+
   async function onContinue() {
     const e = validate(form)
     setErrors(e)
@@ -169,6 +197,7 @@ export default function AboutYou({ editing, onSaved }: { editing: boolean; onSav
       setSaveFailed(true)
       return
     }
+    if (liExtra && keepExtra.size) await addExtraToBaseCv(liExtra, keepExtra)
     await refreshProfile()
     setSaving(false)
     window.scrollTo(0, 0)
@@ -248,6 +277,7 @@ export default function AboutYou({ editing, onSaved }: { editing: boolean; onSav
         {importDone && <div className="okbox small" role="status">{importDone}</div>}
         {cvDone && <div className="okbox small" role="status">{cvDone}</div>}
         {importFailure && <ErrorNotice failure={importFailure} onRetry={runImport} retrying={importing} onDismiss={() => setImportFailure(null)} />}
+        {liExtra && <LinkedInExtras extra={liExtra} keep={keepExtra} setKeep={setKeepExtra} />}
         {cvFailure && <ErrorNotice failure={cvFailure} onRetry={() => void runCvImport()} retrying={cvBusy !== ''} onDismiss={() => setCvFailure(null)} />}
       </section>
 
@@ -473,5 +503,68 @@ function ExperienceList({ rows, onChange }: { rows: ExperienceRow[]; onChange: (
         + Add {list.length ? 'another role' : 'a role'}
       </button>
     </div>
+  )
+}
+
+// ---------- "More from your LinkedIn" ----------
+type Item = Record<string, string | null>
+export type LinkedInExtra = Partial<Record<ExtraKey, Item[]>>
+type ExtraKey = 'honours_awards' | 'courses' | 'certifications' | 'projects' | 'publications' | 'volunteering'
+const EXTRA_MARK = 'From LinkedIn'
+// Field names: n8n/README.md, "linkedin-import reply"
+const EXTRA_SECTIONS: { key: ExtraKey; title: string; head: (i: Item) => string; sub: (i: Item) => string }[] = [
+  { key: 'honours_awards', title: 'Honours and awards', head: (i) => i.title || '', sub: (i) => join(i.issuer, i.associated_with, i.date) },
+  { key: 'courses', title: 'Courses', head: (i) => join(i.number, i.title), sub: (i) => i.associated_with || '' },
+  { key: 'certifications', title: 'Certifications', head: (i) => i.title || '', sub: (i) => join(i.issuer, i.date) },
+  { key: 'projects', title: 'Projects', head: (i) => i.title || '', sub: (i) => join(i.associated_with, span(i.start, i.end)) },
+  { key: 'publications', title: 'Publications', head: (i) => i.title || '', sub: (i) => join(i.publisher, i.date) },
+  { key: 'volunteering', title: 'Volunteering', head: (i) => join(i.role, i.org), sub: (i) => join(i.cause, span(i.start, i.end)) },
+]
+function join(...parts: (string | null | undefined)[]) { return parts.map((p) => (p || '').trim()).filter(Boolean).join(' · ') }
+function span(a?: string | null, b?: string | null) { return a || b ? `${a || ''} to ${b || 'Present'}`.trim() : '' }
+const itemsOf = (extra: LinkedInExtra, key: ExtraKey) => (Array.isArray(extra[key]) ? extra[key]! : []).filter((i) => i && Object.values(i).some(Boolean))
+
+function extraToText(extra: LinkedInExtra, keys: Set<ExtraKey>) {
+  const parts = EXTRA_SECTIONS.filter((s) => keys.has(s.key) && itemsOf(extra, s.key).length).map((s) =>
+    [s.title.toUpperCase(), ...itemsOf(extra, s.key).map((i) => {
+      const line = [s.head(i), s.sub(i)].filter(Boolean).join(' (') + (s.sub(i) && s.head(i) ? ')' : '')
+      return '- ' + line + (i.description ? `\n  ${i.description}` : '')
+    })].join('\n'))
+  return parts.length ? `${EXTRA_MARK}\n\n${parts.join('\n\n')}` : ''
+}
+
+function LinkedInExtras({ extra, keep, setKeep }: { extra: LinkedInExtra; keep: Set<ExtraKey>; setKeep: (s: Set<ExtraKey>) => void }) {
+  const sections = EXTRA_SECTIONS.filter((s) => itemsOf(extra, s.key).length > 0)
+  if (!sections.length) return null
+  const toggle = (k: ExtraKey) => { const n = new Set(keep); if (n.has(k)) n.delete(k); else n.add(k); setKeep(n) }
+  return (
+    <details className="li-extra">
+      <summary>
+        <b>More from your LinkedIn</b>
+        <span className="small muted"> · {sections.map((s) => s.title.toLowerCase()).join(', ')}</span>
+      </summary>
+      <p className="small muted" style={{ margin: '4px 0 10px' }}>
+        Tick a section to add it to your Base CV for the CV studio when you press Continue. Nothing here is saved unless you tick it.
+      </p>
+      <div className="li-extra-list">
+        {sections.map((s) => (
+          <fieldset key={s.key} className="li-extra-sec">
+            <legend className="sr-only">{s.title}</legend>
+            <label className="check">
+              <input type="checkbox" checked={keep.has(s.key)} onChange={() => toggle(s.key)} />
+              <span><b>{s.title}</b> <span className="small muted">({itemsOf(extra, s.key).length}) · add to my Base CV</span></span>
+            </label>
+            <ul>
+              {itemsOf(extra, s.key).map((i, n) => (
+                <li key={n}>
+                  <span>{s.head(i) || 'Untitled'}</span>
+                  {s.sub(i) && <span className="small muted"> · {s.sub(i)}</span>}
+                </li>
+              ))}
+            </ul>
+          </fieldset>
+        ))}
+      </div>
+    </details>
   )
 }

@@ -14,6 +14,7 @@ import ErrorNotice from '../../components/ErrorNotice'
 import BaraPose from '../../components/mascot/BaraPose'
 import { deadlineText } from '../../lib/deadlines'
 import { addApplication, TRACKER_FULL } from '../../lib/tracker'
+import VentDock from '../../components/VentDock'
 
 type Match = {
   opportunity_id: string
@@ -186,6 +187,7 @@ export default function Matches() {
           )}
         </div>
       )}
+      <VentDock />
     </div>
   )
 }

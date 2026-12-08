@@ -16,6 +16,7 @@ import TrackCards, { toShownTrack, type ShownTrack } from '../../components/Trac
 import EmailRemindersToggle from '../../components/EmailRemindersToggle'
 import BaraPose from '../../components/mascot/BaraPose'
 import type { BaraPoseName } from '../../components/mascot/baraPoses'
+import VentDock from '../../components/VentDock'
 
 const LOAD_FAILED = { code: 'load_failed', message: 'We couldn’t load your tracks. Please try again.', retryable: true }
 const PLAN_LABEL: Record<string, string> = { free: 'Free plan', pro: 'Pro plan', premium: 'Premium plan' }
@@ -166,6 +167,7 @@ export default function Dashboard() {
           </div>
         </section>
       </div>
+      <VentDock />
     </div>
   )
 }
