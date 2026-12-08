@@ -94,19 +94,21 @@ reset()
 c, j = start({**GOOD, "role_title": "", "track_key": None, "application_id": "aaaaaaaa-1111-4111-8111-000000000001", "question_count": 3})
 sess = (state()["interview_sessions"] or [{}])[0]
 meta = [BANK.get(q) for q in j.get("questions") or []]
-rec("14", "Own application, no role title, no track", "ok; role from the application; track guessed from it (marketing: 'Brand')",
+rec("14", "Own application, no role title, no track", "ok; role from the application; track guessed from it (marketing: 'Brand') and saved on the session",
     j.get("ok") is True and sess.get("role_title") == "Sample Brand Management Trainee at Sample Foods" and sess.get("application_id") == "aaaaaaaa-1111-4111-8111-000000000001"
-    and sess.get("track_key") is None and sum(1 for m in meta if m and m[1] == "marketing") == 2,
-    f"role '{sess.get('role_title')}', tracks {[m[1] for m in meta if m]}")
+    and sess.get("track_key") == "marketing" and sum(1 for m in meta if m and m[1] == "marketing") == 2,
+    f"role '{sess.get('role_title')}', session track_key {sess.get('track_key')!r}, tracks {[m[1] for m in meta if m]}")
 
 # ---- 15-16: track guessed from the role / none
 reset()
 c, j = start({**GOOD, "role_title": "Junior Data Analyst at Sample Bank", "track_key": None, "question_count": 4})
 meta = [BANK.get(q) for q in j.get("questions") or []]
-rec("15", "No track, role 'Junior Data Analyst at Sample Bank'", "2 data + 2 general (data wins over bank)", [m[1] for m in meta].count("data") == 2 and [m[1] for m in meta].count("general") == 2, f"{[m[0] + ':' + m[1] for m in meta]}")
+sess = state()["interview_sessions"][-1]
+rec("15", "No track, role 'Junior Data Analyst at Sample Bank'", "2 data + 2 general (data wins over bank); session track_key saved as 'data'", [m[1] for m in meta].count("data") == 2 and [m[1] for m in meta].count("general") == 2 and sess.get("track_key") == "data", f"{[m[0] + ':' + m[1] for m in meta]}; session track_key {sess.get('track_key')!r}")
 c, j = start({**GOOD, "role_title": "Sample Graduate Programme", "track_key": None, "question_count": 3})
 meta = [BANK.get(q) for q in j.get("questions") or []]
-rec("16", "No track, role 'Sample Graduate Programme' (no track words)", "all general", len(meta) == 3 and all(m and m[1] == "general" for m in meta), f"{[m[0] for m in meta if m]}")
+sess = state()["interview_sessions"][-1]
+rec("16", "No track, role 'Sample Graduate Programme' (no track words)", "all general; session track_key null (not '' or 'null')", len(meta) == 3 and all(m and m[1] == "general" for m in meta) and sess.get("track_key") is None, f"{[m[0] for m in meta if m]}; session track_key {sess.get('track_key')!r}")
 c, j = start({**GOOD, "role_title": "Software Engineer Trainee", "track_key": None, "question_count": 3})
 meta = [BANK.get(q) for q in j.get("questions") or []]
 rec("16b", "No track, role 'Software Engineer Trainee'", "2 tech + 1 general", [m[1] for m in meta].count("tech") == 2, f"{[m[0] + ':' + m[1] for m in meta if m]}")

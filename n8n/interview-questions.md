@@ -49,7 +49,7 @@ Webhook → Settings → Auth check (cc-auth-and-limits, feature interview-sessi
 
 ## What it writes
 
-- `interview_sessions`: one row with `status` in_progress, plus `role_title`, `track_key`, `application_id`, `question_count` and `seconds_per_answer`.
+- `interview_sessions`: one row with `status` in_progress, plus `role_title`, `track_key`, `application_id`, `question_count` and `seconds_per_answer`. `track_key` is the track actually used: the one sent, or the one guessed from the role title (null when nothing matched). Fixed 8 Dec: before, a guessed track wasn't saved (tests 14, 15, 16).
 - `ai_runs`, with `workflow` set to `interview-session`:
   - Success: `success`, with `model` set to `question-bank`, 0 tokens and cost 0.
   - Bad input: `refused`, with the reason.
@@ -93,7 +93,7 @@ The webhook allows both site addresses, as usual.
 ## Test results
 
 Run in a real local n8n (2.49.8), with the repo's `cc-auth-and-limits` and `interview-grading` imported, against a fake
-Supabase. Full table: `n8n/tests/interview-questions/results.md` (**24 of 24 passed**, and again on 3 more runs because picking is random).
+Supabase. Full table: `n8n/tests/interview-questions/results.md` (**24 of 24 passed**, and again on 3 more runs because picking is random; re-run 24 of 24 on 8 Dec after the track_key fix).
 
 Deploy guide §5 list:
 

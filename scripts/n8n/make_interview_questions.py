@@ -196,7 +196,7 @@ nodes += [
     ]),
     if_node("Picked ok?", "={{ $json.chosen.length === " + PR + ".question_count && new Set($json.chosen.map(c => c.id)).size === $json.chosen.length }}", "true", [5424, 720]),
     http("Create session", [5648, 720], "POST", "interview_sessions", prefer="return=representation",
-         body="={{ JSON.stringify({ user_id: " + UID + ", role_title: " + PR + ".role_title || null, track_key: " + CI + ".track_key, application_id: " + CI + ".application_id, question_count: " + PR + ".question_count, seconds_per_answer: " + CI + ".seconds_per_answer, status: 'in_progress' }) }}",
+         body="={{ JSON.stringify({ user_id: " + UID + ", role_title: " + PR + ".role_title || null, track_key: " + PR + ".track_used || null, application_id: " + CI + ".application_id, question_count: " + PR + ".question_count, seconds_per_answer: " + CI + ".seconds_per_answer, status: 'in_progress' }) }}",
          note="One session row, in_progress"),
     http("Log success", [5872, 720], "POST", "ai_runs", body="={{ JSON.stringify({ user_id: " + UID + ", workflow: '" + FEATURE + "', model: $('Settings').first().json.model_name, input_tokens: 0, output_tokens: 0, cost_usd: 0, cost_pkr: 0, latency_ms: $now.toMillis() - $('Auth inputs').first().json.started_ms, status: 'success' }) }}",
          on_error="continueRegularOutput", note="success: counts as one session"),

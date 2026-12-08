@@ -126,6 +126,12 @@ c, r = call(ans(S3, 1, Q2, "OFFTOPIC My favourite food is biryani and I like cri
 rec("10", "Off-topic answer", "Low relevance, feedback still cites the answer", r.get("ok") and r["rubric_scores"]["relevance"] == 1 and "OFFTOPIC My favourite food" in r["feedback"],
     f"relevance {r.get('rubric_scores',{}).get('relevance')}, feedback quotes the answer")
 rec("11", "Grade cites the answer", "Feedback quotes the student's own words", feedback_quote_ok, "Case 1 feedback quotes 'I am a final year' from the answer; Check answer refuses any quote not in the answer (case 6)")
+setm(_model_mode="noquote")
+c, r = call(ans(S5, 1, Q2, "In our society I split the fundraiser into three teams and we collected 60,000 rupees."))
+row = [a for a in state()["interview_answers"] if a["session_id"] == S5 and a["question_index"] == 1]
+rec("11b", "Model leaves the quote out of its feedback (seen live on 8 Dec)", "The quote is put in front of the feedback, in the reply and the saved row",
+    r.get("ok") is True and r["feedback"].startswith('You said "In our society I split".') and row and row[0]["feedback"] == r["feedback"], f"feedback: {r.get('feedback', '')[:90]}")
+setm(_model_mode="ok")
 p_before = len(state()["_prompts"]); n_before = len(state()["interview_answers"])
 c, r = call(ans(S1, 0, Q1, A1, 87))
 st = state()

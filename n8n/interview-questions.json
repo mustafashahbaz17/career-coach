@@ -8,7 +8,7 @@
         "width": 720,
         "color": 4
       },
-      "id": "aefa906b-1cf9-45aa-a442-10b638aa9d80",
+      "id": "64db2e6d-665c-485c-a005-0f3b8540758f",
       "name": "About",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -24,7 +24,7 @@
         "width": 720,
         "color": 6
       },
-      "id": "6f7bf59a-8e5a-4246-81b3-329ac8736954",
+      "id": "0bff824a-84e8-466a-bef4-afdb318e3e38",
       "name": "Rules",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -42,7 +42,7 @@
           "allowedOrigins": "https://careercoach-pk.vercel.app,https://career-coach-pink.vercel.app"
         }
       },
-      "id": "193d6adb-0806-48e0-b1d3-e524879ca1c2",
+      "id": "248562ca-828a-4835-8556-08b888c90607",
       "name": "Webhook",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
@@ -50,7 +50,7 @@
         48,
         720
       ],
-      "webhookId": "fc84291e-1f60-4795-8830-289691ed2261",
+      "webhookId": "794ca977-d46d-4c2d-8c9e-25aa5c4137c9",
       "notes": "POST /webhook/interview-questions",
       "notesInFlow": true
     },
@@ -59,13 +59,13 @@
         "assignments": {
           "assignments": [
             {
-              "id": "86b25b1e-e8b0-4a4b-85fc-91b11bd017bb",
+              "id": "3af1e40b-2714-4eaf-81f6-9d03ddd33955",
               "name": "model_name",
               "value": "question-bank",
               "type": "string"
             },
             {
-              "id": "e7efb5a5-789d-4ec1-86bd-fb9475b8d8b1",
+              "id": "04af617d-1011-4c95-9f08-0baf81f0a171",
               "name": "supabase_url",
               "value": "https://hlslkrjuaciplpeplpay.supabase.co",
               "type": "string"
@@ -74,7 +74,7 @@
         },
         "options": {}
       },
-      "id": "1dcb69cf-29e6-452c-8be0-6517664a1cca",
+      "id": "3b1ce6a3-812d-436b-953a-03bb8c443ac7",
       "name": "Settings",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -90,19 +90,19 @@
         "assignments": {
           "assignments": [
             {
-              "id": "b4802431-d097-4a42-8119-1a817ff67c4c",
+              "id": "1fa2ea48-12c7-4b19-8016-d621c6ba0d6c",
               "name": "token",
               "value": "={{ $('Webhook').first().json.headers.authorization || '' }}",
               "type": "string"
             },
             {
-              "id": "a2cb89c0-464c-4bd0-b94c-ea5ce491d45b",
+              "id": "f1b8ce4f-63e7-4e34-bd05-48536ec71821",
               "name": "feature",
               "value": "interview-session",
               "type": "string"
             },
             {
-              "id": "e7935a95-4ddc-47cb-b60c-b6703d3b457f",
+              "id": "8ede3441-c332-43b6-aa59-b512cdd28d8d",
               "name": "started_ms",
               "value": "={{ $now.toMillis() }}",
               "type": "number"
@@ -111,7 +111,7 @@
         },
         "options": {}
       },
-      "id": "288d7700-9b90-4ce6-8854-be4c396d6188",
+      "id": "9a1e94ba-2ee8-4138-b59a-3f90e2fda4ae",
       "name": "Auth inputs",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -141,7 +141,7 @@
         },
         "options": {}
       },
-      "id": "6231a6bc-6250-4d0e-93cb-42709aca67dc",
+      "id": "7eeaf253-e39b-42ef-be82-6bb843e3ec6c",
       "name": "Auth check",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
@@ -164,7 +164,7 @@
           },
           "conditions": [
             {
-              "id": "8472ee2a-e350-487c-8e5b-5b170bab5ce1",
+              "id": "5411c764-5987-4cc1-96e4-2a80384f808f",
               "leftValue": "={{ $json.ok }}",
               "rightValue": "",
               "operator": {
@@ -178,7 +178,7 @@
         },
         "options": {}
       },
-      "id": "d965a229-8da6-48a6-bb91-782da2e503a1",
+      "id": "3b495956-a107-45e8-b8ee-bf08902724a7",
       "name": "Allowed?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
@@ -200,7 +200,7 @@
           },
           "conditions": [
             {
-              "id": "5bd3f5a0-d56f-4958-aca8-05e4b82dcf7c",
+              "id": "bf0d1ff5-4ffd-4ba7-bac2-dabc2b53e109",
               "leftValue": "={{ $json.code }}",
               "rightValue": "not_signed_in",
               "operator": {
@@ -213,7 +213,7 @@
         },
         "options": {}
       },
-      "id": "1833cfe2-80b0-446b-a8be-055a0b95b181",
+      "id": "578c4a73-db4d-4129-b45d-c9092ba8179d",
       "name": "Not signed in?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
@@ -232,7 +232,7 @@
           "responseCode": 401
         }
       },
-      "id": "267554ea-5071-49ee-a9d8-d8285ee29f06",
+      "id": "302c5a12-108e-4ca7-99be-84c74eb0dfee",
       "name": "Reply 401",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
@@ -256,7 +256,7 @@
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ user_id: $('Auth check').first(0)?.json?.user_id ?? null, workflow: 'interview-session', error_code: 'limit_reached', status: 'limit_reached' }) }}"
       },
-      "id": "9154ed48-a226-4e27-bf8c-7f1483acd639",
+      "id": "86d0bedc-082a-45df-818d-3fdad586fe55",
       "name": "Log limit",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -280,7 +280,7 @@
         "responseBody": "={{ { ok: false, code: 'limit_reached', retryable: false, used: $('Auth check').first(0).json.used ?? 0, limit: $('Auth check').first(0).json.limit ?? 0 } }}",
         "options": {}
       },
-      "id": "371b7235-23d7-4deb-b136-748e6ee768f9",
+      "id": "4e8d2b6e-302c-4216-b986-5fea4d1c7e17",
       "name": "Reply limit_reached",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
@@ -296,37 +296,37 @@
         "assignments": {
           "assignments": [
             {
-              "id": "00a01076-84b5-4532-86b7-9c87a31da2c2",
+              "id": "607af9a6-1649-4638-9daf-5be0fb40a3e3",
               "name": "role_title",
               "value": "={{ (typeof $('Webhook').first().json.body?.role_title === 'string' ? $('Webhook').first().json.body.role_title : '').replace(/\\s+/g, ' ').trim() }}",
               "type": "string"
             },
             {
-              "id": "f6987713-0e95-4b91-ad06-2ffa3cc83053",
+              "id": "c5dfe37f-dd0f-40d1-af9c-1ab6604d83e6",
               "name": "track_key",
               "value": "={{ $('Webhook').first().json.body?.track_key || null }}",
               "type": "string"
             },
             {
-              "id": "64478f3a-63e4-43cd-a133-4f85a207f795",
+              "id": "5f4a08e7-f658-47d5-b0a6-475b0d0df220",
               "name": "application_id",
               "value": "={{ $('Webhook').first().json.body?.application_id || null }}",
               "type": "string"
             },
             {
-              "id": "c26dd6d7-75ba-42c9-8934-6618a412f5bd",
+              "id": "0c44c5e5-fed7-406a-b866-66bb6c49d4b4",
               "name": "question_count",
               "value": "={{ Number($('Webhook').first().json.body?.question_count) }}",
               "type": "number"
             },
             {
-              "id": "74bb0add-4926-42a1-af05-3f5e7085e77b",
+              "id": "1586a549-6d98-438f-aa33-ccb60b9a83af",
               "name": "seconds_per_answer",
               "value": "={{ Number($('Webhook').first().json.body?.seconds_per_answer) }}",
               "type": "number"
             },
             {
-              "id": "da82daed-6b57-42ad-a2e9-d9ed449b0d30",
+              "id": "dffb5d90-7019-441c-adec-4c0032c387fb",
               "name": "problem",
               "value": "={{ [\n  String($('Webhook').first().json.body?.role_title ?? '').trim().length > 200 ? 'role_title over 200 characters' : '',\n  $('Webhook').first().json.body?.track_key && ![\"consulting\", \"marketing\", \"finance\", \"tech\", \"data\", \"operations\", \"people\", \"policy\", \"founder\", \"creative\"].includes($('Webhook').first().json.body.track_key) ? 'track_key is not one of the 10 tracks' : '',\n  $('Webhook').first().json.body?.application_id && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String($('Webhook').first().json.body.application_id)) ? 'application_id is not a uuid' : '',\n  !Number.isInteger(Number($('Webhook').first().json.body?.question_count)) || Number($('Webhook').first().json.body?.question_count) < 3 || Number($('Webhook').first().json.body?.question_count) > 10 ? 'question_count must be a whole number from 3 to 10' : '',\n  !Number.isInteger(Number($('Webhook').first().json.body?.seconds_per_answer)) || Number($('Webhook').first().json.body?.seconds_per_answer) < 60 || Number($('Webhook').first().json.body?.seconds_per_answer) > 300 ? 'seconds_per_answer must be a whole number from 60 to 300' : '',\n  !String($('Webhook').first().json.body?.role_title ?? '').trim() && !$('Webhook').first().json.body?.application_id ? 'role_title or application_id is needed' : ''\n].filter(Boolean).join('; ') }}",
               "type": "string"
@@ -335,7 +335,7 @@
         },
         "options": {}
       },
-      "id": "c69d38c9-8c9f-4bfe-bf19-8bbd0e058a29",
+      "id": "4bbf5c0d-cd04-4563-ab10-1271aa4009b5",
       "name": "Check inputs",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -357,7 +357,7 @@
           },
           "conditions": [
             {
-              "id": "98b36ad3-1d83-4a89-878a-c820f18e7cd5",
+              "id": "6224e2d5-0bdf-4efb-bfd7-5c13dd0d8b33",
               "leftValue": "={{ $json.problem === '' }}",
               "rightValue": "",
               "operator": {
@@ -371,7 +371,7 @@
         },
         "options": {}
       },
-      "id": "57e05be6-a439-4af4-a64e-a6f01623582a",
+      "id": "56ad8d30-63f1-48d0-8005-bf26bad38d60",
       "name": "Inputs ok?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
@@ -395,7 +395,7 @@
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ user_id: $('Auth check').first(0)?.json?.user_id ?? null, workflow: 'interview-session', error_code: 'bad_input', error_message: String($json.problem || 'application not found for this student').slice(0, 500), status: 'refused' }) }}"
       },
-      "id": "b8444dfc-3087-4a6f-8cf5-95e6b5f2fe83",
+      "id": "cedc10b9-41cd-4174-b6ee-bfac287eeab5",
       "name": "Log bad_input",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -419,7 +419,7 @@
         "responseBody": "{\n  \"ok\": false,\n  \"code\": \"bad_input\",\n  \"retryable\": false\n}",
         "options": {}
       },
-      "id": "42a54052-7805-445a-ab71-08342ad505f9",
+      "id": "532afb1d-7060-4fda-a149-0970225b0962",
       "name": "Reply bad_input",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
@@ -456,7 +456,7 @@
           ]
         }
       },
-      "id": "f7d59a22-ba5b-4346-9a75-a231fa7c8842",
+      "id": "11604dfe-134a-416c-b2c3-f3f1849c1907",
       "name": "Get application",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -486,7 +486,7 @@
           },
           "conditions": [
             {
-              "id": "68655741-52b2-4884-92ff-c1d4e60754d3",
+              "id": "4a2bfa8f-aa3e-4e48-90e6-8dc4dd115fd2",
               "leftValue": "={{ !$('Check inputs').first().json.application_id || !!$('Get application').all().map(i => i.json).find(r => r && r.id) }}",
               "rightValue": "",
               "operator": {
@@ -500,7 +500,7 @@
         },
         "options": {}
       },
-      "id": "f058c440-0af2-4ce5-b5bf-66a7e43f34db",
+      "id": "3369eb75-d386-4cf9-8a89-25dbc6654088",
       "name": "Application ok?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
@@ -541,7 +541,7 @@
           ]
         }
       },
-      "id": "e71349d1-c720-4d19-8cdd-81a6e0ff37b1",
+      "id": "fb3cca60-a6e0-4415-aad6-2406601d9001",
       "name": "Recent questions",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -565,31 +565,31 @@
         "assignments": {
           "assignments": [
             {
-              "id": "62e95852-44be-44d5-9d84-4c604598d4f4",
+              "id": "fd94db7b-3770-483e-a882-ab7b4c0edb42",
               "name": "role_title",
               "value": "={{ ($('Check inputs').first().json.role_title || ($('Get application').all().map(i => i.json).find(r => r && r.id) ? $('Get application').all().map(i => i.json).find(r => r && r.id).title + ' at ' + $('Get application').all().map(i => i.json).find(r => r && r.id).organisation : '')).slice(0, 200) }}",
               "type": "string"
             },
             {
-              "id": "26f63ef5-9598-4678-a492-707707347696",
+              "id": "d6b03cb1-0d25-44a7-8bc7-b4ae2dc9dffa",
               "name": "track_used",
               "value": "={{ $('Check inputs').first().json.track_key || ([['data', /\\b(data|analytics?|analyst|business intelligence|bi)\\b/i], ['consulting', /\\b(consult\\w*|strategy|advisory)\\b/i], ['finance', /\\b(financ\\w*|bank\\w*|audit\\w*|account\\w*|invest\\w*|tax|treasury|credit)\\b/i], ['marketing', /\\b(marketing|brand\\w*|sales|advertis\\w*|growth)\\b/i], ['tech', /\\b(software|developers?|programmers?|programming|web|devops|cloud|cyber\\w*|qa|information technology|frontend|backend|full.?stack|machine learning|ai|ml)\\b/i], ['people', /\\b(hr|human resources?|people|talent|recruit\\w*)\\b/i], ['operations', /\\b(operations?|supply chain|logistics?|procurement|production)\\b/i], ['policy', /\\b(policy|ngo|development sector|government|public sector|civil service|research)\\b/i], ['founder', /\\b(founder|start.?up|entrepreneur\\w*)\\b/i], ['creative', /\\b(design\\w*|content|media|creative|copywrit\\w*|video|journalis\\w*)\\b/i]].find(([k, re]) => re.test($('Check inputs').first().json.role_title || ($('Get application').all().map(i => i.json).find(r => r && r.id)?.title ?? ''))) || [null])[0] }}",
               "type": "string"
             },
             {
-              "id": "ea565686-7fc5-4344-89b5-fea8f3a9534a",
+              "id": "27df11b9-e1b1-4b8a-a676-fd13486e5fa7",
               "name": "question_count",
               "value": "={{ $('Check inputs').first().json.question_count }}",
               "type": "number"
             },
             {
-              "id": "d680359f-9a11-45f3-b07f-e29d8f055732",
+              "id": "2acab4bb-7853-4087-b4a1-feb9f785a831",
               "name": "n_track",
               "value": "={{ ($('Check inputs').first().json.track_key || [['data', /\\b(data|analytics?|analyst|business intelligence|bi)\\b/i], ['consulting', /\\b(consult\\w*|strategy|advisory)\\b/i], ['finance', /\\b(financ\\w*|bank\\w*|audit\\w*|account\\w*|invest\\w*|tax|treasury|credit)\\b/i], ['marketing', /\\b(marketing|brand\\w*|sales|advertis\\w*|growth)\\b/i], ['tech', /\\b(software|developers?|programmers?|programming|web|devops|cloud|cyber\\w*|qa|information technology|frontend|backend|full.?stack|machine learning|ai|ml)\\b/i], ['people', /\\b(hr|human resources?|people|talent|recruit\\w*)\\b/i], ['operations', /\\b(operations?|supply chain|logistics?|procurement|production)\\b/i], ['policy', /\\b(policy|ngo|development sector|government|public sector|civil service|research)\\b/i], ['founder', /\\b(founder|start.?up|entrepreneur\\w*)\\b/i], ['creative', /\\b(design\\w*|content|media|creative|copywrit\\w*|video|journalis\\w*)\\b/i]].some(([k, re]) => re.test($('Check inputs').first().json.role_title || ($('Get application').all().map(i => i.json).find(r => r && r.id)?.title ?? '')))) ? Math.ceil($('Check inputs').first().json.question_count / 2) : 0 }}",
               "type": "number"
             },
             {
-              "id": "319cf820-965f-48a8-8367-6111f07db722",
+              "id": "7d7930e4-5f8e-492c-af12-8e25a6f1b7ed",
               "name": "recent",
               "value": "={{ $('Recent questions').all().map(i => i.json.question).filter(Boolean) }}",
               "type": "array"
@@ -598,7 +598,7 @@
         },
         "options": {}
       },
-      "id": "9044bbdc-236e-48c1-930b-58d7260a8ab9",
+      "id": "747f9580-8367-4b6e-b55a-22a07b410176",
       "name": "Prepare",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -615,7 +615,7 @@
         "assignments": {
           "assignments": [
             {
-              "id": "c36b14f0-64d4-4054-8883-602b478bcf8c",
+              "id": "d00d16ed-94ff-4193-a087-c502e5ba3beb",
               "name": "bank",
               "value": "[{\"id\": \"IQ-001\", \"track\": \"general\", \"type\": \"behavioural\", \"q\": \"Tell me about a time you worked in a team where someone wasn't doing their share.\"}, {\"id\": \"IQ-002\", \"track\": \"general\", \"type\": \"behavioural\", \"q\": \"Describe a time you nearly missed a deadline.\"}, {\"id\": \"IQ-003\", \"track\": \"general\", \"type\": \"behavioural\", \"q\": \"Tell me about feedback you received that was hard to hear.\"}, {\"id\": \"IQ-004\", \"track\": \"general\", \"type\": \"behavioural\", \"q\": \"Tell me about something you led, even a small society task or class project.\"}, {\"id\": \"IQ-005\", \"track\": \"general\", \"type\": \"behavioural\", \"q\": \"Describe a time you had to learn something new very quickly.\"}, {\"id\": \"IQ-006\", \"track\": \"general\", \"type\": \"motivational\", \"q\": \"Why do you want to work at our organisation specifically?\"}, {\"id\": \"IQ-007\", \"track\": \"general\", \"type\": \"motivational\", \"q\": \"Where do you see yourself in five years?\"}, {\"id\": \"IQ-008\", \"track\": \"general\", \"type\": \"motivational\", \"q\": \"What motivates you to do your best work?\"}, {\"id\": \"IQ-009\", \"track\": \"general\", \"type\": \"motivational\", \"q\": \"Why should we choose you over other fresh graduates?\"}, {\"id\": \"IQ-010\", \"track\": \"general\", \"type\": \"motivational\", \"q\": \"What kind of work environment helps you do your best work?\"}, {\"id\": \"IQ-011\", \"track\": \"general\", \"type\": \"technical_light\", \"q\": \"Walk me through your final year project or biggest university project in two minutes.\"}, {\"id\": \"IQ-012\", \"track\": \"general\", \"type\": \"technical_light\", \"q\": \"Which course did you enjoy most, and what did you take from it?\"}, {\"id\": \"IQ-013\", \"track\": \"general\", \"type\": \"technical_light\", \"q\": \"Which tools such as Excel, PowerPoint or others are you comfortable with? Give an example of using one.\"}, {\"id\": \"IQ-014\", \"track\": \"general\", \"type\": \"technical_light\", \"q\": \"Explain one concept from your degree to someone from a different field.\"}, {\"id\": \"IQ-015\", \"track\": \"general\", \"type\": \"technical_light\", \"q\": \"How do you check your work for mistakes before you submit it?\"}, {\"id\": \"IQ-016\", \"track\": \"general\", \"type\": \"curveball\", \"q\": \"If you were given PKR 1 million to improve your campus, what would you do first?\"}, {\"id\": \"IQ-017\", \"track\": \"general\", \"type\": \"curveball\", \"q\": \"What is something you believe that many of your classmates would disagree with?\"}, {\"id\": \"IQ-018\", \"track\": \"general\", \"type\": \"curveball\", \"q\": \"Estimate how many tea stalls there are in Lahore. Talk me through how you would work it out.\"}, {\"id\": \"IQ-019\", \"track\": \"general\", \"type\": \"curveball\", \"q\": \"What is one thing you would change about our recruitment process?\"}, {\"id\": \"IQ-020\", \"track\": \"general\", \"type\": \"curveball\", \"q\": \"How would you explain what you studied to a ten-year-old?\"}, {\"id\": \"IQ-021\", \"track\": \"consulting\", \"type\": \"behavioural\", \"q\": \"Tell me about a time you had to solve a problem with unclear information.\"}, {\"id\": \"IQ-022\", \"track\": \"consulting\", \"type\": \"behavioural\", \"q\": \"Describe a time you convinced someone to change their mind using evidence.\"}, {\"id\": \"IQ-023\", \"track\": \"consulting\", \"type\": \"motivational\", \"q\": \"Why consulting rather than a role in one industry?\"}, {\"id\": \"IQ-024\", \"track\": \"consulting\", \"type\": \"motivational\", \"q\": \"What do you think makes a good adviser?\"}, {\"id\": \"IQ-025\", \"track\": \"consulting\", \"type\": \"technical_light\", \"q\": \"A local restaurant chain's profits have fallen for two years. How would you structure your approach?\"}, {\"id\": \"IQ-026\", \"track\": \"consulting\", \"type\": \"technical_light\", \"q\": \"Estimate the yearly demand for bottled water in Lahore.\"}, {\"id\": \"IQ-027\", \"track\": \"consulting\", \"type\": \"curveball\", \"q\": \"You start at a client whose staff dislike consultants. What do you do in your first week?\"}, {\"id\": \"IQ-028\", \"track\": \"consulting\", \"type\": \"curveball\", \"q\": \"You have two minutes to persuade me to keep a failing product line open. Go.\"}, {\"id\": \"IQ-029\", \"track\": \"marketing\", \"type\": \"behavioural\", \"q\": \"Tell me about a campaign or event you helped promote and how you knew it worked.\"}, {\"id\": \"IQ-030\", \"track\": \"marketing\", \"type\": \"behavioural\", \"q\": \"Describe a time you understood what an audience really wanted.\"}, {\"id\": \"IQ-031\", \"track\": \"marketing\", \"type\": \"motivational\", \"q\": \"Which brand do you admire most, and why?\"}, {\"id\": \"IQ-032\", \"track\": \"marketing\", \"type\": \"motivational\", \"q\": \"Why do you want to start in marketing at a large consumer company?\"}, {\"id\": \"IQ-033\", \"track\": \"marketing\", \"type\": \"technical_light\", \"q\": \"A new biscuit brand wants to launch in smaller cities. How would you plan it?\"}, {\"id\": \"IQ-034\", \"track\": \"marketing\", \"type\": \"technical_light\", \"q\": \"Which numbers would you track to judge whether a social media campaign worked?\"}, {\"id\": \"IQ-035\", \"track\": \"marketing\", \"type\": \"curveball\", \"q\": \"Sell me this pen.\"}, {\"id\": \"IQ-036\", \"track\": \"marketing\", \"type\": \"curveball\", \"q\": \"Name a brand that is doing badly right now and tell me how you would fix it.\"}, {\"id\": \"IQ-037\", \"track\": \"finance\", \"type\": \"behavioural\", \"q\": \"Tell me about a time you managed money or a budget, even for a society or trip.\"}, {\"id\": \"IQ-038\", \"track\": \"finance\", \"type\": \"behavioural\", \"q\": \"Describe a time you found an error in numbers or a report.\"}, {\"id\": \"IQ-039\", \"track\": \"finance\", \"type\": \"motivational\", \"q\": \"Why finance or banking?\"}, {\"id\": \"IQ-040\", \"track\": \"finance\", \"type\": \"motivational\", \"q\": \"How do you keep up with the Pakistani economy and markets?\"}, {\"id\": \"IQ-041\", \"track\": \"finance\", \"type\": \"technical_light\", \"q\": \"What is the difference between profit and cash flow? Why can a profitable company run out of cash?\"}, {\"id\": \"IQ-042\", \"track\": \"finance\", \"type\": \"technical_light\", \"q\": \"Name the three financial statements and say how they connect.\"}, {\"id\": \"IQ-043\", \"track\": \"finance\", \"type\": \"curveball\", \"q\": \"Explain inflation to your grandmother.\"}, {\"id\": \"IQ-044\", \"track\": \"finance\", \"type\": \"curveball\", \"q\": \"A client asks you to bend a rule to close a big deal. What do you do?\"}, {\"id\": \"IQ-045\", \"track\": \"tech\", \"type\": \"behavioural\", \"q\": \"Tell me about a bug or technical problem you struggled to solve.\"}, {\"id\": \"IQ-046\", \"track\": \"tech\", \"type\": \"behavioural\", \"q\": \"Describe working with a teammate who was not technical.\"}, {\"id\": \"IQ-047\", \"track\": \"tech\", \"type\": \"motivational\", \"q\": \"Why do you want to work in software or product?\"}, {\"id\": \"IQ-048\", \"track\": \"tech\", \"type\": \"motivational\", \"q\": \"Which app or product do you admire and why?\"}, {\"id\": \"IQ-049\", \"track\": \"tech\", \"type\": \"technical_light\", \"q\": \"Explain the difference between a list (array) and a dictionary (hash map) and when you would use each.\"}, {\"id\": \"IQ-050\", \"track\": \"tech\", \"type\": \"technical_light\", \"q\": \"What happens when you type a website address into a browser and press Enter?\"}, {\"id\": \"IQ-051\", \"track\": \"tech\", \"type\": \"curveball\", \"q\": \"How would you test a lift?\"}, {\"id\": \"IQ-052\", \"track\": \"tech\", \"type\": \"curveball\", \"q\": \"What would you improve in a popular food delivery or payments app?\"}, {\"id\": \"IQ-053\", \"track\": \"data\", \"type\": \"behavioural\", \"q\": \"Tell me about a time you used data to make or change a decision.\"}, {\"id\": \"IQ-054\", \"track\": \"data\", \"type\": \"behavioural\", \"q\": \"Describe working with messy or incomplete data.\"}, {\"id\": \"IQ-055\", \"track\": \"data\", \"type\": \"motivational\", \"q\": \"Why data and analytics?\"}, {\"id\": \"IQ-056\", \"track\": \"data\", \"type\": \"motivational\", \"q\": \"What makes a good chart or dashboard?\"}, {\"id\": \"IQ-057\", \"track\": \"data\", \"type\": \"technical_light\", \"q\": \"When would you use the median instead of the average?\"}, {\"id\": \"IQ-058\", \"track\": \"data\", \"type\": \"technical_light\", \"q\": \"A spreadsheet of sales has duplicates, blanks and mixed date formats. What do you do?\"}, {\"id\": \"IQ-059\", \"track\": \"data\", \"type\": \"curveball\", \"q\": \"Estimate how many people use mobile wallets daily in Pakistan.\"}, {\"id\": \"IQ-060\", \"track\": \"data\", \"type\": \"curveball\", \"q\": \"Your manager's opinion contradicts what the numbers show. What do you do?\"}, {\"id\": \"IQ-061\", \"track\": \"operations\", \"type\": \"behavioural\", \"q\": \"Tell me about a time you organised an event or process where logistics went wrong.\"}, {\"id\": \"IQ-062\", \"track\": \"operations\", \"type\": \"behavioural\", \"q\": \"Describe a time you had to adapt to a last-minute change.\"}, {\"id\": \"IQ-063\", \"track\": \"operations\", \"type\": \"motivational\", \"q\": \"Why operations or supply chain?\"}, {\"id\": \"IQ-064\", \"track\": \"operations\", \"type\": \"motivational\", \"q\": \"What makes a process efficient?\"}, {\"id\": \"IQ-065\", \"track\": \"operations\", \"type\": \"technical_light\", \"q\": \"How would you reduce waiting time at a busy bank branch?\"}, {\"id\": \"IQ-066\", \"track\": \"operations\", \"type\": \"technical_light\", \"q\": \"Why is holding too much stock a problem, and too little?\"}, {\"id\": \"IQ-067\", \"track\": \"operations\", \"type\": \"curveball\", \"q\": \"A truck of perishable goods breaks down on the way to a supplier. What are your first three actions?\"}, {\"id\": \"IQ-068\", \"track\": \"operations\", \"type\": \"curveball\", \"q\": \"You have one week to cut costs by 5 percent without losing quality. Where do you start?\"}, {\"id\": \"IQ-069\", \"track\": \"people\", \"type\": \"behavioural\", \"q\": \"Tell me about a time you helped resolve a conflict between people.\"}, {\"id\": \"IQ-070\", \"track\": \"people\", \"type\": \"behavioural\", \"q\": \"Describe helping someone who was struggling, at university or work.\"}, {\"id\": \"IQ-071\", \"track\": \"people\", \"type\": \"motivational\", \"q\": \"Why HR and people work?\"}, {\"id\": \"IQ-072\", \"track\": \"people\", \"type\": \"motivational\", \"q\": \"What makes a good workplace culture?\"}, {\"id\": \"IQ-073\", \"track\": \"people\", \"type\": \"technical_light\", \"q\": \"You receive 500 CVs for 5 openings. How do you screen them fairly?\"}, {\"id\": \"IQ-074\", \"track\": \"people\", \"type\": \"technical_light\", \"q\": \"How would you plan the first week for a new joiner?\"}, {\"id\": \"IQ-075\", \"track\": \"people\", \"type\": \"curveball\", \"q\": \"A manager asks you to guess which employees will leave soon. How do you respond?\"}, {\"id\": \"IQ-076\", \"track\": \"people\", \"type\": \"curveball\", \"q\": \"An employee complains about a colleague but says not to tell anyone. What do you do?\"}, {\"id\": \"IQ-077\", \"track\": \"policy\", \"type\": \"behavioural\", \"q\": \"Tell me about a community or volunteer project you worked on.\"}, {\"id\": \"IQ-078\", \"track\": \"policy\", \"type\": \"behavioural\", \"q\": \"Describe a time you disagreed with your team about the approach to a problem.\"}, {\"id\": \"IQ-079\", \"track\": \"policy\", \"type\": \"motivational\", \"q\": \"Why public sector or development work?\"}, {\"id\": \"IQ-080\", \"track\": \"policy\", \"type\": \"motivational\", \"q\": \"Which current Pakistani issue would you most like to work on and why?\"}, {\"id\": \"IQ-081\", \"track\": \"policy\", \"type\": \"technical_light\", \"q\": \"How would you check whether a literacy programme in villages actually worked?\"}, {\"id\": \"IQ-082\", \"track\": \"policy\", \"type\": \"technical_light\", \"q\": \"What is the difference between an output and an outcome? Give an example.\"}, {\"id\": \"IQ-083\", \"track\": \"policy\", \"type\": \"curveball\", \"q\": \"You can fund either new schools or new clinics in one district. How do you decide?\"}, {\"id\": \"IQ-084\", \"track\": \"policy\", \"type\": \"curveball\", \"q\": \"Explain a government policy of your choice to someone who has never heard of it, in one minute.\"}, {\"id\": \"IQ-085\", \"track\": \"founder\", \"type\": \"behavioural\", \"q\": \"Tell me about something you started yourself, big or small.\"}, {\"id\": \"IQ-086\", \"track\": \"founder\", \"type\": \"behavioural\", \"q\": \"Describe a time something you tried failed and what you learned.\"}, {\"id\": \"IQ-087\", \"track\": \"founder\", \"type\": \"motivational\", \"q\": \"Why do you want to build your own venture rather than take a job?\"}, {\"id\": \"IQ-088\", \"track\": \"founder\", \"type\": \"motivational\", \"q\": \"What problem would you most like to solve with a business?\"}, {\"id\": \"IQ-089\", \"track\": \"founder\", \"type\": \"technical_light\", \"q\": \"How would you price a new product and know if the price is right?\"}, {\"id\": \"IQ-090\", \"track\": \"founder\", \"type\": \"technical_light\", \"q\": \"Explain the difference between revenue and profit using a samosa cart.\"}, {\"id\": \"IQ-091\", \"track\": \"founder\", \"type\": \"curveball\", \"q\": \"You have PKR 100,000 and 30 days. What business do you start?\"}, {\"id\": \"IQ-092\", \"track\": \"founder\", \"type\": \"curveball\", \"q\": \"Your co-founder says they want to quit next week. What do you do?\"}, {\"id\": \"IQ-093\", \"track\": \"creative\", \"type\": \"behavioural\", \"q\": \"Tell me about a creative project you finished under tight limits such as time, budget or a client brief.\"}, {\"id\": \"IQ-094\", \"track\": \"creative\", \"type\": \"behavioural\", \"q\": \"Describe a time someone criticised your creative work.\"}, {\"id\": \"IQ-095\", \"track\": \"creative\", \"type\": \"motivational\", \"q\": \"Why media, design or content work?\"}, {\"id\": \"IQ-096\", \"track\": \"creative\", \"type\": \"motivational\", \"q\": \"Whose work inspires you and what do you take from it?\"}, {\"id\": \"IQ-097\", \"track\": \"creative\", \"type\": \"technical_light\", \"q\": \"Walk me through your process, from receiving a brief to delivering the final piece.\"}, {\"id\": \"IQ-098\", \"track\": \"creative\", \"type\": \"technical_light\", \"q\": \"How do you choose between two headlines or two designs?\"}, {\"id\": \"IQ-099\", \"track\": \"creative\", \"type\": \"curveball\", \"q\": \"Pitch me a campaign idea for a product you personally dislike. You have 60 seconds.\"}, {\"id\": \"IQ-100\", \"track\": \"creative\", \"type\": \"curveball\", \"q\": \"Redesign the rickshaw. What changes first?\"}]",
               "type": "array"
@@ -624,7 +624,7 @@
         },
         "options": {}
       },
-      "id": "3f96c40e-b887-419e-b6b6-0a933957cf58",
+      "id": "19bedabe-ece3-4592-b13e-b02d023f35e4",
       "name": "Question bank",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -640,7 +640,7 @@
         "fieldToSplitOut": "bank",
         "options": {}
       },
-      "id": "5b438d9d-07cb-4303-bff8-15bab73ad9e4",
+      "id": "64d259ef-d951-4d36-b6dc-b3e4c9e2d73b",
       "name": "Split Out",
       "type": "n8n-nodes-base.splitOut",
       "typeVersion": 1,
@@ -656,25 +656,25 @@
         "assignments": {
           "assignments": [
             {
-              "id": "c15b8b23-c1d3-4001-b1f8-fd88d5aa5110",
+              "id": "73476117-ba61-4386-aa8f-e7312c66e2ed",
               "name": "pool",
               "value": "={{ $json.track === 'general' ? 'general' : ($json.track === $('Prepare').first().json.track_used ? 'track' : 'other') }}",
               "type": "string"
             },
             {
-              "id": "9697926b-806d-4c50-a2f6-475f55fdabc1",
+              "id": "6bf013af-3ab5-4417-9835-d7bf7a8f9934",
               "name": "track_pool",
               "value": "={{ $json.track === ($('Prepare').first().json.track_used || 'general') ? 'yes' : 'no' }}",
               "type": "string"
             },
             {
-              "id": "fefa76c7-6dcd-448b-85b5-c6ba99da21c0",
+              "id": "cea103d5-cc36-4b2e-9854-77b06769b575",
               "name": "seen",
               "value": "={{ $('Prepare').first().json.recent.includes($json.q) ? 1 : 0 }}",
               "type": "number"
             },
             {
-              "id": "289065d3-7950-4a36-91d6-9e9ba03dcdcf",
+              "id": "6cfa114c-4fe5-4d67-a28f-16461c62a674",
               "name": "order",
               "value": "={{ [\"motivational\", \"behavioural\", \"technical_light\", \"curveball\"].indexOf($json.type) }}",
               "type": "number"
@@ -684,7 +684,7 @@
         "options": {},
         "includeOtherFields": true
       },
-      "id": "feb4023e-d01c-4767-b399-78a40d040c4c",
+      "id": "22653b59-1492-4614-8c6b-d9f519a71bed",
       "name": "Tag",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -706,7 +706,7 @@
           },
           "conditions": [
             {
-              "id": "d6480e7e-600a-4a7a-8c4e-218e867520ef",
+              "id": "81d36c5e-a8d4-4b4b-a904-29c96fd7cc3d",
               "leftValue": "={{ $json.track_pool }}",
               "rightValue": "yes",
               "operator": {
@@ -719,7 +719,7 @@
         },
         "options": {}
       },
-      "id": "d3822a55-f196-47f8-ade5-cf32a1efd945",
+      "id": "039ac3c3-5a56-4d3f-a719-c7062d0e4403",
       "name": "Track pool",
       "type": "n8n-nodes-base.filter",
       "typeVersion": 2.2,
@@ -734,7 +734,7 @@
       "parameters": {
         "type": "random"
       },
-      "id": "8807dbad-671a-4c59-b55d-5dac1be7afad",
+      "id": "8f1347c1-6495-424b-b381-41849160d62b",
       "name": "Sort random (track)",
       "type": "n8n-nodes-base.sort",
       "typeVersion": 1,
@@ -757,7 +757,7 @@
         },
         "options": {}
       },
-      "id": "4603dc2e-e840-4ac6-b198-bca0aada4f45",
+      "id": "4fa578e2-e9c8-4018-ad70-228cf5e9de40",
       "name": "Sort by seen (track)",
       "type": "n8n-nodes-base.sort",
       "typeVersion": 1,
@@ -775,7 +775,7 @@
         "fieldsToCompare": "type",
         "options": {}
       },
-      "id": "fa6fc1cc-13e7-43d6-b452-0423e9e1a401",
+      "id": "806c5a43-2a65-4104-ab19-78f2318d2f04",
       "name": "One of each type (track)",
       "type": "n8n-nodes-base.removeDuplicates",
       "typeVersion": 2,
@@ -788,7 +788,7 @@
     },
     {
       "parameters": {},
-      "id": "ab9c7832-b168-41e1-b20d-42f149b6057a",
+      "id": "dce011c2-ad4c-4f48-b582-d4914a53d6b4",
       "name": "Spread first (track)",
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
@@ -806,7 +806,7 @@
         "fieldsToCompare": "id",
         "options": {}
       },
-      "id": "3a167666-7b12-4901-8abb-bc343fbb0e29",
+      "id": "ca69e8e0-cc1f-4efe-b2ce-aaa89b407050",
       "name": "Drop repeats (track)",
       "type": "n8n-nodes-base.removeDuplicates",
       "typeVersion": 2,
@@ -829,7 +829,7 @@
         },
         "options": {}
       },
-      "id": "cdb40b77-65c1-46b5-8358-abcfe78f34a0",
+      "id": "1b22e535-e7cc-472c-ad2a-31fd35146cca",
       "name": "Unseen first (track)",
       "type": "n8n-nodes-base.sort",
       "typeVersion": 1,
@@ -844,7 +844,7 @@
       "parameters": {
         "maxItems": "={{ Math.max(1, $('Prepare').first().json.n_track) }}"
       },
-      "id": "b9b6c6b4-34e6-43dd-b4c5-d61d2346e885",
+      "id": "55eeba6c-02db-46ed-8321-67278873315b",
       "name": "Take n (track)",
       "type": "n8n-nodes-base.limit",
       "typeVersion": 1,
@@ -861,7 +861,7 @@
         "destinationFieldName": "track_picked",
         "options": {}
       },
-      "id": "cd18db37-0be1-4293-b756-568a6add9de5",
+      "id": "87162f08-3050-4c0b-9463-2f517423702f",
       "name": "Picked (track)",
       "type": "n8n-nodes-base.aggregate",
       "typeVersion": 1,
@@ -883,7 +883,7 @@
           },
           "conditions": [
             {
-              "id": "18272e8c-17a5-4ad9-9379-b639bce29432",
+              "id": "4fae8263-94aa-453f-9b37-77f3cf290723",
               "leftValue": "={{ $json.pool }}",
               "rightValue": "general",
               "operator": {
@@ -896,7 +896,7 @@
         },
         "options": {}
       },
-      "id": "1ba7fc7e-0d71-46e3-ba00-0b10bfcd7c53",
+      "id": "3deba696-4292-4359-80d3-5a978bbcde20",
       "name": "General pool",
       "type": "n8n-nodes-base.filter",
       "typeVersion": 2.2,
@@ -911,7 +911,7 @@
       "parameters": {
         "type": "random"
       },
-      "id": "af0a4fb5-2f99-4fe9-b8f5-80cd7bdbc9cd",
+      "id": "0064743b-ac2f-4665-a07c-7eff200f7342",
       "name": "Sort random (general)",
       "type": "n8n-nodes-base.sort",
       "typeVersion": 1,
@@ -934,7 +934,7 @@
         },
         "options": {}
       },
-      "id": "677503fd-81c2-474c-bb6c-977805dbd436",
+      "id": "91f92667-e97b-4cb3-a4f3-77fc7615fdf6",
       "name": "Sort by seen (general)",
       "type": "n8n-nodes-base.sort",
       "typeVersion": 1,
@@ -952,7 +952,7 @@
         "fieldsToCompare": "type",
         "options": {}
       },
-      "id": "e6fed2eb-25b0-4449-8fdb-418a6cf941fe",
+      "id": "c0141173-6fc6-4f49-9523-2846737c16b0",
       "name": "One of each type (general)",
       "type": "n8n-nodes-base.removeDuplicates",
       "typeVersion": 2,
@@ -965,7 +965,7 @@
     },
     {
       "parameters": {},
-      "id": "6423f089-052b-4aed-9389-8a9172ce6e5c",
+      "id": "492c040f-95bc-40a4-b3c6-97628da9e98a",
       "name": "Spread first (general)",
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
@@ -983,7 +983,7 @@
         "fieldsToCompare": "id",
         "options": {}
       },
-      "id": "64646cb8-27bd-4dbe-ab10-f9cd31192130",
+      "id": "836bdba5-c1fe-4c68-b7aa-9ab2666b3125",
       "name": "Drop repeats (general)",
       "type": "n8n-nodes-base.removeDuplicates",
       "typeVersion": 2,
@@ -1006,7 +1006,7 @@
         },
         "options": {}
       },
-      "id": "57d5f440-9a0e-4b73-b7d7-4a3f20dcf8bc",
+      "id": "0eab000e-f8b8-4238-ae99-d8c29f93219c",
       "name": "Unseen first (general)",
       "type": "n8n-nodes-base.sort",
       "typeVersion": 1,
@@ -1021,7 +1021,7 @@
       "parameters": {
         "maxItems": "={{ Math.max(1, $('Prepare').first().json.question_count - $('Prepare').first().json.n_track) }}"
       },
-      "id": "2c6afedb-2645-44b9-91b6-b44a87c7c63e",
+      "id": "bbdb3c5e-6cf6-4563-b8e4-9e419ce3e92f",
       "name": "Take n (general)",
       "type": "n8n-nodes-base.limit",
       "typeVersion": 1,
@@ -1038,7 +1038,7 @@
         "destinationFieldName": "general_picked",
         "options": {}
       },
-      "id": "0af548ff-dff9-4364-aede-ded57a369f09",
+      "id": "6891da63-dd97-49d1-86eb-a205c64430cc",
       "name": "Picked (general)",
       "type": "n8n-nodes-base.aggregate",
       "typeVersion": 1,
@@ -1055,7 +1055,7 @@
         "combineBy": "combineByPosition",
         "options": {}
       },
-      "id": "d822cc65-dc23-4ce0-a8d2-8d102994db11",
+      "id": "fe60c855-de61-4b33-92b8-c582446571ea",
       "name": "Both pools",
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
@@ -1071,7 +1071,7 @@
         "assignments": {
           "assignments": [
             {
-              "id": "2ee87fcf-b9cc-4a5a-a6b9-f03a27d7dace",
+              "id": "fda02ff2-f41a-4e04-8e68-1eb96093c1e0",
               "name": "chosen",
               "value": "={{ [...($json.track_picked || []).slice(0, $('Prepare').first().json.n_track), ...($json.general_picked || []).slice(0, $('Prepare').first().json.question_count - $('Prepare').first().json.n_track)].sort((a, b) => a.order - b.order) }}",
               "type": "array"
@@ -1080,7 +1080,7 @@
         },
         "options": {}
       },
-      "id": "0e3d7f4b-0ec1-404f-94ac-63b0051c2612",
+      "id": "c0edd023-df7b-495f-8ad6-2badb1eab8cf",
       "name": "Combine",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -1102,7 +1102,7 @@
           },
           "conditions": [
             {
-              "id": "a9b08abf-4a5e-480b-839d-f8fec92ca4a8",
+              "id": "2898a16e-0cb2-45f7-9421-f500dabc2de6",
               "leftValue": "={{ $json.chosen.length === $('Prepare').first().json.question_count && new Set($json.chosen.map(c => c.id)).size === $json.chosen.length }}",
               "rightValue": "",
               "operator": {
@@ -1116,7 +1116,7 @@
         },
         "options": {}
       },
-      "id": "2c1375d2-d3ef-45ce-af88-e64cae3a71c2",
+      "id": "bb5ae01f-c89a-4f78-b513-732658b0d917",
       "name": "Picked ok?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
@@ -1147,9 +1147,9 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ user_id: $('Auth check').first(0).json.user_id, role_title: $('Prepare').first().json.role_title || null, track_key: $('Check inputs').first().json.track_key, application_id: $('Check inputs').first().json.application_id, question_count: $('Prepare').first().json.question_count, seconds_per_answer: $('Check inputs').first().json.seconds_per_answer, status: 'in_progress' }) }}"
+        "jsonBody": "={{ JSON.stringify({ user_id: $('Auth check').first(0).json.user_id, role_title: $('Prepare').first().json.role_title || null, track_key: $('Prepare').first().json.track_used || null, application_id: $('Check inputs').first().json.application_id, question_count: $('Prepare').first().json.question_count, seconds_per_answer: $('Check inputs').first().json.seconds_per_answer, status: 'in_progress' }) }}"
       },
-      "id": "488e4f87-c62d-4eeb-9095-82ebd8ce7331",
+      "id": "1f895fdd-f280-40fd-8c82-eff9626145e0",
       "name": "Create session",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1180,7 +1180,7 @@
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ user_id: $('Auth check').first(0).json.user_id, workflow: 'interview-session', model: $('Settings').first().json.model_name, input_tokens: 0, output_tokens: 0, cost_usd: 0, cost_pkr: 0, latency_ms: $now.toMillis() - $('Auth inputs').first().json.started_ms, status: 'success' }) }}"
       },
-      "id": "35a7ef01-5bac-47c1-ae8d-c1cd45db3aea",
+      "id": "2fd02b12-628a-4176-bc09-ec75f7a30053",
       "name": "Log success",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1204,7 +1204,7 @@
         "responseBody": "={{ { ok: true, session_id: $('Create session').first().json.id, questions: $('Combine').first().json.chosen.map(c => c.q) } }}",
         "options": {}
       },
-      "id": "6f7a0b47-6cf0-44c1-a345-8ed7e62bc5d3",
+      "id": "40862ad6-74f7-4cdd-b6ff-113a179f8f16",
       "name": "Reply ok",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
@@ -1220,25 +1220,25 @@
         "assignments": {
           "assignments": [
             {
-              "id": "9e94e1bd-c5c5-4fd9-9e5f-d3fe8b456491",
+              "id": "4d44dc26-9ec3-4724-a2b6-99ea5b03b6ed",
               "name": "user_id",
               "value": "={{ $('Auth check').first(0)?.json?.user_id ?? null }}",
               "type": "string"
             },
             {
-              "id": "c17c5213-a838-43ed-98a7-1199136fe460",
+              "id": "70bcdde5-e1ac-494b-b3f2-af882899ec97",
               "name": "model",
               "value": "={{ $('Settings').first().json.model_name }}",
               "type": "string"
             },
             {
-              "id": "706c9224-89e1-4783-bbb2-d846732c39bd",
+              "id": "ef4f2c19-52ef-4259-b2ea-14de33dfb456",
               "name": "latency_ms",
               "value": "={{ $now.toMillis() - $('Auth inputs').first().json.started_ms }}",
               "type": "number"
             },
             {
-              "id": "5485a93a-88ec-4ee9-85af-60b4c18c9cbe",
+              "id": "ba5e4429-2faa-432a-9346-a5642741337c",
               "name": "error_message",
               "value": "={{ ($prevNode.name + ': ' + ($json.error?.message || $json.error || 'could not pick the questions')).slice(0, 500) }}",
               "type": "string"
@@ -1247,7 +1247,7 @@
         },
         "options": {}
       },
-      "id": "aac23d92-93da-4a54-87f5-f4a85d8fbef7",
+      "id": "234c2062-1efe-45b2-9662-6bb56983f622",
       "name": "Failure details",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -1271,7 +1271,7 @@
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ user_id: $json.user_id || null, workflow: 'interview-session', model: $json.model, latency_ms: $json.latency_ms, status: 'failed', error_code: 'ai_unavailable', error_message: $json.error_message }) }}"
       },
-      "id": "71534204-433f-4f62-9085-d549130ab89c",
+      "id": "a3f6ae18-3454-4c84-8d6d-546a66f9466c",
       "name": "Log failure",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1295,7 +1295,7 @@
         "responseBody": "{\n  \"ok\": false,\n  \"code\": \"ai_unavailable\",\n  \"retryable\": true\n}",
         "options": {}
       },
-      "id": "d57bd307-87eb-43d4-b73d-0fb8f99043e0",
+      "id": "7f324547-0b85-4db6-9561-6e871e603aaa",
       "name": "Reply ai_unavailable",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,

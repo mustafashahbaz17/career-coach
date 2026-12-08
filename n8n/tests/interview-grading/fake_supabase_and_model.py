@@ -52,6 +52,8 @@ def model_reply(body):
                         f"You were clear when you said \"{quote}\". Next time add a specific result with a number."),
            "summary": {"strengths": ["Clear and polite answers"], "improve": ["Add measurable results"], "next_steps": ["Practise two STAR stories"]} if last else None}
     if mode == "garbage": return "I'm sorry, I can't grade this."
+    if mode == "noquote":  # like the live model on 8 Dec: a quote is returned, but the feedback doesn't use it
+        out["feedback"] = "You gave a clear answer with a specific result. Next time explain the actions you took in more detail."
     return json.dumps(out)
 
 class H(BaseHTTPRequestHandler):
