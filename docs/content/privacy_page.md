@@ -37,6 +37,10 @@ Some features send the relevant details you have given us to an AI service, whic
 
 **AI can be wrong.** Please check any suggestion before you rely on it. Career Coach is not a counsellor or a financial adviser. If you are struggling, please talk to someone you trust.
 
+## Practising interviews by voice
+
+If you choose **Speaking** in interview practice, your microphone is used only while a question is open. Your voice goes to the voice service our course provides (the devplusops voice platform), which turns it into text. You see that text and can correct it before it is scored, and only the text is saved with your answer. If you choose **Typing**, your microphone is never used.
+
 ## Deleting your data
 
 To delete your account and data, email careercoachproject27@gmail.com from the address you signed up with and tell us you want it deleted.

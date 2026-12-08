@@ -151,3 +151,25 @@ h4{letter-spacing:-.006em}
 .li-extra-sec{border:0;border-top:1px solid var(--rule);margin:0;padding:10px 0 0}
 .li-extra-sec ul{margin:6px 0 0 27px;padding:0;list-style:disc;font-size:14px;display:flex;flex-direction:column;gap:3px}
 .li-extra-sec li{max-width:none}
+
+/* ---------- Interview practice by voice: Bara the interviewer (BaraInterviewer.tsx) ---------- */
+.bi{display:block;max-width:100%;height:auto;overflow:visible}
+.bi .bi-head,.bi .bi-eyes,.bi .bi-clip{transform-box:fill-box;transform-origin:50% 100%;transition:transform .3s ease}
+.bi .bi-eyes{transform-origin:50% 50%;animation:bi-blink 4.2s infinite}
+.bi-speaking .bi-head{animation:bi-bob .7s ease-in-out infinite}
+.bi-listening .bi-head{animation:bi-nod 3.2s ease-in-out infinite}
+.bi-idle .bi-clip{transform:translate(-6px,-10px) rotate(-4deg)}
+@keyframes bi-bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-2px) rotate(-1deg)}}
+@keyframes bi-nod{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(3deg) translateY(1px)}80%{transform:rotate(0)}88%{transform:rotate(2.5deg) translateY(1px)}}
+@keyframes bi-blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.12)}}
+@media (prefers-reduced-motion:reduce){.bi .bi-head,.bi .bi-eyes{animation:none!important}.bi .bi-clip{transition:none}}
+
+.iv-voice{display:grid;grid-template-columns:minmax(160px,230px) 1fr;gap:clamp(14px,3vw,28px);align-items:center}
+@media (max-width:640px){.iv-voice{grid-template-columns:1fr}.iv-voice .bi{width:160px;margin:0 auto}}
+.iv-voice-status{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--ink)}
+.iv-voice-status i{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+.iv-voice-status.on i{background:#047857;box-shadow:0 0 0 4px rgba(4,120,87,.18)}
+.iv-voice-status.talk i{background:var(--accent)}
+.iv-heard{min-height:96px;padding:12px 14px;border:1px solid var(--rule);border-radius:var(--r,8px);background:var(--sheet,#fff);color:var(--ink);line-height:1.55}
+.iv-heard .interim{color:var(--muted)}
+.iv-heard .empty{color:var(--muted)}

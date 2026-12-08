@@ -27,7 +27,7 @@ Updated whenever a page changes. Read this before the presentation — you'll be
   - *Highlight sweep:* three phrases already in the promise cards get an orange marker that sweeps in when the card appears.
   - All of it is off (or fully shown) with "reduce motion". *Tested:* the landing text is word-for-word identical to before (checked automatically).
 - **`vercel.json`** tells Vercel to send every address to the app, so refreshing on `/pricing` doesn't show a 404.
-- **Secrets:** the website only ever uses the Supabase URL, the publishable/anon key and the n8n base URL, set as environment variables in Vercel (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_N8N_BASE_URL`). No other keys are in this code.
+- **Secrets:** the website only ever uses the Supabase URL, the publishable/anon key and the n8n base URL, set as environment variables in Vercel (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_N8N_BASE_URL`). One more, for interview practice by voice: `VITE_VOICE_EMBED_TOKEN`, the voice platform's embed token. It is public by design (it can only start calls for our interviewer agent, and only from our site's addresses), but it is still kept out of the code so it can be changed. Without it the Speaking option is simply hidden. No other keys are in this code.
 
 ## Sign-in plumbing (`src/lib`, `src/auth`)
 

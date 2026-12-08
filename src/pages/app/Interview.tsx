@@ -7,6 +7,10 @@
 //    n8n writes interview_sessions / interview_answers; the website only reads them (past sessions list).
 //  - The timer runs per question. When it reaches zero, whatever is typed is sent (empty = skipped).
 //  - Free and Pro see what it does and an Upgrade button (PremiumGate); n8n also refuses them (limit 0).
+//  - Answer by Type (default) or Speak. Speak = one voice call per question with the course's voice
+//    platform (src/lib/voiceAgent.ts): Bara in a suit reads the question aloud, the student answers out loud,
+//    checks the text we heard, then it is graded by interview-grading exactly like a typed answer.
+//    If the microphone or the call fails, that question falls back to typing.
 // Reads: interview_sessions, interview_answers, applications, career_tracks. Writes: nothing directly.
 // Webhooks: interview-questions, interview-grading.
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -16,6 +20,8 @@ import { useAuth } from '../../auth/AuthProvider'
 import ErrorNotice from '../../components/ErrorNotice'
 import PremiumGate from '../../components/PremiumGate'
 import BaraPose from '../../components/mascot/BaraPose'
+import BaraInterviewer, { type InterviewerState } from '../../components/mascot/BaraInterviewer'
+import { useVoiceInterviewer, voiceAvailable } from '../../lib/voiceAgent'
 import { useAllowance, allowanceText } from '../../lib/useAllowance'
 
 type Rubric = Record<string, number>
@@ -63,6 +69,7 @@ function Simulator() {
   const [track, setTrack] = useState('')
   const [count, setCount] = useState(5)
   const [secs, setSecs] = useState(120)
+  const [answerBy, setAnswerBy] = useState<'type' | 'speak'>('type')
   const [setupError, setSetupError] = useState('')
   // running
   const [sessionId, setSessionId] = useState('')
@@ -81,6 +88,13 @@ function Simulator() {
   const [confirmEnd, setConfirmEnd] = useState(false)
   const startedAt = useRef(0)
   const pending = useRef<{ text: string | null; taken: number } | null>(null)
+  // voice
+  const voice = useVoiceInterviewer()
+  const canSpeak = voiceAvailable()
+  const [qMode, setQMode] = useState<'type' | 'speak'>('type') // this question
+  const [review, setReview] = useState(false) // spoken answer finished, student is checking the text
+  const [voiceNote, setVoiceNote] = useState('')
+  const roleRef = useRef('')
 
   const loadLists = useCallback(async () => {
     if (!supabase || !uid) return
@@ -107,10 +121,23 @@ function Simulator() {
     return () => window.clearInterval(id)
   }, [timing, secs])
 
-  // Time's up: send whatever is written
+  // Time's up: send whatever is written (or, by voice, whatever was heard)
   useEffect(() => {
-    if (q && !timing && left === 0 && !busy && !result && !failure && startedAt.current) void submit(true)
+    if (!(q && !timing && left === 0 && !busy && !result && !failure && startedAt.current)) return
+    if (qMode === 'speak' && !review) {
+      const heard = voice.finish()
+      pending.current = { text: heard || null, taken: secs }
+      setAnswer(heard)
+    }
+    void submit(true)
   }, [timing, left])
+
+  // The call or the microphone failed: this question carries on by typing, the timer keeps going
+  useEffect(() => {
+    if (voice.state === 'failed' && qMode === 'speak' && !review) {
+      setQMode('type'); setVoiceNote(voice.problem); setAnswer(voice.heard)
+    }
+  }, [voice.state])
 
   // Warn before leaving mid-interview
   useEffect(() => {
@@ -120,13 +147,27 @@ function Simulator() {
     return () => window.removeEventListener('beforeunload', h)
   }, [sessionId, summary])
 
-  function showQuestion(index: number, text: string) {
+  function showQuestion(index: number, text: string, n = total) {
     setQ({ index, text })
     setAnswer('')
     setResult(null)
+    setReview(false); setVoiceNote('')
+    setQMode(answerBy)
     startedAt.current = Date.now()
     setLeft(secs)
     setTiming(true)
+    if (answerBy === 'speak') void voice.ask({ question: text, number: index + 1, total: n, role: roleRef.current })
+  }
+
+  // Speak: the student says they're done. Stop the call and let them check the text before it's scored.
+  function doneSpeaking() {
+    const heard = voice.finish()
+    pending.current = { text: heard || null, taken: Math.min(secs, Math.round((Date.now() - startedAt.current) / 1000)) }
+    setAnswer(heard); setTiming(false); setReview(true)
+  }
+  function submitSpoken() {
+    pending.current = { text: answer.trim() || null, taken: pending.current?.taken ?? secs }
+    void submit(true) // true: an empty answer is allowed (graded as no answer)
   }
 
   async function start() {
@@ -144,7 +185,8 @@ function Simulator() {
     const qs = (r.data.questions || []).filter((x) => typeof x === 'string' && x.trim())
     if (!r.data.session_id || !qs.length) { setFailure({ ok: false, code: 'ai_unavailable', message: 'Our AI is having a moment. Your work is saved; please try again.', retryable: true }); return }
     setSessionId(r.data.session_id); setQuestions(qs); setTotal(qs.length); setScores([]); setSummary(null)
-    showQuestion(0, qs[0])
+    roleRef.current = roleTitle
+    showQuestion(0, qs[0], qs.length)
   }
 
   async function submit(timeUp = false) {
@@ -169,6 +211,7 @@ function Simulator() {
 
   async function end() {
     setConfirmEnd(false)
+    voice.finish()
     if (sessionId && !summary) void callWorkflow('interview-grading', { action: 'abandon', session_id: sessionId })
     reset()
     void loadLists()
@@ -176,6 +219,7 @@ function Simulator() {
   function reset() {
     setSessionId(''); setQuestions([]); setQ(null); setResult(null); setSummary(null); setTiming(false); setFailure(null)
     setAnswer(''); setScores([]); pending.current = null; startedAt.current = 0
+    setReview(false); setVoiceNote(''); setQMode('type')
   }
 
   const allow = allowanceText(allowance, 'sessions')
@@ -214,8 +258,14 @@ function Simulator() {
           </div>
           <div className="iv-progress" aria-hidden="true"><i style={{ width: `${(100 * (q.index + (result ? 1 : 0))) / total}%` }} /></div>
           <h3 className="iv-q">{q.text}</h3>
-          {!result ? (
+          {!result && qMode === 'speak' ? (
+            <VoiceAnswer
+              voice={voice} review={review} busy={busy} answer={answer} setAnswer={setAnswer}
+              onDone={doneSpeaking} onSubmit={submitSpoken}
+            />
+          ) : !result ? (
             <>
+              {voiceNote && <p className="small" role="alert" style={{ margin: 0 }}>{voiceNote}</p>}
               <label className="sr-only" htmlFor="iv-answer">Your answer</label>
               <textarea id="iv-answer" className="inp" rows={8} value={answer} onChange={(e) => setAnswer(e.target.value)} disabled={busy || !timing} placeholder="Type your answer as you’d say it…" autoFocus />
               <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
@@ -283,6 +333,17 @@ function Simulator() {
             <div className="seg">{TIMES.map((t) => <button key={t.s} type="button" className={secs === t.s ? 'on' : ''} aria-pressed={secs === t.s} onClick={() => setSecs(t.s)}>{t.l}</button>)}</div>
           </fieldset>
         </div>
+        {canSpeak && (
+          <fieldset className="field iv-choice" style={{ marginTop: 4 }}><legend className="label">Answer by</legend>
+            <div className="seg">
+              <button type="button" className={answerBy === 'type' ? 'on' : ''} aria-pressed={answerBy === 'type'} onClick={() => setAnswerBy('type')}>Typing</button>
+              <button type="button" className={answerBy === 'speak' ? 'on' : ''} aria-pressed={answerBy === 'speak'} onClick={() => setAnswerBy('speak')}>Speaking</button>
+            </div>
+            {answerBy === 'speak' && (
+              <span className="small muted">Bara reads each question aloud and listens. You check the words we heard before they’re scored. Your browser will ask to use your microphone.</span>
+            )}
+          </fieldset>
+        )}
         {setupError && <span className="small" role="alert" style={{ color: 'var(--coral-d)' }}>{setupError}</span>}
         <div className="row" style={{ gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
           <button type="button" className="btn pri" onClick={() => void start()} disabled={busy || allowance.left === 0}>{busy ? <><span className="spinner" /> Preparing questions…</> : 'Start interview'}</button>
@@ -301,6 +362,38 @@ function Simulator() {
         </div>
         <PastSessions past={past} />
       </aside>
+    </div>
+  )
+}
+
+type Voice = ReturnType<typeof useVoiceInterviewer>
+function VoiceAnswer({ voice, review, busy, answer, setAnswer, onDone, onSubmit }: {
+  voice: Voice; review: boolean; busy: boolean; answer: string; setAnswer: (v: string) => void; onDone: () => void; onSubmit: () => void
+}) {
+  const bara: InterviewerState = review || voice.state !== 'live' ? 'idle' : voice.talking ? 'speaking' : 'listening'
+  const status = voice.state === 'connecting' ? 'Connecting…' : voice.talking ? 'Bara is asking' : 'Listening'
+  return (
+    <div className="iv-voice">
+      <BaraInterviewer state={bara} level={voice.level} size={230} />
+      <div className="stack-s">
+        {!review ? (
+          <>
+            <span className={`iv-voice-status${voice.state === 'live' ? (voice.talking ? ' talk' : ' on') : ''}`} aria-live="polite"><i aria-hidden="true" />{status}</span>
+            <div className="iv-heard" aria-live="polite" aria-label="What we heard so far">
+              {voice.heard || voice.interim
+                ? <>{voice.heard} <span className="interim">{voice.interim}</span></>
+                : <span className="empty">Your words will appear here as you speak.</span>}
+            </div>
+            <div><button type="button" className="btn pri" onClick={onDone} disabled={voice.state === 'connecting'}>Done answering</button></div>
+          </>
+        ) : (
+          <>
+            <label className="small" htmlFor="iv-answer">Check what we heard. Fix any names or numbers, then submit.</label>
+            <textarea id="iv-answer" className="inp" rows={6} maxLength={4000} value={answer} onChange={(e) => setAnswer(e.target.value)} disabled={busy} autoFocus />
+            <div><button type="button" className="btn pri" onClick={onSubmit} disabled={busy}>{busy ? <><span className="spinner" /> Scoring…</> : 'Submit answer'}</button></div>
+          </>
+        )}
+      </div>
     </div>
   )
 }
