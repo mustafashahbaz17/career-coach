@@ -5,11 +5,11 @@ The cleaned copy is the new tab **`clean_for_import`**, which is the one to impo
 
 ## What the original had (8 Dec)
 
-- **75 data rows**, not 39. Rows were added after the earlier count.
+- **75 data rows.** Muntaha's earlier count was 39 rows with two blank divider rows. The Drive sheet exported on 8 Dec has 75 rows and no blank ones, so that count was probably made on a different copy (for example a downloaded CSV). Import from `clean_for_import`, not another copy.
 - **Two header rows.** Row 1 is the brief's 12 columns. Row 2 repeats them and adds `exact_quote`.
 - **No blank rows** in the export.
 - **One true duplicate.** Rows 53 and 54 are both Management Trainee, Pakistan, from the same Indeed ASK Development page with the same PKR 21,696 figure.
-  - The Full-Stack, Lahore, Mid-Level duplicate mentioned earlier is no longer there: only one such row remains.
+  - The Full-Stack, Lahore, Mid-Level duplicate Muntaha mentioned is not in this sheet: it has only one such row.
   - Other repeats of role, city and level come from **different sources or different self-reported submissions**, so they are not duplicates and were kept. Examples: 3 Xavor and 5 Daraz Glassdoor entries, each a separate submission.
 - **track_key values outside our 10 tracks:** swe_fullstack, swe_backend, swe_frontend, swe_mobile, ai_ml, devops_cloud, cybersecurity, qa_automation, data_science, data_analytics, design_uiux, marketing_digital and general.
 
@@ -27,6 +27,11 @@ The cleaned copy is the new tab **`clean_for_import`**, which is the one to impo
 - **No figure, source, date or note was changed.**
 
 Result: **74 rows**. tech 23, consulting 15, blank 14, data 10, marketing 6, finance 4, creative 2. Every `track_key` is either one of the 10 tracks or blank. The clean tab was exported again and compared cell by cell with what was pasted: 0 differences.
+
+## Before importing
+
+- The tab has 15 columns. Supabase's CSV import matches columns by name, so **delete `original_track_key` and `cleanup_note` before importing**, and also `exact_quote` unless the table gets that column.
+- `clean_for_import` is a copy made on 8 Dec. If Wasit edits `Sheet1`, the copy won't change.
 
 ## Open points for Eliza and Wasit
 

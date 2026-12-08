@@ -19,7 +19,7 @@
     },
     {
       "parameters": {
-        "content": "### How questions are picked\n- About half from the student's track (`track_key`, or guessed from the role title; none → all general), the rest from the 20 general questions.\n- Types taken in turn, so a session gets a spread of motivational, behavioural, technical_light and curveball.\n- Questions this student saw in their last 40 answers are avoided while fresh ones remain.\n- Order: motivational → behavioural → technical_light → curveball.\n- Only the bank's own wording is ever returned.\n\n### Plan\nPremium only (`plan_limits`: interview-session is 0 on Free and Pro, 10 on Premium). The allowance check is in `cc-auth-and-limits`.",
+        "content": "### How questions are picked\n- About half from the student's track (`track_key`, or guessed from the role title; none → all general), the rest from the 20 general questions.\n- Types taken in turn, so a session gets a spread of motivational, behavioural, technical_light and curveball.\n- Questions this student saw in their last 40 answers are avoided while fresh ones remain.\n- Order: motivational → behavioural → technical_light → curveball.\n- Only the bank's own wording is ever returned.\n\n### Plan\nPremium only (`plan_limits`: interview-session is 0 on Free and Pro, 30 on Premium (live, 8 Dec)). The allowance check is in `cc-auth-and-limits`.",
         "height": 380,
         "width": 620,
         "color": 6

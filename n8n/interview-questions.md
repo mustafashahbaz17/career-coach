@@ -10,7 +10,7 @@ into `docs/content/interview_question_bank.psv` (checked against the sheet with 
 It starts a practice interview. It picks `question_count` questions from the bank, creates the `interview_sessions` row
 and returns the questions. **No AI model is called:** the questions are the bank's own wording, picked by
 fixed rules. It still logs one `ai_runs` row with `workflow` set to `interview-session`, because that row counts against the
-monthly allowance (Premium: 10 sessions a month).
+monthly allowance (live `plan_limits` on 8 Dec: Free 0, Pro 0, Premium 30 sessions a month).
 
 ```
 Webhook → Settings → Auth check (cc-auth-and-limits, feature interview-session) → Allowed?
@@ -42,7 +42,7 @@ Webhook → Settings → Auth check (cc-auth-and-limits, feature interview-sessi
 |---|---|
 | Success | `{"ok": true, "session_id": "<uuid>", "questions": ["...", "..."]}` (exactly `question_count` strings) |
 | No or bad token | HTTP 401 `{"ok": false, "code": "not_signed_in"}` |
-| Free or Pro, or 10 sessions used this month | `{"ok": false, "code": "limit_reached", "retryable": false, "used": n, "limit": n}` |
+| Free or Pro, or the month's Premium sessions used up | `{"ok": false, "code": "limit_reached", "retryable": false, "used": n, "limit": n}` |
 | Bad field, or someone else's application | `{"ok": false, "code": "bad_input", "retryable": false}` |
 | Database error | `{"ok": false, "code": "ai_unavailable", "retryable": true}` |
 
@@ -100,7 +100,7 @@ Deploy guide §5 list:
 | 1. Good request, correct plan | ✅ ok, session row, `success` row in `ai_runs`. Tokens and cost are 0 because no model is called. |
 | 2. No token | ✅ 401 `not_signed_in` (also a bad token) |
 | 3. Bad or empty input | ✅ `bad_input`, logged `refused` (7 cases) |
-| 4. Free plan, and Premium over the limit | ✅ `limit_reached` with `used` and `limit` (0/0 on Free, 10/10 on Premium) |
+| 4. Free plan, and Premium over the limit | ✅ `limit_reached` with `used` and `limit` (0/0 on Free; 10/10 on Premium with the test's limit set to 10) |
 | 5. AI fails | Not applicable, since there is no AI. Tested a database failure instead: ✅ `ai_unavailable`, a `failed` row with the user id |
 | 6. AI invents something | Not applicable. ✅ Every question returned is checked word for word against the bank in every case |
 | 7. Two different users | ✅ Another student's application gives `bad_input`. Repeat-avoidance reads only the student's own answers |
