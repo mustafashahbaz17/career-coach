@@ -27,7 +27,7 @@ const COMING: { title: string; text: string; icon: IconName; premium?: boolean; 
   { title: 'Tracker', text: 'Every application on one board, with deadline reminder emails.', icon: 'board', bara: 'deadline', to: '/tracker' },
   { title: 'CV studio', text: 'Line-by-line rewordings for a role. You accept or reject each one.', icon: 'cv', to: '/cv' },
   { title: 'Coach', text: 'Recruitment questions, answered using your profile and tracker.', icon: 'chat', to: '/coach' },
-  { title: 'Interview practice', text: 'Timed mock interviews with scored feedback.', icon: 'mic', premium: true, to: '/interview' },
+  { title: 'Interview practice', text: 'Mock interviews by voice, with a report you can download.', icon: 'mic', premium: true, to: '/interview' },
   { title: 'Negotiation help', text: 'A polite email and talking points to ask for a better offer.', icon: 'mail', premium: true, to: '/negotiate' },
   { title: 'Vent space', text: 'A private chat for rejections and pressure. Not a crisis service.', icon: 'shield', bara: 'vent', to: '/vent' },
 ]

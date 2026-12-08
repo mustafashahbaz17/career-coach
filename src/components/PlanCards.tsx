@@ -28,7 +28,7 @@ const INCLUDED: { label: string; v: [string, string, string] }[] = [
 const LIMIT_ROWS: [string, string][] = [
   ['cv-review', 'CV reviews'],
   ['coach-message', 'Coach messages'],
-  ['interview-session', 'Interview practice sessions'],
+  ['interview-voice', 'Voice interview practice'],
   ['negotiation-draft', 'Negotiation email drafts'],
   ['vent-message', 'Vent space messages'],
   ['linkedin-import', 'LinkedIn imports'],

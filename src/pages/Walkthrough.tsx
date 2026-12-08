@@ -61,9 +61,9 @@ const STEPS: Step[] = [
   },
   {
     id: 'interview', clip: 'interview', path: '/interview', title: 'Practise the interview', premium: true,
-    doIt: <>Open <b>More › Interview practice</b>. Pick an application or type the role, choose how many questions and how long per answer, and press <b>Start interview</b>.</>,
-    see: <>One question at a time with a timer. Press <b>Submit answer</b> for a score out of 10 and feedback on structure, relevance, evidence and communication, then <b>Next question</b>. You get a summary at the end.</>,
-    note: <>When the timer runs out, whatever you’ve typed is sent.</>,
+    doIt: <>Open <b>More › Interview practice</b>. Pick a company and round, or <b>Any role</b> and type the role, and press <b>Start interview</b>. Allow the microphone when your browser asks.</>,
+    see: <>Bara reads each question aloud and the timer starts when he finishes. Answer out loud, press <b>Done answering</b>, check the words we heard, then <b>Submit answer</b> for a score and feedback. At the end you get a report you can download as a PDF.</>,
+    note: <>When the timer runs out, what we heard so far is sent.</>,
     caption: `Answering a timed question and getting feedback. ${SAMPLE}`,
   },
   {
