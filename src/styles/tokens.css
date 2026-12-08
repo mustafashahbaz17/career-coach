@@ -1,29 +1,49 @@
 /* ============================================================================
-   TOKENS: "editorial notice board". Every colour and type choice lives here.
-   Paper, ink, hairline rules, and ONE accent ("pin red") used only for primary
-   buttons, links and urgent deadlines. Nothing else gets colour.
+   TOKENS: Ivory, seaweed and pear, with Gulf orange as the one accent.
+   Every colour and type choice lives here.
 
-   The old names (--teal, --coral, --gold, --mint, --bright, --stage-*) are kept
-   as aliases below, so older components fall back to ink, paper or the accent
-   instead of the retired multi-accent palette. New code uses the new names.
+   Palette (from the mood board):
+     Ivory Mist #F1EBDF    page background
+     Moonshine #C2C2B0     wells, strong rules, secondary text on the dark bands
+     Arame Seaweed #3A4534 headings, dark bands, the logo
+     Carbon Fiber #2A2A2A  body text
+     Cider Pear #87916D    decoration only: bars, switches, step rules (too light for text)
+     Gulf orange #FF8C2F   the accent: primary buttons, link underlines, urgent deadlines
+
+   Orange is too light to be text on ivory (1.96:1) and white on orange fails (2.3:1), so:
+   buttons are orange with carbon text (6.2:1); links are carbon with an orange underline;
+   urgent deadline text uses --accent-deep (5.2:1) with an orange marker; orange text is
+   used only on the seaweed bands, at large sizes (4.35:1).
+
+   The old names (--teal, --coral, --gold, --mint, --bright, --stage-*) are aliases at the
+   bottom, so older components fall onto this palette. New code uses the new names.
    ============================================================================ */
 :root{
   color-scheme:light;
 
-  /* paper and ink */
-  --paper:#F6F2EA;        /* page background */
-  --paper-2:#EEE8DC;      /* quiet wells: tracker columns, table header, code */
-  --sheet:#FFFDF8;        /* the few real cards: plans, tracker cards, forms, sign-in */
-  --ink:#14231F;          /* text, headings, the logo */
-  --ink-2:#3A4843;        /* secondary text */
-  --muted:#5E6762;        /* captions, labels (5.2:1 on paper) */
-  --rule:#D9D1C3;         /* 1px hairlines */
-  --rule-strong:#B9AF9E;  /* input borders, focus-free outlines */
+  /* surfaces */
+  --paper:#F1EBDF;        /* Ivory Mist: page background */
+  --paper-2:#E2E0D2;      /* ivory + Moonshine: quiet wells (tracker columns, table groups) */
+  --sheet:#F8F4EC;        /* the few real cards: plans, tracker cards, forms, sign-in */
+  --green:#3A4534;        /* Arame Seaweed: dark bands, footer, logo */
+  --on-green:#F1EBDF;     /* text on the seaweed bands (8.5:1) */
+  --on-green-2:#C2C2B0;   /* Moonshine as secondary text on seaweed (5.6:1) */
+  --pear:#87916D;         /* Cider Pear: bars, switches, rules. Never text on ivory */
+
+  /* text and rules */
+  --ink:#2A2A2A;          /* Carbon Fiber: body text (12.1:1) */
+  --head:#3A4534;         /* Arame Seaweed: h1, h2 (8.5:1) */
+  --ink-2:#3A4534;        /* secondary text */
+  --muted:#565E4C;        /* captions, labels (5.7:1 on ivory) */
+  --rule:#D6D2C2;         /* 1px hairlines */
+  --rule-strong:#A3A690;  /* input borders, heavier rules */
 
   /* the one accent */
-  --accent:#B3361D;       /* pin red: primary buttons, links, urgent deadlines (5.4:1 on paper, white on it 6.1:1) */
-  --accent-ink:#8E2914;   /* hover/pressed */
-  --accent-wash:#F4E2DA;  /* only behind an urgent deadline or an error line */
+  --accent:#FF8C2F;       /* Gulf orange: button fill, link underline, urgent marker */
+  --accent-hover:#F27A16;
+  --on-accent:#2A2A2A;    /* text on orange (6.2:1) */
+  --accent-deep:#9C4A0E;  /* urgent deadline text on ivory (5.2:1) */
+  --accent-wash:#FCE3CC;  /* behind an error line only */
 
   /* type */
   --serif:"Gambetta","Iowan Old Style","Palatino Linotype",Georgia,serif;
@@ -38,15 +58,16 @@
   /* shape */
   --r:6px; --r-s:4px; --r-l:8px;
   --sh:none; --sh-h:none;          /* no shadows on static elements */
-  --sh-float:0 10px 30px rgba(20,35,31,.16); /* menus and dialogs only */
+  --sh-float:0 10px 30px rgba(42,42,42,.16); /* menus and dialogs only */
   --ease:cubic-bezier(.2,.8,.2,1); --t:160ms;
 
-  /* ---- legacy aliases: the old palette, collapsed onto paper, ink and the accent ---- */
+  /* ---- legacy aliases ---- */
   --bg:var(--paper); --panel:var(--sheet); --line:var(--rule); --line2:var(--rule-strong);
-  --teal:var(--ink); --teal-d:var(--ink); --teal-l:var(--paper-2);
+  --teal:var(--green); --teal-d:var(--green); --teal-l:var(--paper-2);
   --mint:var(--rule); --mint-d:var(--ink-2);
-  --coral:var(--accent); --coral-d:var(--accent-ink); --coral-l:var(--accent-wash);
+  --coral:var(--accent); --coral-d:var(--accent-deep); --coral-l:var(--accent-wash);
   --gold:var(--rule-strong); --gold-d:var(--ink-2); --gold-l:var(--paper-2);
-  --bright:var(--ink); --link:var(--accent);
+  --bright:var(--green); --link:var(--ink);
   --on-stage:var(--ink); --on-stage-2:var(--ink-2);
+  --accent-ink:var(--accent-hover);
 }

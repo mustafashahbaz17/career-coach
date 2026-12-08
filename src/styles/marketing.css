@@ -6,7 +6,7 @@
    ============================================================================ */
 
 /* ---- shared ---- */
-.ed{padding-bottom:24px}
+.ed{padding-bottom:0}
 .ed-sec{padding-top:clamp(72px,10vw,128px)}
 .ed-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:clamp(24px,3vw,36px)}
 .ed-actions{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:28px}
@@ -28,8 +28,8 @@
 
 /* ---- how it works: a real sequence ---- */
 .ed-steps{list-style:none;margin:clamp(24px,3vw,36px) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
-.ed-steps li{border-top:1px solid var(--ink);padding-top:18px}
-.ed-n{display:block;font-family:var(--serif);font-weight:500;font-size:46px;line-height:1;color:var(--ink);margin-bottom:14px}
+.ed-steps li{border-top:2px solid var(--pear);padding-top:18px}
+.ed-n{display:block;font-family:var(--serif);font-weight:500;font-size:46px;line-height:1;color:var(--head);margin-bottom:14px}
 .ed-steps h3{margin:0 0 6px}
 .ed-steps p{margin:0;color:var(--ink-2)}
 
@@ -65,7 +65,7 @@
 .plan-table thead th:first-child,.plan-table tbody th{width:34%}
 .plan-table thead th:not(:first-child){width:22%}
 .plan-table tbody th{font-weight:500;color:var(--ink);font-size:15px}
-.pt-name{display:block;font-family:var(--serif);font-size:30px;line-height:1.1;color:var(--ink)}
+.pt-name{display:block;font-family:var(--serif);font-size:30px;line-height:1.1;color:var(--head)}
 .pt-price{display:block;margin-top:4px;font-weight:650;font-variant-numeric:tabular-nums}
 .pt-price small{font-weight:500;color:var(--muted)}
 .pt-yours{display:inline-block;margin-top:6px;font-size:12.5px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
@@ -88,7 +88,7 @@
 .wt-toc{position:sticky;top:84px;display:flex;flex-direction:column;gap:8px}
 .wt-toc ol{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:6px;font-size:14px}
 .wt-toc a{color:var(--ink-2);text-decoration:none}
-.wt-toc a:hover{color:var(--accent);text-decoration:underline}
+.wt-toc a:hover{color:var(--ink);text-decoration:underline;text-decoration-color:var(--accent)}
 .wt-steps{display:flex;flex-direction:column;gap:0;min-width:0}
 .wt-step{display:flex;flex-direction:column;gap:14px;scroll-margin-top:90px;padding:32px 0!important}
 .wt-step-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
@@ -125,3 +125,25 @@
   .plan-table .pt-group th{position:static}
   .pt-name{font-size:24px}
 }
+
+/* ---- seaweed bands (landing: How it works, the close; every page: the footer) ----
+   Full-bleed background without extra wrappers: a spread shadow, clipped to the band's height. */
+.ed-band,footer.wrap{background:var(--green);color:var(--on-green);box-shadow:0 0 0 100vmax var(--green);clip-path:inset(0 -100vmax)}
+.ed-sec.ed-band{padding-top:clamp(56px,8vw,96px);padding-bottom:clamp(56px,8vw,96px);margin-top:clamp(72px,10vw,128px)}
+.ed-band h2,.ed-band h3,.ed-band .ed-n{color:var(--on-green)}
+.ed-band p,.ed-band .ed-steps p{color:var(--on-green-2)}
+.ed-band .ed-n{color:var(--accent)}                 /* large orange numerals on seaweed: 4.35:1, large text */
+.ed-band .ed-steps li{border-top-color:var(--pear)}
+.ed-band a:not(.btn){color:var(--on-green);text-decoration-color:var(--accent)}
+.ed-band .btn:not(.pri){color:var(--on-green);border-color:var(--on-green-2)}
+.ed-band .btn:not(.pri):hover{border-color:var(--on-green)}
+.ed-band :focus-visible,footer.wrap :focus-visible{outline-color:var(--on-green)}
+.ed-close.ed-band > div{border-top:0;padding-top:0}
+.ed-close.ed-band + *{margin-top:0}
+footer.wrap{margin-top:0!important;border-top:0!important;--logo-bg:var(--paper);--logo-mark:var(--green)}
+footer.wrap .muted,footer.wrap .small{color:var(--on-green-2)}
+footer.wrap .foot-cols h4,footer.wrap .foot-cols .row b{color:var(--on-green)}
+footer.wrap .foot-cols a{color:var(--on-green-2)}
+/* the landing's closing band runs straight into the footer band */
+.ed .ed-close.ed-band{margin-bottom:0;padding-bottom:clamp(40px,6vw,72px)}
+footer.wrap .foot-cols{border-top:1px solid rgba(241,235,223,.16);padding-top:30px}

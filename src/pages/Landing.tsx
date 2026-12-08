@@ -102,7 +102,7 @@ export default function Landing() {
       </section>
 
       {/* How it works: a real sequence, so it's numbered */}
-      <section id="how" className="wrap ed-sec" aria-labelledby="how-h">
+      <section id="how" className="wrap ed-sec ed-band" aria-labelledby="how-h">
         <h2 id="how-h">How it works</h2>
         <ol className="ed-steps">
           {STEPS.map((s, i) => (
@@ -172,7 +172,7 @@ export default function Landing() {
       </section>
 
       {/* Close */}
-      <section className="wrap ed-sec ed-close" aria-labelledby="close-h">
+      <section className="wrap ed-sec ed-close ed-band" aria-labelledby="close-h">
         <div>
           <h2 id="close-h">Create a free account</h2>
           <p>Free covers your profile, career tracks, your top 5 matches, a tracker for 10 applications and 2 CV reviews a month.</p>
