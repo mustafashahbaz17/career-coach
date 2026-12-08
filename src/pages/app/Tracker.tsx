@@ -150,7 +150,7 @@ export default function Tracker() {
       <div className="page-head">
         <div>
           <h1 style={{ fontSize: 'clamp(26px,3.4vw,36px)' }}>Application tracker</h1>
-          <p className="muted">Every application in one place. Move cards as things change, and we’ll remind you before deadlines.</p>
+          <p className="muted">Move a card when something changes. Days left are counted in Pakistan time.</p>
         </div>
         <div className="card flat tracker-settings">
           <EmailRemindersToggle />

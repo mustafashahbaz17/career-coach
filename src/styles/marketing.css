@@ -17,7 +17,7 @@
 
 /* ---- hero ---- */
 .ed-hero{padding-top:clamp(56px,9vw,120px)}
-.ed-hero h1{max-width:15ch}
+.ed-hero h1{max-width:19ch;font-size:clamp(40px,5.4vw,72px);line-height:1.02}
 .ed-lead{font-size:clamp(18px,1.75vw,21px);line-height:1.55;color:var(--ink-2);max-width:54ch;margin:26px 0 0}
 .ed-hero-shot{margin-top:clamp(44px,6vw,76px);margin-bottom:0}
 .ed-shot{display:block;width:100%;height:auto;background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r-l)}

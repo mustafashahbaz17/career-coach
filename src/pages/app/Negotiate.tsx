@@ -160,8 +160,7 @@ function Drafter() {
         <div className="card flat stack-s">
           <b>Good to know</b>
           <ul className="small tool-steps">
-            <li>Asking politely almost never gets an offer withdrawn.</li>
-            <li>Ask once, with one clear number, and give a reason.</li>
+                        <li>Ask once, with one clear number, and give a reason.</li>
             <li>Only mention a competing offer if it’s real.</li>
             <li>Nothing you type here is saved.</li>
           </ul>

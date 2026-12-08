@@ -147,7 +147,7 @@ export default function PublicLayout() {
         <div className="foot-cols">
           <div className="stack-s">
             <span className="row" style={{ gap: 8 }}><Logo /><b>Career Coach</b></span>
-            <span className="small muted">A recruitment-season co-pilot for university students in Pakistan. A student project for a Generative AI course; prices are estimates.</span>
+            <span className="small muted">Eligibility checks, a deadline tracker and CV help for university students in Pakistan. A student project for a Generative AI course. Prices are estimates.</span>
           </div>
           <div>
             <h4>Product</h4>

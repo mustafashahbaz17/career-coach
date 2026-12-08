@@ -12,13 +12,13 @@ export default function AuthFrame({ children }: { children: ReactNode }) {
           <span>Career Coach</span>
         </Link>
         <div>
-          <h2>Your recruitment season, handled.</h2>
+          <h2>See which programmes you qualify for, and when they close.</h2>
           <p style={{ color: 'var(--ink-2)', maxWidth: '44ch', marginTop: 16 }}>
-            Find the programmes you're eligible for, tailor your CV to each, practise the interview, and never miss a deadline.
+            Check your eligibility for management trainee programmes, internships and scholarships, keep their deadlines on one board, and tailor your CV for each.
           </p>
         </div>
         <div className="small muted">
-          Your account only ever sees its own data. Nothing is sent to a recruiter without your approval.
+          Each account can read only its own data. Career Coach doesn’t contact recruiters or apply on your behalf.
         </div>
       </div>
       <div className="auth-main">

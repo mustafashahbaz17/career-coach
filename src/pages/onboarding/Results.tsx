@@ -105,7 +105,7 @@ export default function Results({ justFinished, onRedoQuiz }: { justFinished: bo
         {shown.length > 0 && <BaraPose pose="offer" size={96} motion="pop" />}
         <div className="grow">
           <h2>Your top career tracks</h2>
-          <p className="small muted">From your quiz answers and your details — not from gender, city or background.</p>
+          <p className="small muted">From your quiz answers and your details, not from gender, city or background.</p>
         </div>
         {ai?.confidence !== undefined && ai.confidence !== null && (
           <span className="chip teal num">Confidence {Math.round(Number(ai.confidence) * 100)}%</span>
@@ -130,7 +130,7 @@ export default function Results({ justFinished, onRedoQuiz }: { justFinished: bo
 
       {ai && ai.followups.length > 0 && (
         <div className="card gold stack-s">
-          <h3>Help us get this right</h3>
+          <h3>Questions to think about</h3>
           <p className="small">Your answers pointed in a few directions. Have a think about these, then update your answers if you like:</p>
           <ul className="small" style={{ margin: 0, paddingLeft: 18 }}>{ai.followups.map((q) => <li key={q}>{q}</li>)}</ul>
           <div><button className="btn sm" onClick={redo}>Update my quiz answers</button></div>
@@ -138,7 +138,7 @@ export default function Results({ justFinished, onRedoQuiz }: { justFinished: bo
       )}
 
       <div className="card tint row between">
-        <span className="small"><b>Your full report with matched opportunities is coming next.</b></span>
+        <span className="small"><b>Next: your dashboard, where Matches checks the openings you’re eligible for.</b></span>
         <Link className="btn pri" to="/dashboard">Go to my dashboard</Link>
       </div>
     </div>

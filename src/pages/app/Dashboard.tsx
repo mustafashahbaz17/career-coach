@@ -23,12 +23,12 @@ const YEAR_LABEL: Record<string, string> = { '1st': '1st year', '2nd': '2nd year
 
 const COMING: { title: string; text: string; icon: IconName; premium?: boolean; bara?: BaraPoseName; to?: string }[] = [
   { title: 'Opportunity matches', text: 'Programmes you’re eligible for, with why you qualify and what you’re missing.', icon: 'search', to: '/matches' },
-  { title: 'Tracker', text: 'Every application on one board, with deadline reminders.', icon: 'board', bara: 'deadline', to: '/tracker' },
-  { title: 'CV studio', text: 'Tailor your CV to each role — you accept or reject every change.', icon: 'cv', to: '/cv' },
-  { title: 'Coach', text: 'Ask anything about recruitment season, answered with your profile in mind.', icon: 'chat', to: '/coach' },
+  { title: 'Tracker', text: 'Every application on one board, with the days left to each deadline.', icon: 'board', bara: 'deadline', to: '/tracker' },
+  { title: 'CV studio', text: 'Line-by-line rewordings for a role. You accept or reject each one.', icon: 'cv', to: '/cv' },
+  { title: 'Coach', text: 'Recruitment questions, answered using your profile and tracker.', icon: 'chat', to: '/coach' },
   { title: 'Interview practice', text: 'Timed mock interviews with scored feedback.', icon: 'mic', premium: true, to: '/interview' },
   { title: 'Negotiation help', text: 'A polite email and talking points to ask for a better offer.', icon: 'mail', premium: true, to: '/negotiate' },
-  { title: 'Vent space', text: 'A calm, private place to talk through recruitment stress.', icon: 'shield', bara: 'vent', to: '/vent' },
+  { title: 'Vent space', text: 'A private chat for rejections and pressure. Not a crisis service.', icon: 'shield', bara: 'vent', to: '/vent' },
 ]
 
 export default function Dashboard() {
@@ -86,7 +86,7 @@ export default function Dashboard() {
       <div className="page-head">
         <div>
           <h1 style={{ fontSize: 'clamp(26px,3.4vw,36px)' }}>Hi{firstName ? `, ${firstName}` : ''} 👋</h1>
-          <p className="muted">Here’s your recruitment season at a glance.</p>
+          <p className="muted">Your profile, career tracks and tools.</p>
         </div>
         <Link to="/pricing" className={`chip ${plan === 'premium' ? 'gold' : plan === 'pro' ? 'teal' : 'line'}`} title="See plans">
           {PLAN_LABEL[plan] || plan}
@@ -95,7 +95,7 @@ export default function Dashboard() {
 
       {!onboarded && (
         <div className="card warn row between" style={{ marginBottom: 18 }}>
-          <span><b>Finish setting up</b> — it takes about 3 minutes and unlocks your career tracks.</span>
+          <span><b>Finish setting up:</b> add your details and take the interest quiz to get your career tracks.</span>
           <Link className="btn pri sm" to="/onboarding">Continue</Link>
         </div>
       )}
@@ -135,7 +135,7 @@ export default function Dashboard() {
             <div className="card stack-s" style={{ textAlign: 'center', padding: '24px 18px', alignItems: 'center' }}>
               <BaraPose pose="hello" size={110} className="center" />
               <b>No career tracks yet</b>
-              <p className="small muted">Take the 3-minute interest quiz and your top 3 tracks will show up here.</p>
+              <p className="small muted">Take the interest quiz and your top 3 tracks will show up here.</p>
               <div><Link className="btn pri sm" to="/onboarding">Take the quiz</Link></div>
             </div>
           )}

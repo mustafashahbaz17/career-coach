@@ -112,7 +112,7 @@ function TracksDetail({ it, names }: { it: Extract<Item, { kind: 'tracks' }>; na
       <ol className="small" style={{ margin: 0, paddingLeft: 20 }}>
         {it.tracks.slice(0, 3).map((t) => (
           <li key={t.track_key} style={{ margin: '6px 0' }}>
-            <b>{names[t.track_key] || t.track_key}</b>{t.reason ? <> — <span style={{ color: 'var(--ink2)' }}>{t.reason}</span></> : null}
+            <b>{names[t.track_key] || t.track_key}</b>{t.reason ? <>: <span style={{ color: 'var(--ink2)' }}>{t.reason}</span></> : null}
           </li>
         ))}
       </ol>
@@ -137,11 +137,11 @@ function ImportDetail({ it }: { it: Extract<Item, { kind: 'import' }> }) {
           {rows.map(([k, v]) => <Fragment key={k}><dt className="muted">{k}</dt><dd style={{ margin: 0 }}>{v}</dd></Fragment>)}
         </dl>
       ) : it.status === 'empty' ? (
-        <p style={{ margin: 0 }}>We couldn’t read details from that profile — it may be private. You can fill in your details by hand.</p>
+        <p style={{ margin: 0 }}>We couldn’t read details from that profile. It may be private. You can fill in your details by hand.</p>
       ) : it.status === 'success' ? (
         <p style={{ margin: 0 }}>The import worked but didn’t find any details.</p>
       ) : (
-        <p style={{ margin: 0 }}>This import didn’t work. You can try again from <Link to="/onboarding?edit=1">your details</Link> — or just fill them in by hand.</p>
+        <p style={{ margin: 0 }}>This import didn’t work. You can try again from <Link to="/onboarding?edit=1">your details</Link>, or fill them in by hand.</p>
       )}
     </div>
   )

@@ -310,7 +310,7 @@ export default function AboutYou({ editing, onSaved }: { editing: boolean; onSav
             <Field label="Expected graduation year" required error={errors.grad_year} src={filledFrom.get('grad_year')}>
               <input className="inp" inputMode="numeric" placeholder="e.g. 2027" value={form.grad_year} onChange={(e) => set('grad_year', e.target.value.replace(/\D/g, '').slice(0, 4))} aria-invalid={errors.grad_year ? 'true' : undefined} />
             </Field>
-            <Field label="CGPA" error={errors.cgpa} hint="Optional — e.g. 3.25">
+            <Field label="CGPA" error={errors.cgpa} hint="Optional, e.g. 3.25">
               <div className="row" style={{ flexWrap: 'nowrap' }}>
                 <input className="inp grow" inputMode="decimal" placeholder="3.25" value={form.cgpa} onChange={(e) => set('cgpa', e.target.value.replace(/[^\d.]/g, '').slice(0, 4))} aria-invalid={errors.cgpa ? 'true' : undefined} aria-label="CGPA" />
                 <span className="small muted">out of</span>
@@ -433,7 +433,7 @@ function TagInput({ values, onChange, max }: { values: string[]; onChange: (v: s
       <div className="row" style={{ flexWrap: 'nowrap' }}>
         <input
           className="inp grow" value={text} disabled={full}
-          placeholder={full ? `That's ${max} — remove one to add another` : 'e.g. Excel, Python, Public speaking'}
+          placeholder={full ? `That's ${max}. Remove one to add another` : 'e.g. Excel, Python, Public speaking'}
           onChange={(e) => (e.target.value.endsWith(',') ? add(e.target.value) : setText(e.target.value))}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(text) } else if (e.key === 'Backspace' && !text && values.length) onChange(values.slice(0, -1)) }}
           onBlur={() => add(text)}

@@ -464,7 +464,7 @@ function Failures({ rows }: { rows: Failed[] }) {
           {rows.map((r) => (
             <tr key={r.id}>
               <td className="small">{dt(r.created_at)}</td><td><code>{r.feature}</code></td>
-              <td className="small">{r.email || '— (scheduled job)'}</td><td className="small">{r.error_code || '—'}</td>
+              <td className="small">{r.email || '(scheduled job)'}</td><td className="small">{r.error_code || '—'}</td>
               <td className="small admin-err">{r.error_message || '—'}</td>
               <td className="num small">{r.latency_ms ? `${(r.latency_ms / 1000).toFixed(1)} s` : '—'}</td>
             </tr>

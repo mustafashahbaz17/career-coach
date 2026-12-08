@@ -4,8 +4,8 @@
 export const CITIES = ['Karachi', 'Lahore', 'Islamabad', 'Rawalpindi', 'Peshawar', 'Quetta', 'Faisalabad', 'Multan', 'Hyderabad']
 
 export const UNIVERSITIES = [
-  'LUMS — Lahore University of Management Sciences', 'NUST — National University of Sciences and Technology',
-  'FAST-NUCES', 'IBA Karachi — Institute of Business Administration', 'GIKI — Ghulam Ishaq Khan Institute',
+  'LUMS (Lahore University of Management Sciences)', 'NUST (National University of Sciences and Technology)',
+  'FAST-NUCES', 'IBA Karachi (Institute of Business Administration)', 'GIKI (Ghulam Ishaq Khan Institute)',
   'UET Lahore', 'NED University of Engineering and Technology', 'University of the Punjab', 'Quaid-i-Azam University',
   'COMSATS University Islamabad', 'Habib University', 'Aga Khan University', 'University of Karachi',
   'Forman Christian College', 'Kinnaird College for Women', 'Lahore School of Economics', 'Government College University Lahore',

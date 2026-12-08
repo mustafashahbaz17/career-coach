@@ -43,7 +43,7 @@ const STEPS: Step[] = [
   {
     id: 'tracker', clip: 'tracker', path: '/tracker', title: 'Track every application',
     doIt: <>Open <b>Tracker</b>. Press <b>+ Add an application</b> for openings you found yourself. When something changes, use a card’s menu to move it (or drag it on a computer).</>,
-    see: <>A board with <b>Saved</b>, <b>Applied</b>, <b>Interview</b>, <b>Offer</b>, <b>Rejected</b> and <b>Withdrawn</b>. Each card shows the days left. Turn on <b>Email reminders</b> at the top to get an email 3 days and 1 day before a deadline, for cards still in Saved.</>,
+    see: <>A board with <b>Saved</b>, <b>Applied</b>, <b>Interview</b>, <b>Offer</b>, <b>Rejected</b> and <b>Withdrawn</b>. Each card shows the days left. A card still in Saved turns red three days before its deadline.</>,
     caption: `Adding an application, moving a card and setting a reminder. ${SAMPLE_NO_AI}`,
   },
   {
@@ -75,14 +75,14 @@ const STEPS: Step[] = [
   {
     id: 'vent', clip: 'vent', path: '/vent', title: 'Use the Vent space',
     doIt: <>Open <b>More › Vent space</b>, write what’s on your mind and press <b>Send</b>.</>,
-    see: <>A calm, private reply from Bara. Helplines are always on the page, and appear above the reply if a message sounds serious. <b>Delete my history</b> removes everything.</>,
+    see: <>A reply from Bara that only you can see. Helplines are always on the page, and appear above the reply if a message sounds serious. <b>Delete my history</b> removes everything.</>,
     note: <>Bara is an AI, not a counsellor. If you or someone else is in danger, call 1122.</>,
     caption: `Talking through a rejection in the Vent space. ${SAMPLE}`,
   },
   {
     id: 'plans', clip: 'plans', path: '/pricing/upgrade', title: 'Choose a plan',
     doIt: <>Open <b>Pricing</b> and press <b>Upgrade to Pro</b> or <b>Upgrade to Premium</b>, then <b>Switch to …</b>.</>,
-    see: <>Your plan changes straight away, and Premium unlocks Interview practice and Negotiation help.</>,
+    see: <>Your plan changes straight away, and Premium adds Interview practice and Negotiation help.</>,
     note: <>This is a student project: no payment is taken and prices are estimates.</>,
     caption: 'Switching from Free to Premium (demo, no payment) with a sample student.',
   },
@@ -95,7 +95,7 @@ export default function Walkthrough() {
         <div>
           <h1 style={{ fontSize: 'clamp(28px,3.6vw,42px)' }}>How to use Career Coach</h1>
           <p className="muted" style={{ maxWidth: 640 }}>
-            Eleven short steps, from creating your account to your first offer. Each has a silent recording of the real app with a sample student.
+            Eleven steps, from creating an account to drafting a salary email. Each has a silent recording of the real app with a sample student.
             The text says the same thing, so the videos are optional.
           </p>
         </div>

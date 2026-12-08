@@ -36,12 +36,12 @@ export default function Onboarding() {
   const firstName = String(profile.full_name || '').split(' ')[0]
 
   const heading =
-    view === 'about' ? (editing ? 'Edit your details' : `Welcome${firstName ? `, ${firstName}` : ''}! Let’s set up your season`)
+    view === 'about' ? (editing ? 'Edit your details' : `Welcome${firstName ? `, ${firstName}` : ''}. First, your details`)
     : view === 'quiz' ? 'A quick interest quiz'
-    : 'Here’s where you could shine'
+    : 'Your career tracks'
   const sub =
-    view === 'about' ? (editing ? 'Changes are saved to your profile.' : 'Two short steps. Most students finish in about 3 minutes.')
-    : view === 'quiz' ? 'There are no right answers — pick what sounds most like you.'
+    view === 'about' ? (editing ? 'Changes are saved to your profile.' : 'Two steps: your details, then a short interest quiz.')
+    : view === 'quiz' ? 'There are no right answers. Pick what sounds most like you.'
     : 'Based on your details and quiz answers.'
 
   return (

@@ -159,7 +159,7 @@ export default function Matches() {
         <div className="card stack-s flexcol" style={{ alignItems: 'center', textAlign: 'center' }}>
           <BaraPose pose="hello" size={110} />
           <h3>No open opportunities match you yet.</h3>
-          <p className="muted small" style={{ margin: 0 }}>New openings are added every week. Try again later, or update your profile if something has changed.</p>
+          <p className="muted small" style={{ margin: 0 }}>New openings are added as our team checks them. Try again later, or update your profile if something has changed.</p>
           <Link className="btn sm" to="/onboarding?edit=1">Edit my details</Link>
         </div>
       ) : (

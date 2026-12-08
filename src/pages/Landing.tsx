@@ -9,9 +9,9 @@ import PlanTable from '../components/PlanTable'
 import { useAuth } from '../auth/AuthProvider'
 
 const STEPS = [
-  { title: 'Set up in about 3 minutes', text: 'Upload your CV or paste your LinkedIn link to fill in your profile, then answer a short interest quiz.' },
-  { title: 'See where you fit', text: 'Get your top career tracks and the openings you’re eligible for, ranked, with what you’re still missing.' },
-  { title: 'Apply and prepare', text: 'Save openings to your tracker, tailor your CV for each one, and practise the interview.' },
+  { title: 'Add your details', text: 'Upload your CV as a PDF or paste your LinkedIn link, and the form fills itself. Check it, add your CGPA, and continue.' },
+  { title: 'Take the interest quiz', text: 'A few questions about what you enjoy. You get your top three career tracks, each with a reason.' },
+  { title: 'Check matches and apply', text: 'See the openings you’re eligible for, save the ones you want to your tracker, and tailor your CV for each.' },
 ]
 
 type Feature = { id: string; title: string; text: string; premium?: boolean; shot?: { src: string; alt: string; w: number; h: number } }
@@ -19,50 +19,51 @@ const SHOT = (name: string, alt: string, h = 900) => ({ src: `/media/shots/${nam
 
 const FEATURES: Feature[] = [
   {
-    id: 'matches', title: 'Know what you’re eligible for',
-    text: 'Your degree, CGPA and graduation year are checked against every open internship, trainee programme and scholarship first. Then the ones that fit are ranked, with why you qualify and what you’re still missing. Openings our team hasn’t checked by hand are labelled.',
+    id: 'matches', title: 'Eligibility matches',
+    text: 'Programmes set rules: a minimum CGPA, accepted degrees, a graduation year, sometimes a women-only seat. Your details are checked against those rules before anything is ranked, so a 2.9 CGPA won’t be shown a programme that asks for 3.0. Each match says why you qualify and what you’re missing. Openings nobody on our team has opened and checked yet are marked Not yet verified.',
     shot: SHOT('matches', 'The Matches page: ranked openings for a sample student, each with a fit score, why she qualifies and a Save to tracker button'),
   },
   {
-    id: 'tracker', title: 'Never miss a deadline',
-    text: 'Every application on one board, from Saved to Offer. Move cards as things change. Days left are counted in Pakistan time, and deadlines three days away turn red.',
+    id: 'tracker', title: 'Application tracker',
+    text: 'Six columns, from Saved to Withdrawn. Move a card with its menu, or drag it on a laptop. Each card counts the days to its deadline in Pakistan time, and a card still in Saved turns red three days out. The Free plan holds 10 cards.',
   },
   {
-    id: 'cv', title: 'A CV for every role, with your approval',
-    text: 'Pick a role and get suggestions line by line. Nothing changes until you accept, edit or reject it, and it only rewords what’s already in your CV. Save a tailored version for each application.',
+    id: 'cv', title: 'CV tailoring',
+    text: 'Upload your CV once. Your browser reads the PDF, and we keep the text, not the file. Pick a role from your tracker, paste the job ad if you have it, and you get rewordings line by line, each with a reason. Suggestions only reword lines already in your CV.',
     shot: SHOT('cv', 'CV studio: suggested rewordings of a sample CV for one role, each with Accept, Edit and Reject'),
   },
   {
-    id: 'interview', title: 'Practise before the real interview', premium: true,
-    text: 'Timed questions for your role from our question bank, then a score out of 10 with feedback on structure, relevance, evidence and communication that quotes what you actually wrote.',
+    id: 'interview', title: 'Timed interview practice', premium: true,
+    text: 'Choose 3, 5 or 8 questions and 1, 2 or 3 minutes per answer. Questions come from a bank of 100 written for entry-level roles in Pakistan and are matched to your career track. Each answer is scored out of 10 on structure, relevance, evidence and communication, and the feedback quotes your own words.',
   },
   {
-    id: 'coach', title: 'Ask anything about recruitment season',
-    text: 'A coach that already knows your profile, tracks and tracker, so its answers are about your season. Your chat is saved for you alone, and you can clear it any time.',
+    id: 'coach', title: 'Coach chat',
+    text: 'Ask how to prepare for an assessment centre, how to explain a low CGPA, or which tracker card to work on first. The coach reads your profile, career tracks and tracker before it answers. Clear chat deletes the conversation.',
   },
   {
-    id: 'negotiate', title: 'Ask for a better offer, politely', premium: true,
-    text: 'Turn an offer into a polite, confident email to HR, with talking points in case they call. You edit it and send it yourself. Nothing about your offer is saved.',
+    id: 'negotiate', title: 'Negotiation email drafts', premium: true,
+    text: 'Enter the role, the monthly salary offered in PKR and what you’d like instead. You get an email to HR in a warm or direct tone, talking points for a phone call, and a list of things not to say. The offer details aren’t saved.',
   },
   {
-    id: 'vent', title: 'A calm place when it gets heavy',
-    text: 'Rejections and pressure from home are part of the season. Talk them through privately. It isn’t a crisis service, so helplines are always on the page.',
+    id: 'vent', title: 'Vent space',
+    text: 'A private chat with Bara for rejections, a week of five deadlines, or pressure from home. Bara is an AI, not a counsellor. Rescue 1122 and the Taskeen helpline (0316-8275336) stay on the page, and move above the reply when a message sounds serious.',
   },
 ]
 
 const PROMISES: [string, string][] = [
-  ['Eligibility first', 'Hard rules like CGPA, degree and graduation year are checked before anything is ranked. Optional details like gender are used only for programmes with those rules, never to steer your career.'],
-  ['You approve every change', 'CV suggestions wait for you. Career Coach never invents experience, never applies for you and never emails a recruiter.'],
-  ['Your data stays yours', 'Each account can only read its own profile, applications and chats, and you can delete your chats yourself.'],
-  ['Made for here', 'Pakistani universities and cities, prices in PKR, deadlines in Pakistan time. Anything we haven’t checked by hand is labelled.'],
+  ['Eligibility before ranking', 'CGPA, degree and graduation year are checked first. Gender and nationality, if you add them, are used only for programmes that restrict by them, such as a women-only scholarship.'],
+  ['Suggestions wait for you', 'A CV suggestion sits next to your original line until you accept, edit or reject it.'],
+  ['Your CV file stays on your device', 'We don’t store the PDF. Your browser reads it, and only the text is saved to your account.'],
+  ['Who can see what', 'Each account can read only its own profile, applications and chats. The team’s admin page shows names, emails, universities and plans, not chats or Vent messages.'],
+  ['Pakistan time, PKR, local universities', 'Days left are counted in Pakistan time, salaries are in PKR, and the university field suggests Pakistani universities as you type.'],
 ]
 
 const FAQ = [
-  { q: 'Who is Career Coach for?', a: 'Final-year and penultimate-year university students in Pakistan applying for management-trainee programmes, Big 4 and corporate internships, graduate jobs, fellowships and scholarships.' },
-  { q: 'Is my data private?', a: 'Yes. Your details, quiz answers, applications and chats are visible only to you: each account can only ever read its own data. Optional details like gender or nationality are used only to check eligibility rules for specific programmes (for example a women-only scholarship), never to decide what careers you should consider.' },
-  { q: 'What does the AI do, and what doesn’t it do?', a: 'It suggests career tracks from your quiz, ranks the openings you’re eligible for, suggests CV changes that you accept or reject, gives feedback on practice answers, and drafts negotiation emails. It never sends anything, applies anywhere or contacts a recruiter on your behalf.' },
-  { q: 'Are the screenshots of real students?', a: 'No. They’re screenshots of the real app using a sample student we made up. The organisations in them are sample names, and the AI suggestions shown are examples.' },
-  { q: 'Is this a replacement for a career counsellor?', a: 'No. Career Coach helps you organise and prepare for recruitment season, but it isn’t professional career advice or mental-health support. Talk to your university’s career office or someone you trust for big decisions.' },
+  { q: 'Who is Career Coach for?', a: 'University students in Pakistan in their final or second-to-last year, applying for management trainee programmes, summer internships, graduate jobs, fellowships and scholarships.' },
+  { q: 'Is my data private?', a: 'Each account can read only its own details, quiz answers, applications and chats. Gender and nationality are optional. They are used only to check programmes with rules about them (a women-only scholarship, for example) and never to pick your career tracks.' },
+  { q: 'What does the AI do?', a: 'It writes the reasons for your career tracks, ranks the openings you’re eligible for, suggests CV rewordings, grades practice answers and drafts negotiation emails. It can be wrong, so check what it says. Nothing leaves Career Coach unless you send it: the negotiation email opens in your own email app, and Apply opens the programme’s own page.' },
+  { q: 'Are the screenshots of real students?', a: 'No. They show the real app with a sample student we made up. The organisations are sample names, and the AI suggestions are examples.' },
+  { q: 'Is this a replacement for a career counsellor?', a: 'No. It isn’t professional career advice or mental-health support. For big decisions, talk to your university’s career office or someone you trust.' },
 ]
 
 function Shot({ s, eager }: { s: NonNullable<Feature['shot']>; eager?: boolean }) {
@@ -75,10 +76,10 @@ export default function Landing() {
     <div className="ed">
       {/* Hero: headline, one sentence, one button, one link. Then the real product, large. */}
       <section className="wrap ed-hero" aria-labelledby="ed-title">
-        <h1 id="ed-title">Your recruitment season, handled.</h1>
+        <h1 id="ed-title">See which programmes you qualify for, and when they close.</h1>
         <p className="ed-lead">
-          Career Coach finds the internships, trainee programmes and scholarships you’re eligible for, keeps every deadline on one board,
-          and helps you tailor your CV and practise the interview.
+          Career Coach checks your CGPA, degree and graduation year against management trainee programmes, internships and scholarships,
+          keeps the ones you save on a deadline board, and helps you tailor your CV and practise the interview.
         </p>
         <div className="ed-actions">
           <Link className="btn pri" to="/signup">Get started free</Link>
@@ -92,11 +93,11 @@ export default function Landing() {
 
       {/* Why: one short paragraph */}
       <section className="wrap ed-sec ed-why" aria-labelledby="why-h">
-        <h2 id="why-h">The season, without the scramble</h2>
+        <h2 id="why-h">Why we built it</h2>
         <p>
-          Deadlines live in WhatsApp groups, eligibility rules hide in PDFs, and one general CV goes to every company. Career Coach puts
-          the openings you actually qualify for, every deadline and a CV tailored to each role in one place, so the season is spent
-          preparing instead of chasing.
+          Deadlines arrive as WhatsApp forwards, society emails and posts on careers pages. The rules for who can apply sit in PDFs.
+          It’s easy to end up sending one general CV everywhere. Career Coach reads your details once, checks them against each
+          opening’s rules, and puts the openings you save on one board with the days left to each deadline.
         </p>
       </section>
 
@@ -117,8 +118,8 @@ export default function Landing() {
       {/* Features: two columns of text with hairlines; a screenshot only for matches and CV (the tracker is the hero) */}
       <section id="features" className="wrap ed-sec" aria-labelledby="feat-h">
         <div className="ed-head">
-          <h2 id="feat-h">What’s inside</h2>
-          <Link to="/walkthrough">Every step, with recordings</Link>
+          <h2 id="feat-h">Features</h2>
+          <Link to="/walkthrough">Step-by-step guide</Link>
         </div>
         <div className="ed-features">
           {FEATURES.map((f) => (
@@ -140,7 +141,7 @@ export default function Landing() {
 
       {/* Promises: a short definition list */}
       <section id="trust" className="wrap ed-sec" aria-labelledby="trust-h">
-        <h2 id="trust-h">What we promise</h2>
+        <h2 id="trust-h">Built for students in Pakistan</h2>
         <dl className="ed-promises">
           {PROMISES.map(([t, d]) => (
             <div key={t}><dt>{t}</dt><dd>{d}</dd></div>
@@ -173,8 +174,8 @@ export default function Landing() {
       {/* Close */}
       <section className="wrap ed-sec ed-close" aria-labelledby="close-h">
         <div>
-          <h2 id="close-h">Start your season organised.</h2>
-          <p>Set up takes about 3 minutes, and the Free plan stays free.</p>
+          <h2 id="close-h">Create a free account</h2>
+          <p>Free covers your profile, career tracks, your top 5 matches, a tracker for 10 applications and 2 CV reviews a month.</p>
           <div className="ed-actions">
             <Link className="btn pri" to="/signup">Get started free</Link>
             <Link to="/walkthrough">See how it works</Link>

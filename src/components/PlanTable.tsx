@@ -20,7 +20,6 @@ const INCLUDED: { label: string; v: [string, string, string] }[] = [
   { label: 'Profile, interest quiz and career tracks', v: ['✓', '✓', '✓'] },
   { label: 'Matches you’re eligible for', v: ['Top 5', 'All, with what you’re missing', 'All, with what you’re missing'] },
   { label: 'Application tracker', v: ['Up to 10', 'Unlimited', 'Unlimited'] },
-  { label: 'Monday digest email', v: ['—', '✓', '✓'] },
 ]
 
 // Monthly limits from plan_limits, in display order, with friendly names

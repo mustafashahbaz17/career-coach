@@ -123,7 +123,7 @@ export default function Vent() {
       <div className="page-head">
         <div>
           <h1 style={{ fontSize: 'clamp(26px,3.4vw,36px)' }}>Vent space</h1>
-          <p className="muted">Rejections, deadlines, pressure from home: say it here. Bara listens and helps you think it through. Take your time.</p>
+          <p className="muted">Rejections, deadlines, pressure from home: say it here. Bara listens and helps you think it through.</p>
         </div>
         <BaraPose pose="vent" size={96} label="Bara, sitting calmly" />
       </div>

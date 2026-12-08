@@ -47,7 +47,7 @@ export default function SignUp() {
 
     // With email confirmation on, Supabase hides "email already used" by returning a user with no identities.
     if (data.user && data.user.identities && data.user.identities.length === 0)
-      return setError('An account with this email already exists — sign in instead.')
+      return setError('An account with this email already exists. Sign in instead.')
 
     if (data.session) {
       const p = await refreshProfile()
@@ -64,7 +64,7 @@ export default function SignUp() {
       <AuthFrame>
         <h2>Check your inbox</h2>
         <div className="okbox" role="status" style={{ marginTop: 14 }}>
-          We sent a confirmation link to <b>{checkInbox}</b>. Open it to finish creating your account, then sign in. It can take a minute — check spam too.
+          We sent a confirmation link to <b>{checkInbox}</b>. Open it to finish creating your account, then sign in. It can take a minute, so check spam too.
         </div>
         <p className="small" style={{ marginTop: 14 }}><Link to="/signin">Go to sign in</Link></p>
       </AuthFrame>
@@ -73,7 +73,7 @@ export default function SignUp() {
   return (
     <AuthFrame>
       <h2>Create your account</h2>
-      <p className="muted">Free to start. Setting up takes about 3 minutes.</p>
+      <p className="muted">Free to start. No card needed.</p>
       <form className="stack-m" style={{ marginTop: 16 }} onSubmit={onSubmit} noValidate>
         <label className="field">
           <span className="label">Full name</span>

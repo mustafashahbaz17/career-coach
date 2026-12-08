@@ -163,7 +163,7 @@ export default function Coach() {
         </section>
         <aside className="tool-side stack-m">
           <div className="card flat stack-s">
-            <b>Good questions to ask</b>
+            <b>Questions to try</b>
             <ul className="small tool-steps">
               <li>Which openings on my tracker should I prioritise?</li>
               <li>How do I explain a low CGPA in an interview?</li>

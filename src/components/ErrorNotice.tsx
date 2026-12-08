@@ -15,7 +15,7 @@ export default function ErrorNotice({ failure, onRetry, onDismiss, retrying }: P
   const title =
     failure.code === 'limit_reached' ? 'Monthly limit reached'
     : failure.code === 'not_signed_in' ? 'You’ve been signed out'
-    : 'Something went wrong — nothing was lost'
+    : 'Something went wrong. Nothing was lost.'
 
   return (
     <div className="err has-bara" role="alert">

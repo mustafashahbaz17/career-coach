@@ -30,7 +30,7 @@ export default function SystemCheck() {
         <p className="muted small">
           n8n base URL: <span className="kbd">{base}</span>
         </p>
-        <p className="small">This calls an n8n workflow that doesn’t exist. You should see the polite “Our AI is having a moment” message with a Try again button — not a crash or an endless spinner.</p>
+        <p className="small">This calls an n8n workflow that doesn’t exist. You should see the polite “Our AI is having a moment” message with a Try again button, not a crash or an endless spinner.</p>
         <button className="btn pri" onClick={run} disabled={busy}>
           {busy ? <><span className="spinner" /> Calling n8n…</> : 'Call a missing workflow'}
         </button>

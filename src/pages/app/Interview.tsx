@@ -39,9 +39,9 @@ export default function Interview() {
         </div>
       </div>
       <PremiumGate what="Interview practice" points={[
-        'Questions written for your role and career track',
-        'A timer on every answer, like the real thing',
-        'A score out of 10 with feedback on structure, evidence and relevance',
+        'Questions from a 100-question bank, matched to your career track',
+        'A timer on every answer: 1, 2 or 3 minutes',
+        'A score out of 10 on structure, relevance, evidence and communication',
         'A summary of your strengths and what to work on next',
       ]}>
         <Simulator />
