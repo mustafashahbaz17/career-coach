@@ -177,6 +177,27 @@ async def main():
         check("Time runs out: what was heard is graded, seconds_taken = the preset's 120", g.get("answer_text") == "I organised our society fundraiser and we raised 60,000 rupees." and g.get("seconds_taken") == 120, g)
         await ctx.close()
 
+        # 5b. A long question: Bara reads for 10 s. The clock must not start before he finishes
+        ctx, p, errs = await page_for(b, clock=True)
+        await p.evaluate("window.__voiceReadMs = 10000")
+        await pick_preset(p)
+        await p.click("button:has-text('Start interview')")
+        for _ in range(40):                               # let the call start (the speech-start timer needs the fake clock)
+            await p.clock.run_for(50)
+            if await p.locator(".bi-speaking").count(): break
+            await p.wait_for_timeout(50)
+        for _ in range(18): await p.clock.run_for(500)   # 9 s in: still reading
+        t9 = await p.inner_text(".iv-timer")
+        for _ in range(8): await p.clock.run_for(500)    # 13 s in: finished at 10 s, answer heard
+        await p.wait_for_selector(".iv-heard:has-text('60,000')", timeout=6000)
+        for _ in range(4): await p.clock.run_for(500)    # ~15 s in, 5 s after reading ended
+        await p.click("button:has-text('Done answering')")
+        await p.click("button:has-text('Submit answer')")
+        for _ in range(6): await p.clock.run_for(300)
+        await p.wait_for_selector("text=Next question", timeout=8000)
+        check("Long question: timer waits the full 10 s of reading; seconds_taken excludes it", t9 == "2:00" and 3 <= graded[-1]["seconds_taken"] <= 7, f"timer at 9 s: {t9}; seconds_taken {graded[-1]['seconds_taken']}")
+        await ctx.close()
+
         # 6. End session while the call is still connecting: no call is left running
         ctx, p, errs = await page_for(b)
         await p.evaluate("window.__voiceStartDelay = 900")

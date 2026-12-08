@@ -106,8 +106,9 @@ export function useVoiceInterviewer() {
   const [readAt, setReadAt] = useState(0)
   const live = useRef(false)
   const readTimer = useRef(0)
+  const spoke = useRef(false) // has the agent started speaking in this call?
 
-  const reset = () => { finals.current = []; setHeard(''); setInterim(''); setTalking(false); setProblem(null); setReadAt(0); window.clearTimeout(readTimer.current) }
+  const reset = () => { finals.current = []; setHeard(''); setInterim(''); setTalking(false); setProblem(null); setReadAt(0); spoke.current = false; window.clearTimeout(readTimer.current) }
 
   const gen = useRef(0) // which question's call is current; an older call that finishes connecting is stopped
 
@@ -125,7 +126,16 @@ export function useVoiceInterviewer() {
       const a = new window.VoiceAgentSDK!.VoiceAgent({ endpoint: ENDPOINT, embedToken: TOKEN })
       agent.current = a
       // The SDK's call-start didn't fire in Muntaha's test, so the call counts as live once the agent speaks.
-      a.on('speech-start', () => { if (!current()) return; setTalking(true); setState('live') })
+      a.on('speech-start', () => {
+        if (!current()) return
+        setTalking(true); setState('live')
+        // Bara has started reading: wait for him to finish (speech-end), with a long safety cap
+        if (!spoke.current) {
+          spoke.current = true
+          window.clearTimeout(readTimer.current)
+          readTimer.current = window.setTimeout(() => { if (current()) setReadAt((t) => t || Date.now()) }, 45000)
+        }
+      })
       a.on('speech-end', () => {
         if (!current()) return
         setTalking(false)
@@ -151,8 +161,8 @@ export function useVoiceInterviewer() {
       // The student ended the session or left while we were connecting: hang up straight away
       if (!current()) { try { a.stop() } catch { /* ignore */ } return false }
       setState((st) => (st === 'connecting' ? 'live' : st))
-      // If the agent's speech-end never arrives, start the clock 8 s after the call went live
-      readTimer.current = window.setTimeout(() => { if (current()) setReadAt((t) => t || Date.now()) }, 8000)
+      // If Bara never starts speaking, start the clock 8 s after the call went live
+      if (!spoke.current) readTimer.current = window.setTimeout(() => { if (current() && !spoke.current) setReadAt((t) => t || Date.now()) }, 8000)
       return true
     } catch (e) {
       console.error('Voice call failed to start', e)
