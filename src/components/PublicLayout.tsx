@@ -3,7 +3,6 @@
 // Signed in: the tool links (main five + a More menu), the student's email and a Sign out button.
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { useCardSpotlight, useScrollProgress, useScrollReveal } from '../lib/useMotion'
 import Logo from './Logo'
 import { homeFor, useAuth } from '../auth/AuthProvider'
 
@@ -87,10 +86,6 @@ export default function PublicLayout() {
   const { session, profile, signOut } = useAuth()
   const navigate = useNavigate()
   const { pathname } = useLocation()
-  const [main, setMain] = useState<HTMLElement | null>(null)
-  useScrollReveal(main, pathname) // fade/slide headings and cards in as they scroll into view
-  useCardSpotlight() // soft glow that follows the mouse on cards
-  useScrollProgress() // fills the thin orange line under the top bar as you scroll
   useScrollToHash() // opening /walkthrough#cv or /#features from another page lands on that section
 
   async function onSignOut() {
@@ -101,7 +96,6 @@ export default function PublicLayout() {
   return (
     <>
       <header className="pubnav">
-        <span className="scroll-line" aria-hidden="true" />
         <Link className="brand" to={session ? homeFor(profile) : '/'} style={{ padding: 0 }}>
           <Logo />
           <span className={session ? 'desk-only' : ''}>Career Coach</span>
@@ -142,7 +136,7 @@ export default function PublicLayout() {
         </div>
       )}
 
-      <main ref={setMain}>
+      <main>
         {/* key = the page address, so each new page fades in */}
         <div className="page-fade" key={pathname}>
           <Outlet />

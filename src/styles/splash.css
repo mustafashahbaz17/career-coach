@@ -105,3 +105,17 @@
   .splash,.splash *,.splash *::before,.splash *::after{animation:none!important;transition:none!important}
   .splash-particles{display:none}
 }
+
+/* ---------- editorial direction: paper, ink, the one accent on the button. No particles or glow. ---------- */
+.splash{color:var(--ink,#14231F);background:var(--paper,#F6F2EA)}
+.splash::before,.splash-particles{display:none}
+.bara-shadow{background:radial-gradient(closest-side,rgba(20,35,31,.18),transparent)}
+.splash-bubble{background:var(--sheet,#FFFDF8);color:var(--ink,#14231F);border:1px solid var(--rule,#D9D1C3);border-radius:8px;box-shadow:none;font-family:var(--serif);font-weight:500;font-size:clamp(17px,1.8vw,21px)}
+.splash-bubble::after{background:var(--sheet,#FFFDF8);border-left:1px solid var(--rule,#D9D1C3);border-bottom:1px solid var(--rule,#D9D1C3);border-radius:0}
+@media (hover:hover){.splash-bubble:hover{transform:none;box-shadow:none;border-color:var(--ink,#14231F)}}
+.splash-cta{border-radius:4px;color:#fff;background:var(--accent,#B3361D);box-shadow:none;animation:sp-fade .5s ease-out 1.1s both;font-weight:650}
+@media (hover:hover){.splash-cta:hover{transform:none;filter:none;background:var(--accent-ink,#8E2914)}}
+.splash :focus-visible{outline:2px solid var(--ink,#14231F)}
+.splash-skip{color:var(--ink-2,#3A4843)}
+.splash-skip:hover{color:var(--ink,#14231F);background:transparent;text-decoration:underline}
+.splash-wipe{background:var(--paper,#F6F2EA)}

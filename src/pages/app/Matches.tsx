@@ -130,7 +130,7 @@ export default function Matches() {
           <p className="muted">Internships, trainee programmes and scholarships you’re eligible for, ranked for you, with what you still need.</p>
         </div>
         {!neverRun && !loading && !loadFailed && (
-          <div className="stack-s" style={{ alignItems: 'flex-end' }}>
+          <div className="stack-s" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
             <button type="button" className="btn pri" onClick={refresh} disabled={refreshing}>
               {refreshing ? <><span className="spinner" /> Finding matches…</> : 'Refresh my matches'}
             </button>

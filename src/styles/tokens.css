@@ -1,0 +1,52 @@
+/* ============================================================================
+   TOKENS: "editorial notice board". Every colour and type choice lives here.
+   Paper, ink, hairline rules, and ONE accent ("pin red") used only for primary
+   buttons, links and urgent deadlines. Nothing else gets colour.
+
+   The old names (--teal, --coral, --gold, --mint, --bright, --stage-*) are kept
+   as aliases below, so older components fall back to ink, paper or the accent
+   instead of the retired multi-accent palette. New code uses the new names.
+   ============================================================================ */
+:root{
+  color-scheme:light;
+
+  /* paper and ink */
+  --paper:#F6F2EA;        /* page background */
+  --paper-2:#EEE8DC;      /* quiet wells: tracker columns, table header, code */
+  --sheet:#FFFDF8;        /* the few real cards: plans, tracker cards, forms, sign-in */
+  --ink:#14231F;          /* text, headings, the logo */
+  --ink-2:#3A4843;        /* secondary text */
+  --muted:#5E6762;        /* captions, labels (5.2:1 on paper) */
+  --rule:#D9D1C3;         /* 1px hairlines */
+  --rule-strong:#B9AF9E;  /* input borders, focus-free outlines */
+
+  /* the one accent */
+  --accent:#B3361D;       /* pin red: primary buttons, links, urgent deadlines (5.4:1 on paper, white on it 6.1:1) */
+  --accent-ink:#8E2914;   /* hover/pressed */
+  --accent-wash:#F4E2DA;  /* only behind an urgent deadline or an error line */
+
+  /* type */
+  --serif:"Gambetta","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --sans:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --measure:65ch;
+  --fs-body:16px;
+  --fs-small:13.5px;
+  --fs-h1:clamp(42px,6.4vw,84px);
+  --fs-h2:clamp(30px,3.6vw,46px);
+  --fs-h3:19px;
+
+  /* shape */
+  --r:6px; --r-s:4px; --r-l:8px;
+  --sh:none; --sh-h:none;          /* no shadows on static elements */
+  --sh-float:0 10px 30px rgba(20,35,31,.16); /* menus and dialogs only */
+  --ease:cubic-bezier(.2,.8,.2,1); --t:160ms;
+
+  /* ---- legacy aliases: the old palette, collapsed onto paper, ink and the accent ---- */
+  --bg:var(--paper); --panel:var(--sheet); --line:var(--rule); --line2:var(--rule-strong);
+  --teal:var(--ink); --teal-d:var(--ink); --teal-l:var(--paper-2);
+  --mint:var(--rule); --mint-d:var(--ink-2);
+  --coral:var(--accent); --coral-d:var(--accent-ink); --coral-l:var(--accent-wash);
+  --gold:var(--rule-strong); --gold-d:var(--ink-2); --gold-l:var(--paper-2);
+  --bright:var(--ink); --link:var(--accent);
+  --on-stage:var(--ink); --on-stage-2:var(--ink-2);
+}
