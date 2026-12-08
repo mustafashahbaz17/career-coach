@@ -49,9 +49,15 @@ c, j = start(GOOD, token="tok-free")
 lr = [r for r in runs() if r["status"] == "limit_reached"]
 rec("3", "Free plan", "limit_reached, limit 0, logged limit_reached", j.get("code") == "limit_reached" and j.get("limit") == 0 and len(lr) == 1 and lr[0]["workflow"] == "interview-session" and not state()["interview_sessions"],
     f"{j}; ai_runs limit_reached rows: {len(lr)}; sessions: {len(state()['interview_sessions'])}")
-setm(monthly_usage=[{"user_id": PREM, "feature": "interview-session", "runs": 10}])
+setm(monthly_usage=[{"user_id": PREM, "feature": "interview-session", "runs": 30}])
 c, j = start(GOOD)
-rec("4", "Premium, 10 of 10 sessions used this month", "limit_reached, used 10, limit 10", j.get("code") == "limit_reached" and j.get("used") == 10 and j.get("limit") == 10, f"{j}")
+rec("4", "Premium, 30 of 30 sessions used (limit read from plan_limits)", "limit_reached, used 30, limit 30", j.get("code") == "limit_reached" and j.get("used") == 30 and j.get("limit") == 30, f"{j}")
+setm(monthly_usage=[{"user_id": PREM, "feature": "interview-session", "runs": 29}])
+c, j = start(GOOD)
+rec("4b", "Premium, 29 of 30 used", "allowed (ok), so no fixed limit of 10", j.get("ok") is True, f"{c} ok={j.get('ok')}")
+setm(plan_limits=[{"plan": "premium", "feature": "interview-session", "monthly_limit": 5}], monthly_usage=[{"user_id": PREM, "feature": "interview-session", "runs": 5}])
+c, j = start(GOOD)
+rec("4c", "plan_limits changed to 5 for Premium, 5 used", "limit_reached, limit 5 (follows the table)", j.get("code") == "limit_reached" and j.get("limit") == 5, f"{j}")
 
 # ---- 5: happy path
 reset()
@@ -151,7 +157,7 @@ rec("21", "Full run: start 3 questions, answer all 3 with interview-grading", "e
 
 passed = sum(1 for r in results if r[3].startswith("✅"))
 with open(os.path.join(HERE, "results.md"), "w") as f:
-    f.write("# interview-questions: test results\n\nRun in a real local n8n (2.49.8) with `cc-auth-and-limits` and `interview-grading` imported, against a fake Supabase "
+    f.write("# interview-questions: test results\n\nNative n8n nodes only (no Code nodes). Run in a real local n8n (2.49.8) with `cc-auth-and-limits` and `interview-grading` imported, against a fake Supabase "
             "(`fake_supabase.py`). Questions checked against `docs/content/interview_question_bank.psv` (Wasit's 100-question bank). "
             f"Run on {time.strftime('%Y-%m-%d %H:%M')} PKT.\n\n**{passed} of {len(results)} passed.**\n\n")
     f.write("| # | Case | Expected | Result | What we saw |\n|---|---|---|---|---|\n")

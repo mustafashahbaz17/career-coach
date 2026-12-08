@@ -12,7 +12,7 @@ def fresh():
     return {
         "profiles": [{"id": PREM, "plan": "premium"}, {"id": FREE, "plan": "free"}, {"id": PREM2, "plan": "premium"}],
         "plan_limits": [{"plan": "free", "feature": "interview-session", "monthly_limit": 0}, {"plan": "pro", "feature": "interview-session", "monthly_limit": 0},
-                        {"plan": "premium", "feature": "interview-session", "monthly_limit": 10}],
+                        {"plan": "premium", "feature": "interview-session", "monthly_limit": 30}],
         "monthly_usage": [],
         "interview_sessions": [], "interview_answers": [], "ai_runs": [], "applications": [],
         "_prompts": [], "_model_mode": "ok", "_attempts": {},

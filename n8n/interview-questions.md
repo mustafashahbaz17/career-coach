@@ -10,13 +10,14 @@ into `docs/content/interview_question_bank.psv` (checked against the sheet with 
 It starts a practice interview. It picks `question_count` questions from the bank, creates the `interview_sessions` row
 and returns the questions. **No AI model is called:** the questions are the bank's own wording, picked by
 fixed rules. It still logs one `ai_runs` row with `workflow` set to `interview-session`, because that row counts against the
-monthly allowance (live `plan_limits` on 8 Dec: Free 0, Pro 0, Premium 30 sessions a month).
+monthly allowance. The allowance is read from `plan_limits` by `cc-auth-and-limits` on every call; nothing in this workflow fixes a number (live on 8 Dec: Free 0, Pro 0, Premium 30).
 
 ```
 Webhook → Settings → Auth check (cc-auth-and-limits, feature interview-session) → Allowed?
   no  → Not signed in? → 401  |  Log limit → limit_reached
   yes → Check inputs → Get application (only this student's) → Recent questions (this student's last 40)
-      → Pick questions → Create session → Log success → {ok, session_id, questions}
+      → Prepare → Question bank → Split Out → Tag → track pool + general pool (Filter, Sort, Remove Duplicates,
+        Merge, Limit, Aggregate) → Both pools → Combine → Create session → Log success → {ok, session_id, questions}
   bad input / not their application → Log bad_input (refused) → bad_input
   database failure → Failure details → Log failure (with user_id) → ai_unavailable
 ```
@@ -55,13 +56,18 @@ Webhook → Settings → Auth check (cc-auth-and-limits, feature interview-sessi
   - Not allowed on the plan: `limit_reached`.
   - Database failure: `failed`, with the user id.
 
-## How questions are picked (the Pick questions node)
+## How questions are picked (n8n's own nodes, no Code nodes)
 
-1. **Track.** Use `track_key`. If there isn't one, guess from the role title using keywords. For example, "Data Analyst" gives data, "Brand Manager" gives marketing and "Software Engineer" gives tech. "Graduate Programme" matches nothing, so it gets general questions only.
-2. **Mix.** About half the questions come from the track (5 questions gives 3 from the track and 2 general). The rest are general.
-3. **Spread.** Types are taken in turn, so a session gets motivational, behavioural, technical_light and curveball questions.
-4. **No repeats.** Questions in this student's last 40 answers are skipped while unseen ones remain.
-5. **Order.** Motivational, then behavioural, technical_light and curveball.
+1. **Prepare** works out the track: `track_key`, or a guess from the role title using keywords. For example, "Data Analyst" gives data, "Brand Manager" gives marketing and "Software Engineer" gives tech. "Graduate Programme" matches nothing, so it gets general questions only. About half the questions come from the track (5 questions gives 3 from the track and 2 general).
+2. **Question bank** (a Set node) holds Wasit's 100 questions, and **Split Out** makes one item per question.
+3. **Tag** marks each question with its pool (track, general or other), whether this student saw it in their last 40 answers, and its type order.
+4. For each pool:
+   - **Sort random**, then **Sort by seen**, so unseen questions come first and stay random among themselves.
+   - **One of each type** (Remove Duplicates by type) goes in front of the rest (**Merge**), then **Drop repeats** (by id) and **Unseen first** (a second, stable sort by seen).
+   - **Take n** (Limit) and **Picked** (Aggregate).
+5. **Both pools** (Merge) and **Combine** (Set) take n from each pool and order them motivational, behavioural, technical_light, curveball.
+
+The result: unseen questions first, with one of each type among them, and only the bank's own wording.
 
 ## Guardrails
 
@@ -70,13 +76,9 @@ Webhook → Settings → Auth check (cc-auth-and-limits, feature interview-sessi
 - The application is looked up with this student's `user_id`, so one student can't attach another's application.
 - Questions a student has seen before are looked up with their own `user_id` only.
 
-## A note on the Code nodes (deploy guide §4)
+## Native nodes only (deploy guide §4)
 
-The guide asks for n8n's own nodes, with at most a tiny Code node. This workflow has two:
-- **Check inputs** is the same kind of check as Check answer in negotiation-draft.
-- **Pick questions** holds the 100-question bank and the rules above.
-
-The plain-node alternative is a `question_bank` table plus a small SQL function that picks the questions. That is a schema change, which only Eliza makes. If the team prefers it, Eliza adds the table and I'll swap the node. Until then the bank lives inside the node. If Wasit edits the sheet, update `docs/content/interview_question_bank.psv` and re-run `python3 scripts/n8n/make_interview_questions.py`.
+There are no Code nodes. Input checks are a Set node (**Check inputs**, whose `problem` field lists any rule the request breaks) plus an IF node. Picking uses Split Out, Filter, Sort, Remove Duplicates, Merge, Limit and Aggregate. No new table is needed: the bank is data in the **Question bank** Set node. If Wasit edits the sheet, update `docs/content/interview_question_bank.psv` and re-run `python3 scripts/n8n/make_interview_questions.py`.
 
 ## Points to change on the engine (Muntaha)
 
@@ -91,7 +93,7 @@ The webhook allows both site addresses, as usual.
 ## Test results
 
 Run in a real local n8n (2.49.8), with the repo's `cc-auth-and-limits` and `interview-grading` imported, against a fake
-Supabase. Full table: `n8n/tests/interview-questions/results.md` (**22 of 22 passed**).
+Supabase. Full table: `n8n/tests/interview-questions/results.md` (**24 of 24 passed**, and again on 3 more runs because picking is random).
 
 Deploy guide §5 list:
 
@@ -100,7 +102,7 @@ Deploy guide §5 list:
 | 1. Good request, correct plan | ✅ ok, session row, `success` row in `ai_runs`. Tokens and cost are 0 because no model is called. |
 | 2. No token | ✅ 401 `not_signed_in` (also a bad token) |
 | 3. Bad or empty input | ✅ `bad_input`, logged `refused` (7 cases) |
-| 4. Free plan, and Premium over the limit | ✅ `limit_reached` with `used` and `limit` (0/0 on Free; 10/10 on Premium with the test's limit set to 10) |
+| 4. Free plan, and Premium over the limit | ✅ `limit_reached` with `used` and `limit`: 0/0 on Free and 30/30 on Premium. With 29 of 30 used it's allowed. With `plan_limits` changed to 5 it stops at 5/5, so the limit comes from the table |
 | 5. AI fails | Not applicable, since there is no AI. Tested a database failure instead: ✅ `ai_unavailable`, a `failed` row with the user id |
 | 6. AI invents something | Not applicable. ✅ Every question returned is checked word for word against the bank in every case |
 | 7. Two different users | ✅ Another student's application gives `bad_input`. Repeat-avoidance reads only the student's own answers |
