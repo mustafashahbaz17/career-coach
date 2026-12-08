@@ -1,9 +1,9 @@
 /* ============================================================================
-   TOKENS: off-white canvas and white panels; seaweed and pear, Gulf orange as the accent.
+   TOKENS: Ivory Mist canvas and white panels; seaweed and pear, Gulf orange as the accent.
    Every colour and type choice lives here.
 
    Palette (from the mood board):
-     Canvas #FAF8F5, panels #FFFFFF with neutral-200/80 borders and shadow-sm
+     Ivory Mist #F1EBDF canvas, panels #FFFFFF with neutral-200/80 borders and shadow-sm
      Moonshine #C2C2B0     wells, strong rules, secondary text on the dark bands
      Arame Seaweed #3A4534 headings, dark bands, the logo
      Carbon Fiber #2A2A2A  body text
@@ -22,8 +22,8 @@
   color-scheme:light;
 
   /* surfaces */
-  --paper:#FAF8F5;        /* off-white canvas behind everything */
-  --paper-2:#F3F1EC;      /* quiet wells: segmented controls, code, hover rows */
+  --paper:#F1EBDF;        /* Ivory Mist: the page background */
+  --paper-2:#E9E3D6;      /* a shade under Ivory Mist: segmented controls, code, hover rows */
   --sheet:#FFFFFF;        /* panels, cards, tracker columns, forms */
   --green:#3A4534;        /* Arame Seaweed: dark bands, footer, logo */
   --on-green:#F1EBDF;     /* text on the seaweed bands (8.5:1) */
@@ -34,7 +34,7 @@
   --ink:#2A2A2A;          /* Carbon Fiber: body text (12.1:1) */
   --head:#3A4534;         /* Arame Seaweed: h1, h2 (8.5:1) */
   --ink-2:#3A4534;        /* secondary text */
-  --muted:#6B6B6B;        /* subheads, captions (neutral-500 nudged darker: 5.0:1 on canvas; #737373 is 4.47) */
+  --muted:#646464;        /* subheads, captions (neutral-500 nudged darker: 5.0:1 on Ivory Mist, 5.9:1 on white) */
   --rule:rgba(229,229,229,.8); /* neutral-200/80: panel borders and hairlines */
   --rule-strong:#D4D4D4;  /* neutral-300: input borders, table header rules */
 
