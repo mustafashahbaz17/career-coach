@@ -8,6 +8,7 @@ import './styles/tokens.css'
 import './styles/editorial.css'
 import './styles/marketing.css'
 import './styles/polish.css'
+import './styles/green.css'
 import App from './App'
 import { AuthProvider } from './auth/AuthProvider'
 
