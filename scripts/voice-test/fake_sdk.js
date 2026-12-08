@@ -8,8 +8,9 @@
     async start(agentId, opts) {
       const mode = window.__voiceMode || 'ok';
       window.__voice.calls.push({ agentId, vars: opts.variableValues, token: this.o.embedToken });
+      if (window.__voiceStartDelay) await new Promise((r) => setTimeout(r, window.__voiceStartDelay));
       if (mode === 'deny') { this.later(50, () => this.emit('error', { code: 'mic-denied', message: 'Permission denied' })); return; }
-      this.later(200, () => { this.talking = true; this.emit('speech-start') });
+      this.later(200, () => { this.talking = true; window.__voice.speechStarts = (window.__voice.speechStarts || 0) + 1; this.emit('speech-start') });
       this.later(1400, () => { this.talking = false; this.emit('speech-end') });
       if (mode === 'silent') return;
       const words = (window.__voiceSay || ['I organised our society', 'I organised our society fundraiser and we raised 60,000 rupees.']);

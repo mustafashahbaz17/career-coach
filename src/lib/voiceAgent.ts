@@ -64,51 +64,56 @@ export function useVoiceInterviewer() {
 
   const reset = () => { finals.current = []; setHeard(''); setInterim(''); setTalking(false); setProblem('') }
 
-  const getAgent = useCallback(async () => {
-    if (agent.current) return agent.current
-    await loadSdk()
-    const a = new window.VoiceAgentSDK!.VoiceAgent({ endpoint: ENDPOINT, embedToken: TOKEN })
-    // The SDK's call-start didn't fire in Muntaha's test, so the call counts as live once the agent speaks.
-    a.on('speech-start', () => { setTalking(true); if (live.current) setState('live') })
-    a.on('speech-end', () => setTalking(false))
-    a.on('message', (m: Msg) => {
-      if (!live.current || m.role !== 'user' || !m.text) return
-      const text = m.text.trim()
-      if (!m.final) { setInterim(text); return }
-      if (text && finals.current[finals.current.length - 1] !== text) finals.current.push(text)
-      setHeard(finals.current.join(' ')); setInterim('')
-    })
-    a.on('call-end', () => { setTalking(false) })
-    a.on('error', (e: { code?: string; message?: string }) => {
-      console.error('Voice call error', e?.code, e?.message)
-      if (!live.current) return
-      live.current = false; setTalking(false); setState('failed'); setProblem(MIC_PROBLEM)
-      try { a.stop() } catch { /* already stopped */ }
-    })
-    agent.current = a
-    return a
-  }, [])
+  const gen = useRef(0) // which question's call is current; an older call that finishes connecting is stopped
 
   /** Start a call for one question. Resolves false (with `problem` set) if the call couldn't start. */
   const ask = useCallback(async (v: { question: string; number: number; total: number; role: string }) => {
+    try { agent.current?.stop() } catch { /* already stopped */ }
+    agent.current = null
+    const my = ++gen.current
+    const current = () => my === gen.current && live.current
     reset(); setState('connecting'); live.current = true
     try {
-      const a = await getAgent()
+      await loadSdk()
+      if (!current()) return false
+      // A new agent for every question: no events from an earlier call can reach this one
+      const a = new window.VoiceAgentSDK!.VoiceAgent({ endpoint: ENDPOINT, embedToken: TOKEN })
+      agent.current = a
+      // The SDK's call-start didn't fire in Muntaha's test, so the call counts as live once the agent speaks.
+      a.on('speech-start', () => { if (!current()) return; setTalking(true); setState('live') })
+      a.on('speech-end', () => { if (current()) setTalking(false) })
+      a.on('message', (m: Msg) => {
+        if (!current() || m.role !== 'user' || !m.text) return
+        const text = m.text.trim()
+        if (!m.final) { setInterim(text); return }
+        if (text && finals.current[finals.current.length - 1] !== text) finals.current.push(text)
+        setHeard(finals.current.join(' ')); setInterim('')
+      })
+      a.on('call-end', () => { if (current()) setTalking(false) })
+      a.on('error', (e: { code?: string; message?: string }) => {
+        console.error('Voice call error', e?.code, e?.message)
+        if (!current()) return
+        live.current = false; setTalking(false); setState('failed'); setProblem(MIC_PROBLEM)
+        try { a.stop() } catch { /* already stopped */ }
+      })
       await a.start(VOICE_AGENT_ID, { variableValues: {
         question: v.question, question_number: String(v.number), total_questions: String(v.total), role_title: v.role,
       } })
-      if (live.current) setState('live')
+      // The student ended the session or left while we were connecting: hang up straight away
+      if (!current()) { try { a.stop() } catch { /* ignore */ } return false }
+      setState((st) => (st === 'connecting' ? 'live' : st))
       return true
     } catch (e) {
       console.error('Voice call failed to start', e)
+      if (my !== gen.current) return false
       live.current = false; setState('failed'); setProblem(MIC_PROBLEM)
       return false
     }
-  }, [getAgent])
+  }, [])
 
   /** End the call and return everything heard (including words still being recognised). */
   const finish = useCallback(() => {
-    live.current = false
+    live.current = false; gen.current++
     try { agent.current?.stop() } catch { /* already stopped */ }
     setTalking(false); setState('idle')
     return [...finals.current, interimRef.current].filter(Boolean).join(' ').trim()
@@ -123,7 +128,7 @@ export function useVoiceInterviewer() {
 
   // Leaving the page (or the component) never leaves a call running
   useEffect(() => {
-    const stop = () => { live.current = false; try { agent.current?.stop() } catch { /* ignore */ } }
+    const stop = () => { live.current = false; gen.current++; try { agent.current?.stop() } catch { /* ignore */ } }
     window.addEventListener('pagehide', stop)
     return () => { window.removeEventListener('pagehide', stop); stop() }
   }, [])

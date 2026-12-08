@@ -121,6 +121,40 @@ async def main():
         check("Time runs out mid-answer: the call stops and what was heard is graded", g.get("answer_text") == "I organised our society fundraiser and we raised 60,000 rupees." and g.get("seconds_taken") == 120, g)
         await ctx.close()
 
+        # 4. End session while the call is still connecting: no call is left running
+        ctx, p, errs = await page_for(b)
+        await p.evaluate("window.__voiceStartDelay = 900")
+        await start_speaking(p)
+        await p.wait_for_selector("text=Connecting…", timeout=4000)
+        await p.click("button:has-text('End session')")
+        await p.click(".iv-end button.cor:has-text('End session')")
+        await p.wait_for_selector("text=Set up your interview")
+        await p.wait_for_timeout(2500)
+        v = await p.evaluate("window.__voice")
+        check("End session while connecting: call hung up, Bara never speaks", v.get("speechStarts", 0) == 0 and v["stops"] >= len(v["calls"]), v)
+        await ctx.close()
+
+        # 5. Plain typing still works: type and submit, then let the time run out on the next question
+        ctx, p, errs = await page_for(b, clock=True)
+        await p.fill("input[placeholder='e.g. Finance Management Trainee']", "Sample Analyst")
+        await p.click(".seg button:has-text('3')"); await p.click("button:has-text('Start interview')")
+        await p.wait_for_selector("#iv-answer")
+        check("Typing: no voice call, no Bara", not await p.is_visible(".bi") and not await p.evaluate("!!window.__voice"))
+        await p.fill("#iv-answer", "I typed my answer about a campaign.")
+        await p.click("button:has-text('Submit answer')")
+        for _ in range(10): await p.clock.run_for(300)
+        await p.wait_for_selector("text=Next question", timeout=8000)
+        ok1 = graded[-1]["answer_text"] == "I typed my answer about a campaign."
+        await p.click("button:has-text('Next question')")
+        await p.fill("#iv-answer", "Half an answer")
+        n = len(graded)
+        await p.clock.run_for(121000)
+        for _ in range(10): await p.clock.run_for(300)
+        await p.wait_for_selector("text=Next question", timeout=8000)
+        g = graded[-1] if len(graded) > n else {}
+        check("Typing: submit works, and time running out sends what was typed", ok1 and g.get("answer_text") == "Half an answer" and g.get("question_index") == 1 and g.get("seconds_taken") == 120, g)
+        await ctx.close()
+
         # 4. Reduced motion: no bob/nod animations
         ctx, p, errs = await page_for(b, reduced=True)
         await start_speaking(p)
@@ -129,7 +163,7 @@ async def main():
         check("Reduced motion: head doesn't bob", anim == "none", anim)
         await ctx.close()
 
-        # 5. Phone width
+        # 6. Phone width
         ctx, p, errs = await page_for(b, mobile=True)
         await start_speaking(p)
         await p.wait_for_selector(".iv-heard:has-text('60,000')", timeout=6000)

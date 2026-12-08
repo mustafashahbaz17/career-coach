@@ -83,6 +83,10 @@ session of the month can still finish it.
 
 ## Points to change on the engine (Muntaha)
 
+**Re-importing (8 Dec):** the new file uses the same webhook path, and only one published copy per path can
+exist. So unpublish (or replace) the old `interview-grading` first, then set the new copy's Settings → Error
+workflow to `cc-error-handler` again. The same goes for `interview-questions`.
+
 1. **Auth check** → pick `cc-auth-and-limits` (it's already set to id `wk8gX9iGBF7gFdoM`).
 2. **Ask the model** and **Ask the model (retry)** → credential `CC Model`.
 3. Every **HTTP** node (Get session, Get answers, Mark abandoned, Save answer, Complete session, the 4 Log nodes)
@@ -133,6 +137,10 @@ Bugs found and fixed during testing:
 - In a Set node, an expression that fails gives `null` instead of stopping. So the If nodes test
   `problem === ''` (a failed check can never count as passing), and the retry reads the first try's tokens with
   `$('Ask the model').first(0)` (without the `0`, n8n looked on the wrong output and the tokens came back empty).
+
+**From the live run on 8 Dec (real model, Mustafa's Premium account):** the whole flow worked (3 questions
+graded, summary shown, session in Past sessions). Two short answers each got 5 / 5 on every criterion (10 / 10),
+so the grader may be generous. The A10 run below is still worth doing.
 
 **Not run yet (honestly):**
 - **With the real course model.** The fake model always returns valid JSON in the right shape, so grading
