@@ -1,0 +1,100 @@
+IQ-001|general|behavioural|Tell me about a time you worked in a team where someone wasn't doing their share.
+IQ-002|general|behavioural|Describe a time you nearly missed a deadline.
+IQ-003|general|behavioural|Tell me about feedback you received that was hard to hear.
+IQ-004|general|behavioural|Tell me about something you led, even a small society task or class project.
+IQ-005|general|behavioural|Describe a time you had to learn something new very quickly.
+IQ-006|general|motivational|Why do you want to work at our organisation specifically?
+IQ-007|general|motivational|Where do you see yourself in five years?
+IQ-008|general|motivational|What motivates you to do your best work?
+IQ-009|general|motivational|Why should we choose you over other fresh graduates?
+IQ-010|general|motivational|What kind of work environment helps you do your best work?
+IQ-011|general|technical_light|Walk me through your final year project or biggest university project in two minutes.
+IQ-012|general|technical_light|Which course did you enjoy most, and what did you take from it?
+IQ-013|general|technical_light|Which tools such as Excel, PowerPoint or others are you comfortable with? Give an example of using one.
+IQ-014|general|technical_light|Explain one concept from your degree to someone from a different field.
+IQ-015|general|technical_light|How do you check your work for mistakes before you submit it?
+IQ-016|general|curveball|If you were given PKR 1 million to improve your campus, what would you do first?
+IQ-017|general|curveball|What is something you believe that many of your classmates would disagree with?
+IQ-018|general|curveball|Estimate how many tea stalls there are in Lahore. Talk me through how you would work it out.
+IQ-019|general|curveball|What is one thing you would change about our recruitment process?
+IQ-020|general|curveball|How would you explain what you studied to a ten-year-old?
+IQ-021|consulting|behavioural|Tell me about a time you had to solve a problem with unclear information.
+IQ-022|consulting|behavioural|Describe a time you convinced someone to change their mind using evidence.
+IQ-023|consulting|motivational|Why consulting rather than a role in one industry?
+IQ-024|consulting|motivational|What do you think makes a good adviser?
+IQ-025|consulting|technical_light|A local restaurant chain's profits have fallen for two years. How would you structure your approach?
+IQ-026|consulting|technical_light|Estimate the yearly demand for bottled water in Lahore.
+IQ-027|consulting|curveball|You start at a client whose staff dislike consultants. What do you do in your first week?
+IQ-028|consulting|curveball|You have two minutes to persuade me to keep a failing product line open. Go.
+IQ-029|marketing|behavioural|Tell me about a campaign or event you helped promote and how you knew it worked.
+IQ-030|marketing|behavioural|Describe a time you understood what an audience really wanted.
+IQ-031|marketing|motivational|Which brand do you admire most, and why?
+IQ-032|marketing|motivational|Why do you want to start in marketing at a large consumer company?
+IQ-033|marketing|technical_light|A new biscuit brand wants to launch in smaller cities. How would you plan it?
+IQ-034|marketing|technical_light|Which numbers would you track to judge whether a social media campaign worked?
+IQ-035|marketing|curveball|Sell me this pen.
+IQ-036|marketing|curveball|Name a brand that is doing badly right now and tell me how you would fix it.
+IQ-037|finance|behavioural|Tell me about a time you managed money or a budget, even for a society or trip.
+IQ-038|finance|behavioural|Describe a time you found an error in numbers or a report.
+IQ-039|finance|motivational|Why finance or banking?
+IQ-040|finance|motivational|How do you keep up with the Pakistani economy and markets?
+IQ-041|finance|technical_light|What is the difference between profit and cash flow? Why can a profitable company run out of cash?
+IQ-042|finance|technical_light|Name the three financial statements and say how they connect.
+IQ-043|finance|curveball|Explain inflation to your grandmother.
+IQ-044|finance|curveball|A client asks you to bend a rule to close a big deal. What do you do?
+IQ-045|tech|behavioural|Tell me about a bug or technical problem you struggled to solve.
+IQ-046|tech|behavioural|Describe working with a teammate who was not technical.
+IQ-047|tech|motivational|Why do you want to work in software or product?
+IQ-048|tech|motivational|Which app or product do you admire and why?
+IQ-049|tech|technical_light|Explain the difference between a list (array) and a dictionary (hash map) and when you would use each.
+IQ-050|tech|technical_light|What happens when you type a website address into a browser and press Enter?
+IQ-051|tech|curveball|How would you test a lift?
+IQ-052|tech|curveball|What would you improve in a popular food delivery or payments app?
+IQ-053|data|behavioural|Tell me about a time you used data to make or change a decision.
+IQ-054|data|behavioural|Describe working with messy or incomplete data.
+IQ-055|data|motivational|Why data and analytics?
+IQ-056|data|motivational|What makes a good chart or dashboard?
+IQ-057|data|technical_light|When would you use the median instead of the average?
+IQ-058|data|technical_light|A spreadsheet of sales has duplicates, blanks and mixed date formats. What do you do?
+IQ-059|data|curveball|Estimate how many people use mobile wallets daily in Pakistan.
+IQ-060|data|curveball|Your manager's opinion contradicts what the numbers show. What do you do?
+IQ-061|operations|behavioural|Tell me about a time you organised an event or process where logistics went wrong.
+IQ-062|operations|behavioural|Describe a time you had to adapt to a last-minute change.
+IQ-063|operations|motivational|Why operations or supply chain?
+IQ-064|operations|motivational|What makes a process efficient?
+IQ-065|operations|technical_light|How would you reduce waiting time at a busy bank branch?
+IQ-066|operations|technical_light|Why is holding too much stock a problem, and too little?
+IQ-067|operations|curveball|A truck of perishable goods breaks down on the way to a supplier. What are your first three actions?
+IQ-068|operations|curveball|You have one week to cut costs by 5 percent without losing quality. Where do you start?
+IQ-069|people|behavioural|Tell me about a time you helped resolve a conflict between people.
+IQ-070|people|behavioural|Describe helping someone who was struggling, at university or work.
+IQ-071|people|motivational|Why HR and people work?
+IQ-072|people|motivational|What makes a good workplace culture?
+IQ-073|people|technical_light|You receive 500 CVs for 5 openings. How do you screen them fairly?
+IQ-074|people|technical_light|How would you plan the first week for a new joiner?
+IQ-075|people|curveball|A manager asks you to guess which employees will leave soon. How do you respond?
+IQ-076|people|curveball|An employee complains about a colleague but says not to tell anyone. What do you do?
+IQ-077|policy|behavioural|Tell me about a community or volunteer project you worked on.
+IQ-078|policy|behavioural|Describe a time you disagreed with your team about the approach to a problem.
+IQ-079|policy|motivational|Why public sector or development work?
+IQ-080|policy|motivational|Which current Pakistani issue would you most like to work on and why?
+IQ-081|policy|technical_light|How would you check whether a literacy programme in villages actually worked?
+IQ-082|policy|technical_light|What is the difference between an output and an outcome? Give an example.
+IQ-083|policy|curveball|You can fund either new schools or new clinics in one district. How do you decide?
+IQ-084|policy|curveball|Explain a government policy of your choice to someone who has never heard of it, in one minute.
+IQ-085|founder|behavioural|Tell me about something you started yourself, big or small.
+IQ-086|founder|behavioural|Describe a time something you tried failed and what you learned.
+IQ-087|founder|motivational|Why do you want to build your own venture rather than take a job?
+IQ-088|founder|motivational|What problem would you most like to solve with a business?
+IQ-089|founder|technical_light|How would you price a new product and know if the price is right?
+IQ-090|founder|technical_light|Explain the difference between revenue and profit using a samosa cart.
+IQ-091|founder|curveball|You have PKR 100,000 and 30 days. What business do you start?
+IQ-092|founder|curveball|Your co-founder says they want to quit next week. What do you do?
+IQ-093|creative|behavioural|Tell me about a creative project you finished under tight limits such as time, budget or a client brief.
+IQ-094|creative|behavioural|Describe a time someone criticised your creative work.
+IQ-095|creative|motivational|Why media, design or content work?
+IQ-096|creative|motivational|Whose work inspires you and what do you take from it?
+IQ-097|creative|technical_light|Walk me through your process, from receiving a brief to delivering the final piece.
+IQ-098|creative|technical_light|How do you choose between two headlines or two designs?
+IQ-099|creative|curveball|Pitch me a campaign idea for a product you personally dislike. You have 60 seconds.
+IQ-100|creative|curveball|Redesign the rickshaw. What changes first?

@@ -1,0 +1,986 @@
+{
+  "name": "interview-questions",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## interview-questions (Premium)\nStarts a practice interview. Picks `question_count` questions from the team **question bank** (Wasit's sheet `Interview question bank`, 100 questions, also in `docs/content/interview_question_bank.psv`), creates the `interview_sessions` row and returns `{ok, session_id, questions}`.\n\n**No AI model is called**: the questions are the bank's own words, picked by fixed rules (see **Pick questions**). It still logs one `ai_runs` row with `workflow` = `interview-session`, because that row is what counts against the monthly allowance.\n\nAnswers are graded by **interview-grading**.\n\n**After import (Muntaha):**\n1. **Auth check** → `cc-auth-and-limits`.\n2. Every HTTP node → `CC Supabase service`.\n3. **Settings → supabase_url** is the live project already. (Builders: change it to your test project while testing.)\n4. Settings → Error workflow → `cc-error-handler`.\n5. If Wasit edits the bank: update `docs/content/interview_question_bank.psv` and re-run `scripts/make_interview_questions.py`.",
+        "height": 500,
+        "width": 720,
+        "color": 4
+      },
+      "id": "b12f7e01-e5ce-473e-a55e-24e80a479940",
+      "name": "About",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### How questions are picked\n- About half from the student's track (`track_key`, or guessed from the role title; none → all general), the rest from the 20 general questions.\n- Types taken in turn, so a session gets a spread of motivational, behavioural, technical_light and curveball.\n- Questions this student saw in their last 40 answers are avoided while fresh ones remain.\n- Order: motivational → behavioural → technical_light → curveball.\n- Only the bank's own wording is ever returned.\n\n### Plan\nPremium only (`plan_limits`: interview-session is 0 on Free and Pro, 10 on Premium). The allowance check is in `cc-auth-and-limits`.",
+        "height": 380,
+        "width": 620,
+        "color": 6
+      },
+      "id": "5d2d74af-2961-49bd-bd97-930d10af9cb0",
+      "name": "Rules",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1900,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "interview-questions",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "https://careercoach-pk.vercel.app,https://career-coach-pink.vercel.app"
+        }
+      },
+      "id": "bf6b819a-bcfd-4ad7-978f-dd9c20a71d37",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        48,
+        720
+      ],
+      "webhookId": "33c1ea75-21e2-4258-9bdd-33a72e53d3e5",
+      "notes": "POST /webhook/interview-questions",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d1dbfe63-b3c2-46de-89d6-f3eade006dd1",
+              "name": "model_name",
+              "value": "question-bank",
+              "type": "string"
+            },
+            {
+              "id": "96b2d93f-146c-46e1-b027-ce9b44ab047b",
+              "name": "supabase_url",
+              "value": "https://hlslkrjuaciplpeplpay.supabase.co",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e8ee0f64-cc0f-4f41-aa8c-8a8cfd06c591",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        272,
+        720
+      ],
+      "notes": "Supabase URL; model name for ai_runs",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bd29bd0a-a26f-49aa-b92a-947b1772029a",
+              "name": "token",
+              "value": "={{ $('Webhook').first().json.headers.authorization || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "8d57f065-4698-4401-ad63-505970a810bd",
+              "name": "feature",
+              "value": "interview-session",
+              "type": "string"
+            },
+            {
+              "id": "6d0c0af8-c218-4a36-8de0-bb3bf5435244",
+              "name": "started_ms",
+              "value": "={{ $now.toMillis() }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d776366e-9bce-496d-a911-fc740abff150",
+      "name": "Auth inputs",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        496,
+        720
+      ],
+      "notes": "Token + feature for the auth check",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "wk8gX9iGBF7gFdoM",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/wk8gX9iGBF7gFdoM",
+          "cachedResultName": "cc-auth-and-limits"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "id": "22e15d9b-2af6-4609-8c34-cad253815316",
+      "name": "Auth check",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        720,
+        720
+      ],
+      "onError": "continueErrorOutput",
+      "notes": "Who is this, plan, allowance (feature interview-session)",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "3ba68503-a499-4d02-a2a1-acadd63b1eca",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ce9c390b-3b69-45d2-ba21-db162d5d245a",
+      "name": "Allowed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        944,
+        720
+      ],
+      "notes": "Signed in, Premium, allowance left?",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "7a971411-348b-499f-b0ac-827a9a7c50ae",
+              "leftValue": "={{ $json.code }}",
+              "rightValue": "not_signed_in",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e76bce5b-a964-44ce-b632-871675681305",
+      "name": "Not signed in?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1168,
+        960
+      ],
+      "notes": "Bad or missing token",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"ok\": false,\n  \"code\": \"not_signed_in\"\n}",
+        "options": {
+          "responseCode": 401
+        }
+      },
+      "id": "8c308adf-0cd7-4451-a80d-2e58af878539",
+      "name": "Reply 401",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1392,
+        900
+      ],
+      "notes": "not_signed_in",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Settings').first().json.supabase_url }}/rest/v1/ai_runs",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "options": {
+          "timeout": 15000
+        },
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ user_id: $('Auth check').first(0)?.json?.user_id ?? null, workflow: 'interview-session', error_code: 'limit_reached', status: 'limit_reached' }) }}"
+      },
+      "id": "3d489900-1d15-4a21-930a-57e33fe8d9a6",
+      "name": "Log limit",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1392,
+        1100
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "do2E3vphY4yosOMR",
+          "name": "CC Supabase service"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "notes": "Not Premium, or used up",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: false, code: 'limit_reached', retryable: false, used: $('Auth check').first(0).json.used ?? 0, limit: $('Auth check').first(0).json.limit ?? 0 } }}",
+        "options": {}
+      },
+      "id": "d2bac06b-9a3c-4576-93d7-3f5d98cd6c62",
+      "name": "Reply limit_reached",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1616,
+        1100
+      ],
+      "notes": "Not Premium or used up",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Checks the request. Body: role_title, track_key (or null), application_id (or null), question_count, seconds_per_answer.\nconst b = $('Webhook').first().json.body || {};\nconst TRACKS = [\"consulting\", \"marketing\", \"finance\", \"tech\", \"data\", \"operations\", \"people\", \"policy\", \"founder\", \"creative\"];\nconst uuid = v => typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);\nconst problems = [];\nconst role_title = typeof b.role_title === 'string' ? b.role_title.replace(/\\s+/g, ' ').trim() : '';\nif (role_title.length > 200) problems.push('role_title over 200 characters');\nconst track_key = b.track_key === null || b.track_key === undefined || b.track_key === '' ? null : b.track_key;\nif (track_key !== null && !TRACKS.includes(track_key)) problems.push('track_key is not one of the 10 tracks');\nconst application_id = b.application_id === null || b.application_id === undefined || b.application_id === '' ? null : b.application_id;\nif (application_id !== null && !uuid(application_id)) problems.push('application_id is not a uuid');\nconst question_count = Number(b.question_count);\nif (!Number.isInteger(question_count) || question_count < 3 || question_count > 10) problems.push('question_count must be a whole number from 3 to 10');\nconst seconds_per_answer = Number(b.seconds_per_answer);\nif (!Number.isInteger(seconds_per_answer) || seconds_per_answer < 60 || seconds_per_answer > 300) problems.push('seconds_per_answer must be a whole number from 60 to 300');\nif (!role_title && !application_id) problems.push('role_title or application_id is needed');\nreturn [{ json: { valid: problems.length === 0, problem: problems.join('; '), role_title, track_key, application_id, question_count, seconds_per_answer } }];"
+      },
+      "id": "f84d2a24-63c4-4da6-85d9-3ff470ee0ffe",
+      "name": "Check inputs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1168,
+        720
+      ],
+      "notes": "Checks the request fields",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "8250457d-f085-4adb-af44-f248d3581eda",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a3ee4355-a179-4c66-8da2-ea75ee194b38",
+      "name": "Inputs ok?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1392,
+        720
+      ],
+      "notes": "Valid request?",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Settings').first().json.supabase_url }}/rest/v1/ai_runs",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "options": {
+          "timeout": 15000
+        },
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ user_id: $('Auth check').first(0)?.json?.user_id ?? null, workflow: 'interview-session', error_code: 'bad_input', error_message: String($json.problem || '').slice(0, 500), status: 'refused' }) }}"
+      },
+      "id": "37f9899c-3844-4a90-9c4f-f80c0e966eef",
+      "name": "Log bad_input",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2064,
+        1300
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "do2E3vphY4yosOMR",
+          "name": "CC Supabase service"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "notes": "Refused: doesn't count",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"ok\": false,\n  \"code\": \"bad_input\",\n  \"retryable\": false\n}",
+        "options": {}
+      },
+      "id": "ac88820c-44ba-4dd3-8d8e-2143b9ec16c7",
+      "name": "Reply bad_input",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2288,
+        1300
+      ],
+      "notes": "Bad request or not their application",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Settings').first().json.supabase_url }}/rest/v1/applications",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "options": {
+          "timeout": 15000
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "id",
+              "value": "=eq.{{ $('Check inputs').first().json.application_id || '00000000-0000-0000-0000-000000000000' }}"
+            },
+            {
+              "name": "user_id",
+              "value": "=eq.{{ $('Auth check').first(0).json.user_id }}"
+            },
+            {
+              "name": "select",
+              "value": "id,title,organisation"
+            }
+          ]
+        }
+      },
+      "id": "ee941daa-9370-4ede-9313-76c977191202",
+      "name": "Get application",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1616,
+        720
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "do2E3vphY4yosOMR",
+          "name": "CC Supabase service"
+        }
+      },
+      "onError": "continueErrorOutput",
+      "alwaysOutputData": true,
+      "notes": "Only this student's application (none if not given)",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Settings').first().json.supabase_url }}/rest/v1/interview_answers",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "options": {
+          "timeout": 15000
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "user_id",
+              "value": "=eq.{{ $('Auth check').first(0).json.user_id }}"
+            },
+            {
+              "name": "select",
+              "value": "question"
+            },
+            {
+              "name": "order",
+              "value": "created_at.desc"
+            },
+            {
+              "name": "limit",
+              "value": "40"
+            }
+          ]
+        }
+      },
+      "id": "025b6cde-1a33-490d-a98b-ec026c634be9",
+      "name": "Recent questions",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1840,
+        720
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "do2E3vphY4yosOMR",
+          "name": "CC Supabase service"
+        }
+      },
+      "onError": "continueErrorOutput",
+      "alwaysOutputData": true,
+      "notes": "Avoid repeating questions",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Picks the questions from the team question bank (Wasit's sheet, 100 questions). No AI is used.\n// Rules: about half from the student's track (from track_key, or guessed from the role title), the rest\n// general; a spread of types; questions this student was asked recently are avoided while others remain;\n// order is motivational, behavioural, technical_light, curveball.\nconst BANK = [{\"id\": \"IQ-001\", \"track\": \"general\", \"type\": \"behavioural\", \"q\": \"Tell me about a time you worked in a team where someone wasn't doing their share.\"}, {\"id\": \"IQ-002\", \"track\": \"general\", \"type\": \"behavioural\", \"q\": \"Describe a time you nearly missed a deadline.\"}, {\"id\": \"IQ-003\", \"track\": \"general\", \"type\": \"behavioural\", \"q\": \"Tell me about feedback you received that was hard to hear.\"}, {\"id\": \"IQ-004\", \"track\": \"general\", \"type\": \"behavioural\", \"q\": \"Tell me about something you led, even a small society task or class project.\"}, {\"id\": \"IQ-005\", \"track\": \"general\", \"type\": \"behavioural\", \"q\": \"Describe a time you had to learn something new very quickly.\"}, {\"id\": \"IQ-006\", \"track\": \"general\", \"type\": \"motivational\", \"q\": \"Why do you want to work at our organisation specifically?\"}, {\"id\": \"IQ-007\", \"track\": \"general\", \"type\": \"motivational\", \"q\": \"Where do you see yourself in five years?\"}, {\"id\": \"IQ-008\", \"track\": \"general\", \"type\": \"motivational\", \"q\": \"What motivates you to do your best work?\"}, {\"id\": \"IQ-009\", \"track\": \"general\", \"type\": \"motivational\", \"q\": \"Why should we choose you over other fresh graduates?\"}, {\"id\": \"IQ-010\", \"track\": \"general\", \"type\": \"motivational\", \"q\": \"What kind of work environment helps you do your best work?\"}, {\"id\": \"IQ-011\", \"track\": \"general\", \"type\": \"technical_light\", \"q\": \"Walk me through your final year project or biggest university project in two minutes.\"}, {\"id\": \"IQ-012\", \"track\": \"general\", \"type\": \"technical_light\", \"q\": \"Which course did you enjoy most, and what did you take from it?\"}, {\"id\": \"IQ-013\", \"track\": \"general\", \"type\": \"technical_light\", \"q\": \"Which tools such as Excel, PowerPoint or others are you comfortable with? Give an example of using one.\"}, {\"id\": \"IQ-014\", \"track\": \"general\", \"type\": \"technical_light\", \"q\": \"Explain one concept from your degree to someone from a different field.\"}, {\"id\": \"IQ-015\", \"track\": \"general\", \"type\": \"technical_light\", \"q\": \"How do you check your work for mistakes before you submit it?\"}, {\"id\": \"IQ-016\", \"track\": \"general\", \"type\": \"curveball\", \"q\": \"If you were given PKR 1 million to improve your campus, what would you do first?\"}, {\"id\": \"IQ-017\", \"track\": \"general\", \"type\": \"curveball\", \"q\": \"What is something you believe that many of your classmates would disagree with?\"}, {\"id\": \"IQ-018\", \"track\": \"general\", \"type\": \"curveball\", \"q\": \"Estimate how many tea stalls there are in Lahore. Talk me through how you would work it out.\"}, {\"id\": \"IQ-019\", \"track\": \"general\", \"type\": \"curveball\", \"q\": \"What is one thing you would change about our recruitment process?\"}, {\"id\": \"IQ-020\", \"track\": \"general\", \"type\": \"curveball\", \"q\": \"How would you explain what you studied to a ten-year-old?\"}, {\"id\": \"IQ-021\", \"track\": \"consulting\", \"type\": \"behavioural\", \"q\": \"Tell me about a time you had to solve a problem with unclear information.\"}, {\"id\": \"IQ-022\", \"track\": \"consulting\", \"type\": \"behavioural\", \"q\": \"Describe a time you convinced someone to change their mind using evidence.\"}, {\"id\": \"IQ-023\", \"track\": \"consulting\", \"type\": \"motivational\", \"q\": \"Why consulting rather than a role in one industry?\"}, {\"id\": \"IQ-024\", \"track\": \"consulting\", \"type\": \"motivational\", \"q\": \"What do you think makes a good adviser?\"}, {\"id\": \"IQ-025\", \"track\": \"consulting\", \"type\": \"technical_light\", \"q\": \"A local restaurant chain's profits have fallen for two years. How would you structure your approach?\"}, {\"id\": \"IQ-026\", \"track\": \"consulting\", \"type\": \"technical_light\", \"q\": \"Estimate the yearly demand for bottled water in Lahore.\"}, {\"id\": \"IQ-027\", \"track\": \"consulting\", \"type\": \"curveball\", \"q\": \"You start at a client whose staff dislike consultants. What do you do in your first week?\"}, {\"id\": \"IQ-028\", \"track\": \"consulting\", \"type\": \"curveball\", \"q\": \"You have two minutes to persuade me to keep a failing product line open. Go.\"}, {\"id\": \"IQ-029\", \"track\": \"marketing\", \"type\": \"behavioural\", \"q\": \"Tell me about a campaign or event you helped promote and how you knew it worked.\"}, {\"id\": \"IQ-030\", \"track\": \"marketing\", \"type\": \"behavioural\", \"q\": \"Describe a time you understood what an audience really wanted.\"}, {\"id\": \"IQ-031\", \"track\": \"marketing\", \"type\": \"motivational\", \"q\": \"Which brand do you admire most, and why?\"}, {\"id\": \"IQ-032\", \"track\": \"marketing\", \"type\": \"motivational\", \"q\": \"Why do you want to start in marketing at a large consumer company?\"}, {\"id\": \"IQ-033\", \"track\": \"marketing\", \"type\": \"technical_light\", \"q\": \"A new biscuit brand wants to launch in smaller cities. How would you plan it?\"}, {\"id\": \"IQ-034\", \"track\": \"marketing\", \"type\": \"technical_light\", \"q\": \"Which numbers would you track to judge whether a social media campaign worked?\"}, {\"id\": \"IQ-035\", \"track\": \"marketing\", \"type\": \"curveball\", \"q\": \"Sell me this pen.\"}, {\"id\": \"IQ-036\", \"track\": \"marketing\", \"type\": \"curveball\", \"q\": \"Name a brand that is doing badly right now and tell me how you would fix it.\"}, {\"id\": \"IQ-037\", \"track\": \"finance\", \"type\": \"behavioural\", \"q\": \"Tell me about a time you managed money or a budget, even for a society or trip.\"}, {\"id\": \"IQ-038\", \"track\": \"finance\", \"type\": \"behavioural\", \"q\": \"Describe a time you found an error in numbers or a report.\"}, {\"id\": \"IQ-039\", \"track\": \"finance\", \"type\": \"motivational\", \"q\": \"Why finance or banking?\"}, {\"id\": \"IQ-040\", \"track\": \"finance\", \"type\": \"motivational\", \"q\": \"How do you keep up with the Pakistani economy and markets?\"}, {\"id\": \"IQ-041\", \"track\": \"finance\", \"type\": \"technical_light\", \"q\": \"What is the difference between profit and cash flow? Why can a profitable company run out of cash?\"}, {\"id\": \"IQ-042\", \"track\": \"finance\", \"type\": \"technical_light\", \"q\": \"Name the three financial statements and say how they connect.\"}, {\"id\": \"IQ-043\", \"track\": \"finance\", \"type\": \"curveball\", \"q\": \"Explain inflation to your grandmother.\"}, {\"id\": \"IQ-044\", \"track\": \"finance\", \"type\": \"curveball\", \"q\": \"A client asks you to bend a rule to close a big deal. What do you do?\"}, {\"id\": \"IQ-045\", \"track\": \"tech\", \"type\": \"behavioural\", \"q\": \"Tell me about a bug or technical problem you struggled to solve.\"}, {\"id\": \"IQ-046\", \"track\": \"tech\", \"type\": \"behavioural\", \"q\": \"Describe working with a teammate who was not technical.\"}, {\"id\": \"IQ-047\", \"track\": \"tech\", \"type\": \"motivational\", \"q\": \"Why do you want to work in software or product?\"}, {\"id\": \"IQ-048\", \"track\": \"tech\", \"type\": \"motivational\", \"q\": \"Which app or product do you admire and why?\"}, {\"id\": \"IQ-049\", \"track\": \"tech\", \"type\": \"technical_light\", \"q\": \"Explain the difference between a list (array) and a dictionary (hash map) and when you would use each.\"}, {\"id\": \"IQ-050\", \"track\": \"tech\", \"type\": \"technical_light\", \"q\": \"What happens when you type a website address into a browser and press Enter?\"}, {\"id\": \"IQ-051\", \"track\": \"tech\", \"type\": \"curveball\", \"q\": \"How would you test a lift?\"}, {\"id\": \"IQ-052\", \"track\": \"tech\", \"type\": \"curveball\", \"q\": \"What would you improve in a popular food delivery or payments app?\"}, {\"id\": \"IQ-053\", \"track\": \"data\", \"type\": \"behavioural\", \"q\": \"Tell me about a time you used data to make or change a decision.\"}, {\"id\": \"IQ-054\", \"track\": \"data\", \"type\": \"behavioural\", \"q\": \"Describe working with messy or incomplete data.\"}, {\"id\": \"IQ-055\", \"track\": \"data\", \"type\": \"motivational\", \"q\": \"Why data and analytics?\"}, {\"id\": \"IQ-056\", \"track\": \"data\", \"type\": \"motivational\", \"q\": \"What makes a good chart or dashboard?\"}, {\"id\": \"IQ-057\", \"track\": \"data\", \"type\": \"technical_light\", \"q\": \"When would you use the median instead of the average?\"}, {\"id\": \"IQ-058\", \"track\": \"data\", \"type\": \"technical_light\", \"q\": \"A spreadsheet of sales has duplicates, blanks and mixed date formats. What do you do?\"}, {\"id\": \"IQ-059\", \"track\": \"data\", \"type\": \"curveball\", \"q\": \"Estimate how many people use mobile wallets daily in Pakistan.\"}, {\"id\": \"IQ-060\", \"track\": \"data\", \"type\": \"curveball\", \"q\": \"Your manager's opinion contradicts what the numbers show. What do you do?\"}, {\"id\": \"IQ-061\", \"track\": \"operations\", \"type\": \"behavioural\", \"q\": \"Tell me about a time you organised an event or process where logistics went wrong.\"}, {\"id\": \"IQ-062\", \"track\": \"operations\", \"type\": \"behavioural\", \"q\": \"Describe a time you had to adapt to a last-minute change.\"}, {\"id\": \"IQ-063\", \"track\": \"operations\", \"type\": \"motivational\", \"q\": \"Why operations or supply chain?\"}, {\"id\": \"IQ-064\", \"track\": \"operations\", \"type\": \"motivational\", \"q\": \"What makes a process efficient?\"}, {\"id\": \"IQ-065\", \"track\": \"operations\", \"type\": \"technical_light\", \"q\": \"How would you reduce waiting time at a busy bank branch?\"}, {\"id\": \"IQ-066\", \"track\": \"operations\", \"type\": \"technical_light\", \"q\": \"Why is holding too much stock a problem, and too little?\"}, {\"id\": \"IQ-067\", \"track\": \"operations\", \"type\": \"curveball\", \"q\": \"A truck of perishable goods breaks down on the way to a supplier. What are your first three actions?\"}, {\"id\": \"IQ-068\", \"track\": \"operations\", \"type\": \"curveball\", \"q\": \"You have one week to cut costs by 5 percent without losing quality. Where do you start?\"}, {\"id\": \"IQ-069\", \"track\": \"people\", \"type\": \"behavioural\", \"q\": \"Tell me about a time you helped resolve a conflict between people.\"}, {\"id\": \"IQ-070\", \"track\": \"people\", \"type\": \"behavioural\", \"q\": \"Describe helping someone who was struggling, at university or work.\"}, {\"id\": \"IQ-071\", \"track\": \"people\", \"type\": \"motivational\", \"q\": \"Why HR and people work?\"}, {\"id\": \"IQ-072\", \"track\": \"people\", \"type\": \"motivational\", \"q\": \"What makes a good workplace culture?\"}, {\"id\": \"IQ-073\", \"track\": \"people\", \"type\": \"technical_light\", \"q\": \"You receive 500 CVs for 5 openings. How do you screen them fairly?\"}, {\"id\": \"IQ-074\", \"track\": \"people\", \"type\": \"technical_light\", \"q\": \"How would you plan the first week for a new joiner?\"}, {\"id\": \"IQ-075\", \"track\": \"people\", \"type\": \"curveball\", \"q\": \"A manager asks you to guess which employees will leave soon. How do you respond?\"}, {\"id\": \"IQ-076\", \"track\": \"people\", \"type\": \"curveball\", \"q\": \"An employee complains about a colleague but says not to tell anyone. What do you do?\"}, {\"id\": \"IQ-077\", \"track\": \"policy\", \"type\": \"behavioural\", \"q\": \"Tell me about a community or volunteer project you worked on.\"}, {\"id\": \"IQ-078\", \"track\": \"policy\", \"type\": \"behavioural\", \"q\": \"Describe a time you disagreed with your team about the approach to a problem.\"}, {\"id\": \"IQ-079\", \"track\": \"policy\", \"type\": \"motivational\", \"q\": \"Why public sector or development work?\"}, {\"id\": \"IQ-080\", \"track\": \"policy\", \"type\": \"motivational\", \"q\": \"Which current Pakistani issue would you most like to work on and why?\"}, {\"id\": \"IQ-081\", \"track\": \"policy\", \"type\": \"technical_light\", \"q\": \"How would you check whether a literacy programme in villages actually worked?\"}, {\"id\": \"IQ-082\", \"track\": \"policy\", \"type\": \"technical_light\", \"q\": \"What is the difference between an output and an outcome? Give an example.\"}, {\"id\": \"IQ-083\", \"track\": \"policy\", \"type\": \"curveball\", \"q\": \"You can fund either new schools or new clinics in one district. How do you decide?\"}, {\"id\": \"IQ-084\", \"track\": \"policy\", \"type\": \"curveball\", \"q\": \"Explain a government policy of your choice to someone who has never heard of it, in one minute.\"}, {\"id\": \"IQ-085\", \"track\": \"founder\", \"type\": \"behavioural\", \"q\": \"Tell me about something you started yourself, big or small.\"}, {\"id\": \"IQ-086\", \"track\": \"founder\", \"type\": \"behavioural\", \"q\": \"Describe a time something you tried failed and what you learned.\"}, {\"id\": \"IQ-087\", \"track\": \"founder\", \"type\": \"motivational\", \"q\": \"Why do you want to build your own venture rather than take a job?\"}, {\"id\": \"IQ-088\", \"track\": \"founder\", \"type\": \"motivational\", \"q\": \"What problem would you most like to solve with a business?\"}, {\"id\": \"IQ-089\", \"track\": \"founder\", \"type\": \"technical_light\", \"q\": \"How would you price a new product and know if the price is right?\"}, {\"id\": \"IQ-090\", \"track\": \"founder\", \"type\": \"technical_light\", \"q\": \"Explain the difference between revenue and profit using a samosa cart.\"}, {\"id\": \"IQ-091\", \"track\": \"founder\", \"type\": \"curveball\", \"q\": \"You have PKR 100,000 and 30 days. What business do you start?\"}, {\"id\": \"IQ-092\", \"track\": \"founder\", \"type\": \"curveball\", \"q\": \"Your co-founder says they want to quit next week. What do you do?\"}, {\"id\": \"IQ-093\", \"track\": \"creative\", \"type\": \"behavioural\", \"q\": \"Tell me about a creative project you finished under tight limits such as time, budget or a client brief.\"}, {\"id\": \"IQ-094\", \"track\": \"creative\", \"type\": \"behavioural\", \"q\": \"Describe a time someone criticised your creative work.\"}, {\"id\": \"IQ-095\", \"track\": \"creative\", \"type\": \"motivational\", \"q\": \"Why media, design or content work?\"}, {\"id\": \"IQ-096\", \"track\": \"creative\", \"type\": \"motivational\", \"q\": \"Whose work inspires you and what do you take from it?\"}, {\"id\": \"IQ-097\", \"track\": \"creative\", \"type\": \"technical_light\", \"q\": \"Walk me through your process, from receiving a brief to delivering the final piece.\"}, {\"id\": \"IQ-098\", \"track\": \"creative\", \"type\": \"technical_light\", \"q\": \"How do you choose between two headlines or two designs?\"}, {\"id\": \"IQ-099\", \"track\": \"creative\", \"type\": \"curveball\", \"q\": \"Pitch me a campaign idea for a product you personally dislike. You have 60 seconds.\"}, {\"id\": \"IQ-100\", \"track\": \"creative\", \"type\": \"curveball\", \"q\": \"Redesign the rickshaw. What changes first?\"}];\nconst c = $('Check inputs').first().json;\nconst app = $('Get application').all().map(i => i.json).find(r => r && r.id) || null;\nif (c.application_id && !app) return [{ json: { valid: false, problem: 'application not found for this student' } }];\nconst role_title = (c.role_title || (app ? `${app.title} at ${app.organisation}` : '')).slice(0, 200);\nconst GUESS = [\n  ['data', /\\b(data|analytics?|analyst|business intelligence|bi)\\b/i],\n  ['consulting', /\\b(consult\\w*|strategy|advisory)\\b/i],\n  ['finance', /\\b(financ\\w*|bank\\w*|audit\\w*|account\\w*|invest\\w*|tax|treasury|credit)\\b/i],\n  ['marketing', /\\b(marketing|brand\\w*|sales|advertis\\w*|growth)\\b/i],\n  ['tech', /\\b(software|developers?|programmers?|programming|web|devops|cloud|cyber\\w*|qa|information technology|frontend|backend|full.?stack|machine learning|ai|ml)\\b/i],\n  ['people', /\\b(hr|human resources?|people|talent|recruit\\w*)\\b/i],\n  ['operations', /\\b(operations?|supply chain|logistics?|procurement|production)\\b/i],\n  ['policy', /\\b(policy|ngo|development sector|government|public sector|civil service|research)\\b/i],\n  ['founder', /\\b(founder|start.?up|entrepreneur\\w*)\\b/i],\n  ['creative', /\\b(design\\w*|content|media|creative|copywrit\\w*|video|journalis\\w*)\\b/i],\n];\nconst track = c.track_key || (GUESS.find(([, re]) => re.test(role_title)) || [null])[0];\nconst recent = new Set($('Recent questions').all().map(i => i.json && i.json.question).filter(Boolean));\nconst ORDER = ['motivational', 'behavioural', 'technical_light', 'curveball'];\nconst shuffle = a => { const x = [...a]; for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; };\nfunction pick(pool, k) {\n  // Fresh questions first; within that, take types in turn so one session gets a spread.\n  const fresh = shuffle(pool.filter(b => !recent.has(b.q))), seen = shuffle(pool.filter(b => recent.has(b.q)));\n  const out = [];\n  for (const list of [fresh, seen]) {\n    const byType = ORDER.map(t => list.filter(b => b.type === t));\n    let start = Math.floor(Math.random() * ORDER.length);\n    while (out.length < k && byType.some(l => l.length)) {\n      for (let n = 0; n < ORDER.length && out.length < k; n++) {\n        const l = byType[(start + n) % ORDER.length];\n        if (l.length) out.push(l.shift());\n      }\n    }\n  }\n  return out.slice(0, k);\n}\nconst n = c.question_count;\nconst trackPool = track ? BANK.filter(b => b.track === track) : [];\nconst nTrack = Math.min(trackPool.length, track ? Math.ceil(n / 2) : 0);\nconst chosen = [...pick(trackPool, nTrack), ...pick(BANK.filter(b => b.track === 'general'), n - nTrack)];\nchosen.sort((a, b) => ORDER.indexOf(a.type) - ORDER.indexOf(b.type));\nconst ok = chosen.length === n && new Set(chosen.map(b => b.id)).size === n;\nreturn [{ json: { valid: ok, problem: ok ? '' : 'could not pick ' + n + ' questions', role_title, track_used: track,\n  track_key: c.track_key, application_id: app ? app.id : null, question_count: n, seconds_per_answer: c.seconds_per_answer,\n  question_ids: chosen.map(b => b.id), questions: chosen.map(b => b.q) } }];"
+      },
+      "id": "8aea9dc9-a66a-4bf1-bdb4-03d2f698a753",
+      "name": "Pick questions",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2064,
+        720
+      ],
+      "notes": "Picks from the question bank (no AI)",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "5b9a6b8b-2558-40a1-8666-33ce6b3d55b0",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "74d94c1f-06fe-4ee5-9d33-e0f102adb6ef",
+      "name": "Picked ok?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2288,
+        720
+      ],
+      "notes": "Their application? Enough questions?",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Settings').first().json.supabase_url }}/rest/v1/interview_sessions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "options": {
+          "timeout": 15000
+        },
+        "method": "POST",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ user_id: $('Auth check').first(0).json.user_id, role_title: $('Pick questions').first().json.role_title || null, track_key: $('Pick questions').first().json.track_key, application_id: $('Pick questions').first().json.application_id, question_count: $('Pick questions').first().json.question_count, seconds_per_answer: $('Pick questions').first().json.seconds_per_answer, status: 'in_progress' }) }}"
+      },
+      "id": "718f38ab-f87c-4dda-923b-73e592482f20",
+      "name": "Create session",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2512,
+        720
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "do2E3vphY4yosOMR",
+          "name": "CC Supabase service"
+        }
+      },
+      "onError": "continueErrorOutput",
+      "notes": "One session row, in_progress",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Settings').first().json.supabase_url }}/rest/v1/ai_runs",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "options": {
+          "timeout": 15000
+        },
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ user_id: $('Auth check').first(0).json.user_id, workflow: 'interview-session', model: $('Settings').first().json.model_name, input_tokens: 0, output_tokens: 0, cost_usd: 0, cost_pkr: 0, latency_ms: $now.toMillis() - $('Auth inputs').first().json.started_ms, status: 'success' }) }}"
+      },
+      "id": "644e78e4-8eee-4c8f-bab5-75f0b7d3ebe2",
+      "name": "Log success",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2736,
+        720
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "do2E3vphY4yosOMR",
+          "name": "CC Supabase service"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "notes": "success: counts as one session",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: true, session_id: $('Create session').first().json.id, questions: $('Pick questions').first().json.questions } }}",
+        "options": {}
+      },
+      "id": "8084c586-05de-42b0-b558-70754727d239",
+      "name": "Reply ok",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2960,
+        720
+      ],
+      "notes": "session_id + questions",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c0acab35-9746-4703-b915-edb5f60a7833",
+              "name": "user_id",
+              "value": "={{ $('Auth check').first(0)?.json?.user_id ?? null }}",
+              "type": "string"
+            },
+            {
+              "id": "866de9fe-611d-4287-b691-67606e79505c",
+              "name": "model",
+              "value": "={{ $('Settings').first().json.model_name }}",
+              "type": "string"
+            },
+            {
+              "id": "e0203e81-e517-43bd-bb0f-dd4f29693523",
+              "name": "latency_ms",
+              "value": "={{ $now.toMillis() - $('Auth inputs').first().json.started_ms }}",
+              "type": "number"
+            },
+            {
+              "id": "60e8b28e-d5f7-4fdd-a11f-fa4ab008fb4c",
+              "name": "error_message",
+              "value": "={{ ($prevNode.name + ': ' + ($json.error?.message || $json.error || $json.problem || 'unknown error')).slice(0, 500) }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b092925b-706f-4f09-b547-b74aeb2c204c",
+      "name": "Failure details",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2736,
+        1500
+      ],
+      "notes": "What went wrong, with the user id",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Settings').first().json.supabase_url }}/rest/v1/ai_runs",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "options": {
+          "timeout": 15000
+        },
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ user_id: $json.user_id || null, workflow: 'interview-session', model: $json.model, latency_ms: $json.latency_ms, status: 'failed', error_code: 'ai_unavailable', error_message: $json.error_message }) }}"
+      },
+      "id": "8572d30c-7087-4ab4-9853-aa899cf80f38",
+      "name": "Log failure",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2960,
+        1500
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "do2E3vphY4yosOMR",
+          "name": "CC Supabase service"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "notes": "failed, with the user id",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"ok\": false,\n  \"code\": \"ai_unavailable\",\n  \"retryable\": true\n}",
+        "options": {}
+      },
+      "id": "07dad6b0-7bd4-4978-a169-a1a81456cd9b",
+      "name": "Reply ai_unavailable",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        3184,
+        1500
+      ],
+      "notes": "Try again later",
+      "notesInFlow": true
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Auth inputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auth inputs": {
+      "main": [
+        [
+          {
+            "node": "Auth check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auth check": {
+      "main": [
+        [
+          {
+            "node": "Allowed?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Failure details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Allowed?": {
+      "main": [
+        [
+          {
+            "node": "Check inputs",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Not signed in?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Not signed in?": {
+      "main": [
+        [
+          {
+            "node": "Reply 401",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log limit": {
+      "main": [
+        [
+          {
+            "node": "Reply limit_reached",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check inputs": {
+      "main": [
+        [
+          {
+            "node": "Inputs ok?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inputs ok?": {
+      "main": [
+        [
+          {
+            "node": "Get application",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log bad_input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log bad_input": {
+      "main": [
+        [
+          {
+            "node": "Reply bad_input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get application": {
+      "main": [
+        [
+          {
+            "node": "Recent questions",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Failure details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recent questions": {
+      "main": [
+        [
+          {
+            "node": "Pick questions",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Failure details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick questions": {
+      "main": [
+        [
+          {
+            "node": "Picked ok?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Picked ok?": {
+      "main": [
+        [
+          {
+            "node": "Create session",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log bad_input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create session": {
+      "main": [
+        [
+          {
+            "node": "Log success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Failure details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log success": {
+      "main": [
+        [
+          {
+            "node": "Reply ok",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Failure details": {
+      "main": [
+        [
+          {
+            "node": "Log failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log failure": {
+      "main": [
+        [
+          {
+            "node": "Reply ai_unavailable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timezone": "Asia/Karachi",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": []
+}

@@ -68,7 +68,7 @@ Page: `/cv` (`src/pages/app/CvStudio.tsx`).
 Page: `/interview` (`src/pages/app/Interview.tsx`). Tables: `interview_sessions`, `interview_answers` (n8n writes
 both; students read their own). Split between two workflows, as agreed in `docs/deploy_guide.md` §8.
 
-### 4a. `interview-questions` (Wasit): start a session
+### 4a. `interview-questions` (built by Mustafa, from Wasit's question bank): start a session
 
 - **Body:** `{"role_title": "Marketing MT at Sample Co", "track_key": "<career_tracks.key or null>",
   "application_id": "<uuid or null>", "question_count": 3-10, "seconds_per_answer": 60-300}`
@@ -79,6 +79,9 @@ both; students read their own). Split between two workflows, as agreed in `docs/
 - **Counts against the monthly allowance:** call `cc-auth-and-limits` with feature **`interview-session`** and log
   `ai_runs` with `workflow` = **`interview-session`** (that's the `plan_limits` feature name), so one session = one run.
 - **Codes:** `not_signed_in` (401), `bad_input`, `limit_reached` (limit 0 on Free/Pro), `ai_unavailable`.
+- Limits: `question_count` 3 to 10, `seconds_per_answer` 60 to 300; `role_title` may be empty only when `application_id` (the student's own) is given.
+  No AI model is used: questions are picked from the bank by fixed rules, so `ai_runs` gets 0 tokens.
+- Built and tested: `n8n/interview-questions.json`, guide `n8n/interview-questions.md`.
 
 ### 4b. `interview-grading` (Mustafa): grade one answer, or end early
 
