@@ -74,6 +74,6 @@ speaking, so the student's voice never moves it. With reduced motion there's no 
   to deploy before this.
 - The **Privacy page** has a new short section, "Practising interviews by voice"
   (`docs/content/privacy_page.md`). Wasit: please check the wording.
-- **Open question for Muntaha:** does the voice platform keep call recordings or transcripts, and for how long?
-  The privacy text only says what Career Coach saves (the text, never a recording). If the platform keeps
-  anything, we should say so there.
+- **Answered by Muntaha (9 Dec):** the voice platform keeps a transcript of every call in its call logs and
+  saves call recordings in its own storage by default; it doesn't say how long it keeps them. The privacy page
+  now says so.

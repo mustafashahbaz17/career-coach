@@ -39,7 +39,7 @@ Some features send the relevant details you have given us to an AI service, whic
 
 ## Practising interviews by voice
 
-If you choose **Speaking** in interview practice, your microphone is used only while a question is open. Your voice goes to the voice service our course provides (the devplusops voice platform), which turns it into text. You see that text and can correct it before it is scored. Career Coach saves only that text with your answer, never a recording. If you choose **Typing**, your microphone is never used.
+If you choose **Speaking** in interview practice, your microphone is used only while a question is open. Your voice goes to the voice service our course provides (the devplusops voice platform), which turns it into text. That provider records the call and keeps a transcript of it; it doesn't say for how long. You see the text and can correct it before it is scored. Career Coach itself saves only the text of your answer, never a recording. If you choose **Typing**, your microphone is never used.
 
 ## Deleting your data
 
