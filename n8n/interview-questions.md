@@ -1,4 +1,26 @@
-# interview-questions (Premium): package for publishing
+# interview-questions (Premium, voice): package for publishing
+
+## What changed on 9 Dec (re-import this file): Muntaha's brief "Voice interview changes"
+
+Started from the published version: native nodes only, and the guessed track is saved. Then:
+1. **Limit check first, on `interview-voice`** (plan_limits: Free 0, Pro 0, Premium 5). The check runs in
+   cc-auth-and-limits before anything else. At the limit, the reply is `limit_reached` and no session is created.
+   The success row is logged as `workflow = interview-voice`, which is what counts.
+2. **Company rounds.**
+   - When `preset_id` is sent, the workflow reads the row from `interview_presets` and its questions from
+     `interview_preset_questions`.
+   - Drafts are refused (`bad_input`) unless the student is an admin, so we can test drafts on live.
+3. **Fixed questions first,** in `position` order. Then the preset's other questions, unseen first and
+   shuffled. Then, only if still short, the bank's general questions. **Not from the model:** every question
+   asked is one the team wrote. *This differs from the brief, which said to fill from the model; tell me if you
+   want the model instead.*
+4. **"Any role" unchanged:** with no `preset_id`, the workflow works exactly as before.
+5. **Saved on the session:**
+   - `preset_id`;
+   - the preset's `question_count` and `seconds_per_answer` (returned to the page as `seconds_per_answer` for
+     the timer);
+   - **`fluency_feedback`** (sent by the page, default true). The brief didn't say who saves it; n8n writes
+     sessions, so it's here.
 
 Built by Mustafa, taking over from Wasit. Workflow file: `n8n/interview-questions.json`. Contract: `docs/proposed_contracts.md` §4a.
 It pairs with `interview-grading` (§4b), which grades the answers. Questions come from Wasit's sheet
@@ -28,8 +50,14 @@ Webhook → Settings → Auth check (cc-auth-and-limits, feature interview-sessi
 
 ```json
 {"role_title": "Marketing MT at Sample Co", "track_key": "marketing or null",
- "application_id": "<uuid or null>", "question_count": 5, "seconds_per_answer": 120}
+ "application_id": "<uuid or null>", "question_count": 5, "seconds_per_answer": 120,
+ "preset_id": "<uuid or null>", "fluency_feedback": true}
 ```
+
+- With `preset_id`, the count and time come from the preset. `question_count`, `seconds_per_answer`,
+  `track_key` and `application_id` are ignored, and `role_title` defaults to "<programme> at <company>".
+- `fluency_feedback` must be true or false; it defaults to true.
+- Reply: `{ok, session_id, questions, seconds_per_answer}`.
 
 - `question_count` is a whole number from 3 to 10. The page offers 3, 5 and 8.
 - `seconds_per_answer` is a whole number from 60 to 300. The page offers 60, 120 and 180.
@@ -93,7 +121,7 @@ The webhook allows both site addresses, as usual.
 ## Test results
 
 Run in a real local n8n (2.49.8), with the repo's `cc-auth-and-limits` and `interview-grading` imported, against a fake
-Supabase. Full table: `n8n/tests/interview-questions/results.md` (**24 of 24 passed**, and again on 3 more runs because picking is random; re-run 24 of 24 on 8 Dec after the track_key fix).
+Supabase. Full table: `n8n/tests/interview-questions/results.md` (**24 of 24 passed**, and again on 3 more runs because picking is random; re-run 24 of 24 on 8 Dec after the track_key fix; **32 of 32 on 9 Dec** with the voice limit and company rounds, cases 4 to 4c and P1 to P8).
 
 Deploy guide §5 list:
 
