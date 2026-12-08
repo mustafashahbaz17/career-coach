@@ -2,10 +2,10 @@
 // Editorial layout: left-aligned type, hairline rules between items, cards only for the plan table's buttons.
 // The three screenshots are of the real app with a sample student and sample organisations
 // (made by scripts/walkthrough-clips/shoot.py), and their captions say so.
-// Reads: plan_limits (through PlanTable). Calls no n8n webhooks.
+// Reads: plan_limits (through PlanCards). Calls no n8n webhooks.
 import { Link } from 'react-router-dom'
 import BaraPose from '../components/mascot/BaraPose'
-import PlanTable from '../components/PlanTable'
+import PlanCards from '../components/PlanCards'
 import { useAuth } from '../auth/AuthProvider'
 
 const STEPS = [
@@ -149,13 +149,13 @@ export default function Landing() {
         </dl>
       </section>
 
-      {/* Plans: one comparison table */}
+      {/* Plans: three cards */}
       <section id="plans" className="wrap ed-sec" aria-labelledby="plans-h">
         <div className="ed-head">
           <h2 id="plans-h">Plans</h2>
           <p className="muted small" style={{ margin: 0 }}>Prices are early estimates we’re testing with students. No card needed.</p>
         </div>
-        <PlanTable signedIn={!!session} current={session ? ((profile?.plan as 'free' | 'pro' | 'premium') || 'free') : null} />
+        <PlanCards signedIn={!!session} current={session ? ((profile?.plan as 'free' | 'pro' | 'premium') || 'free') : null} />
       </section>
 
       {/* Questions */}

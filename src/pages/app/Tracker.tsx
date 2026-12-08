@@ -267,25 +267,35 @@ function TrackerCard(props: {
     : a.remind ? 'Emails 3 days and 1 day before' : ''
   return (
     <article className={`tcard${props.dragging ? ' dragging' : ''}`} draggable onDragStart={props.onDragStart} onDragEnd={props.onDragEnd}>
-      <div className="row between" style={{ alignItems: 'flex-start', gap: 6, flexWrap: 'nowrap' }}>
+      <div className="tcard-top">
         <b className="tcard-title">{a.title}</b>
-        {!props.confirming && <button type="button" className="tcard-x" onClick={props.onAskDelete} aria-label={`Remove ${a.title}`} title="Remove">×</button>}
+        {!props.confirming && (
+          <button type="button" className="tcard-x" onClick={props.onAskDelete} aria-label={`Remove ${a.title}`} title="Remove">
+            <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
+          </button>
+        )}
       </div>
       <span className="small muted">{a.organisation}</span>
-      <span className="small" style={d.urgent && a.status === 'saved' ? { color: 'var(--coral-d)', fontWeight: 700 } : { color: '#5F6F70' }}>{d.text}</span>
+      <span className={`small tcard-due${d.urgent && a.status === 'saved' ? ' urgent' : ''}`}>{d.text}</span>
       {a.apply_url && <a className="small" href={a.apply_url} target="_blank" rel="noopener noreferrer">Open link ↗<span className="sr-only"> for {a.title}</span></a>}
 
-      <label className="switch-row small">
-        <button type="button" role="switch" aria-checked={a.remind} className={`switch sm${a.remind ? ' on' : ''}`} onClick={() => props.onRemind(!a.remind)}>
-          <span className="knob" />
-        </button>
-        <span>Reminders{remindNote && <span className="muted"> · {remindNote}</span>}</span>
-      </label>
-
-      <label className="sr-only" htmlFor={`move-${a.id}`}>Move {a.title} to</label>
-      <select id={`move-${a.id}`} className="inp tcard-move" value={a.status} onChange={(e) => props.onMove(e.target.value as Status)}>
-        {STATUSES.map((s) => <option key={s.key} value={s.key}>{s.key === a.status ? `In ${s.label}` : `Move to ${s.label}`}</option>)}
-      </select>
+      <div className="tcard-foot">
+        {/* A real <select> (keyboard and screen readers work as before), styled as a status pill */}
+        <span className="status-pill" data-status={a.status}>
+          <i className="status-dot" aria-hidden="true" />
+          <label className="sr-only" htmlFor={`move-${a.id}`}>Move {a.title} to</label>
+          <select id={`move-${a.id}`} className="tcard-move" value={a.status} onChange={(e) => props.onMove(e.target.value as Status)}>
+            {STATUSES.map((s) => <option key={s.key} value={s.key}>{s.key === a.status ? `In ${s.label}` : `Move to ${s.label}`}</option>)}
+          </select>
+        </span>
+        <label className="tcard-remind switch-row small">
+          <button type="button" role="switch" aria-checked={a.remind} className={`switch sm${a.remind ? ' on' : ''}`} onClick={() => props.onRemind(!a.remind)}>
+            <span className="knob" />
+          </button>
+          <span>Reminders</span>
+        </label>
+      </div>
+      {remindNote && <span className="tcard-note">{remindNote}</span>}
       {props.confirming && (
         <div className="row small tcard-confirm" role="alert" style={{ gap: 6, flexWrap: 'wrap' }}>
           <span>Remove this card?</span>

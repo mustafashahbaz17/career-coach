@@ -1,9 +1,9 @@
 /* ============================================================================
-   TOKENS: Ivory, seaweed and pear, with Gulf orange as the one accent.
+   TOKENS: off-white canvas and white panels; seaweed and pear, Gulf orange as the accent.
    Every colour and type choice lives here.
 
    Palette (from the mood board):
-     Ivory Mist #F1EBDF    page background
+     Canvas #FAF8F5, panels #FFFFFF with neutral-200/80 borders and shadow-sm
      Moonshine #C2C2B0     wells, strong rules, secondary text on the dark bands
      Arame Seaweed #3A4534 headings, dark bands, the logo
      Carbon Fiber #2A2A2A  body text
@@ -22,9 +22,9 @@
   color-scheme:light;
 
   /* surfaces */
-  --paper:#F1EBDF;        /* Ivory Mist: page background */
-  --paper-2:#E2E0D2;      /* ivory + Moonshine: quiet wells (tracker columns, table groups) */
-  --sheet:#F8F4EC;        /* the few real cards: plans, tracker cards, forms, sign-in */
+  --paper:#FAF8F5;        /* off-white canvas behind everything */
+  --paper-2:#F3F1EC;      /* quiet wells: segmented controls, code, hover rows */
+  --sheet:#FFFFFF;        /* panels, cards, tracker columns, forms */
   --green:#3A4534;        /* Arame Seaweed: dark bands, footer, logo */
   --on-green:#F1EBDF;     /* text on the seaweed bands (8.5:1) */
   --on-green-2:#C2C2B0;   /* Moonshine as secondary text on seaweed (5.6:1) */
@@ -34,9 +34,9 @@
   --ink:#2A2A2A;          /* Carbon Fiber: body text (12.1:1) */
   --head:#3A4534;         /* Arame Seaweed: h1, h2 (8.5:1) */
   --ink-2:#3A4534;        /* secondary text */
-  --muted:#565E4C;        /* captions, labels (5.7:1 on ivory) */
-  --rule:#D6D2C2;         /* 1px hairlines */
-  --rule-strong:#A3A690;  /* input borders, heavier rules */
+  --muted:#6B6B6B;        /* subheads, captions (neutral-500 nudged darker: 5.0:1 on canvas; #737373 is 4.47) */
+  --rule:rgba(229,229,229,.8); /* neutral-200/80: panel borders and hairlines */
+  --rule-strong:#D4D4D4;  /* neutral-300: input borders, table header rules */
 
   /* the one accent */
   --accent:#FF8C2F;       /* Gulf orange: button fill, link underline, urgent marker */
@@ -56,8 +56,10 @@
   --fs-h3:19px;
 
   /* shape */
-  --r:6px; --r-s:4px; --r-l:8px;
-  --sh:none; --sh-h:none;          /* no shadows on static elements */
+  --r:8px; --r-s:6px; --r-l:12px;
+  --sh:0 1px 2px 0 rgba(0,0,0,.05);          /* shadow-sm on panels */
+  --sh-h:0 4px 12px -2px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.05); /* hover lift for cards */
+  --focus:#047857; --focus-ring:0 0 0 2px rgba(4,120,87,.2); /* emerald-700, ring-2 /20 */
   --sh-float:0 10px 30px rgba(42,42,42,.16); /* menus and dialogs only */
   --ease:cubic-bezier(.2,.8,.2,1); --t:160ms;
 

@@ -1,0 +1,107 @@
+/* ============================================================================
+   POLISH: off-white canvas, white panels with hairline borders and shadow-sm,
+   tighter type, consistent buttons, clear focus rings, a calmer tracker card
+   and pricing cards. Loaded last (after marketing.css). Colours from tokens.css.
+   ============================================================================ */
+
+/* ---------- 1. Surfaces: content containers become white panels ---------- */
+.card,.card.flat,.card.tint,.card.mint,.card.warn,.card.gold,.card.hov,
+.card.price,form.card,.card:has(> form),.card:has(.inp),.auth-main .card,.auth-card{
+  background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r-l);box-shadow:var(--sh);padding:20px;color:var(--ink)}
+.card.hov:hover,a.card-link:hover{box-shadow:var(--sh-h);border-color:var(--rule-strong);transform:none}
+a.card-link{transition:box-shadow .2s var(--ease),border-color .2s}
+a.card-link:hover h3{text-decoration:none}
+.grid{gap:16px}
+.ed-shot{border-radius:var(--r-l);box-shadow:var(--sh)}
+
+/* ---------- 2. Type: tighter tracking, lighter subheads ---------- */
+h1,h2{letter-spacing:-.025em}
+h3{letter-spacing:-.012em}
+h4{letter-spacing:-.006em}
+.page-head{border-bottom:0;padding-bottom:0;margin-bottom:24px}
+.page-head p,.ed-lead,.label,.sec-title p{color:var(--muted)}
+.page-head h1{letter-spacing:-.03em}
+.small,small{letter-spacing:-.003em}
+
+/* ---------- 4. Buttons: one height scale, medium weight, opacity hover, pressed state ---------- */
+.btn{min-height:40px;padding:8px 16px;border-radius:var(--r-s);font-weight:500;font-size:14.5px;letter-spacing:-.005em;
+  background:var(--sheet);border:1px solid var(--rule-strong);color:var(--ink);box-shadow:var(--sh);
+  transition:opacity .15s var(--ease),background-color .15s,border-color .15s,transform .1s var(--ease)}
+.btn:hover{background:var(--paper-2);border-color:var(--rule-strong)}
+.btn:active:not([disabled]){transform:scale(.98)}
+.btn.pri,.btn.cor{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.pri:hover,.btn.cor:hover{background:var(--accent);border-color:var(--accent);opacity:.9}
+.btn.ghost{background:transparent;border-color:transparent;box-shadow:none;color:var(--ink-2)}
+.btn.ghost:hover{background:var(--paper-2);text-decoration:none;color:var(--ink)}
+.btn.sm{min-height:34px;padding:5px 12px;font-size:13.5px}
+.btn.xs{min-height:28px;padding:3px 9px;font-size:12.5px}
+.btn[disabled]{opacity:.5}
+.pubnav .btn:not(.pri):not(.ghost){background:var(--sheet);border-color:var(--rule-strong)}
+.ed-band .btn:not(.pri){background:transparent;box-shadow:none}
+.ed-band .btn:not(.pri):hover{background:rgba(255,255,255,.06)}
+
+/* ---------- 4. Inputs: clear focus ring ---------- */
+.inp,select.inp,textarea.inp,.admin-plan{background:var(--sheet);border:1px solid var(--rule-strong);border-radius:var(--r-s);box-shadow:var(--sh);transition:border-color .15s,box-shadow .15s}
+.inp:focus,.inp:focus-visible,select.inp:focus,textarea.inp:focus,.admin-plan:focus{outline:none;border-color:var(--focus);box-shadow:var(--focus-ring)}
+.opt:has(input:focus-visible),.plan-pick:has(input:focus-visible){border-color:var(--focus);box-shadow:var(--focus-ring)}
+
+/* ---------- 3. Tracker: white columns, calm cards, status pills ---------- */
+.board{gap:12px}
+.board-col{background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r-l);box-shadow:var(--sh);padding:10px}
+.board-col header{padding:2px 4px 6px}
+.board-col.drop{background:var(--paper-2);border-color:var(--focus)}
+.board-col .count{border:0;background:var(--paper-2);color:var(--muted);font-weight:600}
+.tcard{gap:6px;padding:12px;border:1px solid var(--rule);border-radius:var(--r);background:var(--sheet);box-shadow:var(--sh);transition:box-shadow .2s var(--ease),border-color .2s}
+.tcard:hover{box-shadow:var(--sh-h);border-color:var(--rule-strong)}
+.tcard-top{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}
+.tcard-title{font-weight:600;font-size:14.5px;letter-spacing:-.01em}
+.tcard-x{flex:none;display:grid;place-items:center;width:26px;height:26px;margin:-3px -4px 0 0;border:0;border-radius:6px;background:transparent;color:#A3A3A3;cursor:pointer;transition:background-color .15s,color .15s}
+.tcard-x:hover{background:var(--paper-2);color:var(--ink)}
+.tcard-x:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.tcard-due{color:var(--muted)}
+.tcard-due.urgent{color:var(--accent-deep);font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.tcard-due.urgent::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.tcard-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:4px;padding-top:10px;border-top:1px solid var(--rule)}
+.tcard-remind{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:12.5px;font-weight:500}
+.tcard .switch-row{align-items:center}
+.tcard-note{font-size:12px;line-height:1.35;color:var(--muted)}
+
+/* status pill: a real <select> wearing a pill */
+.status-pill{--dot:#A3A3A3;--pill:#F5F5F4;position:relative;display:inline-flex;align-items:center;border-radius:999px;background:var(--pill);border:1px solid transparent;transition:border-color .15s,box-shadow .15s}
+.status-pill[data-status=applied]{--dot:#3A4534;--pill:#EEF0EA}
+.status-pill[data-status=interview]{--dot:#FF8C2F;--pill:#FFF1E5}
+.status-pill[data-status=offer]{--dot:#4D7C3A;--pill:#EAF3E4}
+.status-pill[data-status=rejected]{--dot:#B4533A;--pill:#F9ECE8}
+.status-pill[data-status=withdrawn]{--dot:#8A8A8A;--pill:#F4F4F4}
+.status-dot{position:absolute;left:9px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--dot);pointer-events:none}
+.status-pill::after{content:"";position:absolute;right:9px;top:50%;width:6px;height:6px;margin-top:-5px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg);pointer-events:none}
+.status-pill select.tcard-move{appearance:none;-webkit-appearance:none;width:auto;min-height:0;margin:0;padding:4px 26px 4px 22px;border:0;border-radius:999px;background:transparent;box-shadow:none;
+  font:500 12.5px/1.4 var(--sans);color:var(--ink);cursor:pointer}
+.status-pill:has(select:focus-visible){border-color:var(--focus);box-shadow:var(--focus-ring)}
+.status-pill select:focus{outline:none}
+
+/* ---------- 2. Pricing cards ---------- */
+.plan-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:stretch;padding-top:12px}
+.plan-card{position:relative;display:flex;flex-direction:column;gap:18px;padding:24px;background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r-l);box-shadow:var(--sh)}
+.plan-card.rec{border:1.5px solid var(--accent);box-shadow:var(--sh-h)}
+.plan-card-head{display:flex;flex-direction:column;gap:8px}
+.plan-card-name{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.plan-card h3{margin:0;font-family:var(--serif);font-weight:500;font-size:28px;letter-spacing:-.02em;color:var(--head)}
+.plan-badge{display:inline-flex;align-items:center;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--accent);color:var(--on-accent)}
+.plan-card.rec .plan-badge:not(.yours){position:absolute;top:-12px;left:24px}
+.plan-badge.yours{background:#EEF0EA;color:var(--green)}
+.plan-price{margin:0;color:var(--muted);font-size:14px}
+.plan-price b{font-size:26px;font-weight:600;letter-spacing:-.02em;color:var(--ink)}
+.plan-list{list-style:none;margin:0;padding:0}
+.plan-list li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:14px;max-width:none}
+.plan-list li:last-child{border-bottom:0}
+.plan-list li > span{color:var(--ink-2)}
+.plan-list li > b{font-weight:600;text-align:right;color:var(--ink)}
+.plan-list li.off > b,.plan-list li.off > span{color:var(--muted);font-weight:500}
+.plan-month h4{margin:0 0 2px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.plan-cta{margin-top:auto}
+@media (max-width:860px){.plan-cards{grid-template-columns:minmax(0,1fr);gap:24px}}
+
+/* ---------- landing: features and promises read as panels too ---------- */
+.ed-features{border-bottom:0}
+.ed-feature{border-top:1px solid var(--rule)}

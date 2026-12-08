@@ -1,9 +1,9 @@
-// /pricing — the three plans as one comparison table (rows = features, columns = Free / Pro / Premium).
-// The monthly limits come from the `plan_limits` table through PlanTable, so the numbers always match
+// /pricing — the three plans as cards (Free, Pro, Premium; stacked on phones).
+// The monthly limits come from the `plan_limits` table through PlanCards, so the numbers always match
 // what n8n actually enforces. "Upgrade to …" opens /pricing/upgrade?plan=… (demo plan change via n8n `plan-upgrade`).
-// Reads: plan_limits (PlanTable), profiles.plan (own, via useAuth). Writes: nothing. Webhooks: none.
+// Reads: plan_limits (PlanCards), profiles.plan (own, via useAuth). Writes: nothing. Webhooks: none.
 import { useAuth } from '../auth/AuthProvider'
-import PlanTable, { PLANS, type PlanKey } from '../components/PlanTable'
+import PlanCards, { PLANS, type PlanKey } from '../components/PlanCards'
 
 export default function Pricing() {
   const { session, profile } = useAuth()
@@ -19,7 +19,7 @@ export default function Pricing() {
         {current && <span className="small">You’re on <b>{PLANS.find((p) => p.key === current)?.name ?? current}</b></span>}
       </div>
 
-      <PlanTable signedIn={!!session} current={current} />
+      <PlanCards signedIn={!!session} current={current} />
 
       <p className="small muted" style={{ marginTop: 22 }}>
         Limits reset on the 1st of each month. Only runs that work count: if something fails, it doesn’t use up your allowance.
