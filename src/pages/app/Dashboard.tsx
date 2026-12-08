@@ -23,7 +23,7 @@ const YEAR_LABEL: Record<string, string> = { '1st': '1st year', '2nd': '2nd year
 
 const COMING: { title: string; text: string; icon: IconName; premium?: boolean; bara?: BaraPoseName; to?: string }[] = [
   { title: 'Opportunity matches', text: 'Programmes you’re eligible for, with why you qualify and what you’re missing.', icon: 'search', to: '/matches' },
-  { title: 'Tracker', text: 'Every application on one board, with the days left to each deadline.', icon: 'board', bara: 'deadline', to: '/tracker' },
+  { title: 'Tracker', text: 'Every application on one board, with deadline reminder emails.', icon: 'board', bara: 'deadline', to: '/tracker' },
   { title: 'CV studio', text: 'Line-by-line rewordings for a role. You accept or reject each one.', icon: 'cv', to: '/cv' },
   { title: 'Coach', text: 'Recruitment questions, answered using your profile and tracker.', icon: 'chat', to: '/coach' },
   { title: 'Interview practice', text: 'Timed mock interviews with scored feedback.', icon: 'mic', premium: true, to: '/interview' },

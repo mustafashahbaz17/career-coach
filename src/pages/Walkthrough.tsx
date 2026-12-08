@@ -43,7 +43,7 @@ const STEPS: Step[] = [
   {
     id: 'tracker', clip: 'tracker', path: '/tracker', title: 'Track every application',
     doIt: <>Open <b>Tracker</b>. Press <b>+ Add an application</b> for openings you found yourself. When something changes, use a card’s menu to move it (or drag it on a computer).</>,
-    see: <>A board with <b>Saved</b>, <b>Applied</b>, <b>Interview</b>, <b>Offer</b>, <b>Rejected</b> and <b>Withdrawn</b>. Each card shows the days left. A card still in Saved turns red three days before its deadline.</>,
+    see: <>A board with <b>Saved</b>, <b>Applied</b>, <b>Interview</b>, <b>Offer</b>, <b>Rejected</b> and <b>Withdrawn</b>. Each card shows the days left. A card still in Saved turns red three days before its deadline. Turn on <b>Email reminders</b> at the top to get an email 3 days and 1 day before a deadline, for cards still in Saved.</>,
     caption: `Adding an application, moving a card and setting a reminder. ${SAMPLE_NO_AI}`,
   },
   {

@@ -25,7 +25,7 @@ const FEATURES: Feature[] = [
   },
   {
     id: 'tracker', title: 'Application tracker',
-    text: 'Six columns, from Saved to Withdrawn. Move a card with its menu, or drag it on a laptop. Each card counts the days to its deadline in Pakistan time, and a card still in Saved turns red three days out. The Free plan holds 10 cards.',
+    text: 'Six columns, from Saved to Withdrawn. Move a card with its menu, or drag it on a laptop. Each card counts the days to its deadline in Pakistan time, and a card still in Saved turns red three days out. Switch on email reminders and we email you 3 days and 1 day before each deadline. The Free plan holds 10 cards.',
   },
   {
     id: 'cv', title: 'CV tailoring',
@@ -97,7 +97,7 @@ export default function Landing() {
         <p>
           Deadlines arrive as WhatsApp forwards, society emails and posts on careers pages. The rules for who can apply sit in PDFs.
           It’s easy to end up sending one general CV everywhere. Career Coach reads your details once, checks them against each
-          opening’s rules, and puts the openings you save on one board with the days left to each deadline.
+          opening’s rules, puts the openings you save on one board with the days left to each deadline, and emails you before they close.
         </p>
       </section>
 
