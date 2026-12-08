@@ -1,7 +1,15 @@
 # Builds n8n/interview-questions.json in the team's house style, with n8n's own nodes only (no Code nodes).
-# Starts a practice interview: picks questions from Wasit's question bank (no AI), creates the
-# interview_sessions row and logs one ai_runs row with workflow 'interview-session' (that row is what
-# counts against the monthly allowance; the limit itself comes from plan_limits via cc-auth-and-limits).
+# Starts a practice interview (voice only since 9 Dec): picks questions (no AI), creates the
+# interview_sessions row and logs one ai_runs row with workflow 'interview-voice' (that row is what
+# counts against the monthly allowance; the limit itself comes from plan_limits via cc-auth-and-limits,
+# which runs first, so at the limit no session is created).
+#
+# Two ways to pick (9 Dec brief):
+#   - preset_id sent (a company round): read interview_presets + interview_preset_questions. Fixed questions
+#     first in position order, then the preset's other questions (unseen first, shuffled), then, only if
+#     still short, the bank's general questions. The session gets the preset's question_count and
+#     seconds_per_answer. Drafts are refused unless the student is an admin.
+#   - no preset_id ("Any role"): the question bank, exactly as before (below).
 #
 # How the picking works, node by node (see the "How questions are picked" sticky note):
 #   Question bank (Set: the 100 questions as data) -> Split Out (one item per question)
@@ -17,7 +25,7 @@ SUPA = {"supabaseApi": {"id": "do2E3vphY4yosOMR", "name": "CC Supabase service"}
 ORIGINS = "https://careercoach-pk.vercel.app,https://career-coach-pink.vercel.app"
 LIVE_URL = "https://hlslkrjuaciplpeplpay.supabase.co"
 NAME = "interview-questions"
-FEATURE = "interview-session"
+FEATURE = "interview-voice"
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
 
 BANK = []
@@ -87,6 +95,7 @@ B = "$('Webhook').first().json.body"
 CI = "$('Check inputs').first().json"
 PR = "$('Prepare').first().json"
 CB = "$('Combine').first().json"
+SR = "$('Session ready').first().json"
 
 # Check inputs (Set node): the cleaned fields, and `problem` = every rule the request breaks, joined (empty = fine)
 UUID_RE = r"/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i"
@@ -94,15 +103,20 @@ CHECKS = [
     ("role_title", "={{ (typeof " + B + "?.role_title === 'string' ? " + B + ".role_title : '').replace(/\\s+/g, ' ').trim() }}", "string"),
     ("track_key", "={{ " + B + "?.track_key || null }}", "string"),
     ("application_id", "={{ " + B + "?.application_id || null }}", "string"),
-    ("question_count", "={{ Number(" + B + "?.question_count) }}", "number"),
-    ("seconds_per_answer", "={{ Number(" + B + "?.seconds_per_answer) }}", "number"),
+    # With a preset, the count and time come from the preset row, so only "Any role" checks them
+    ("question_count", "={{ Number.isFinite(Number(" + B + "?.question_count)) ? Number(" + B + ".question_count) : null }}", "number"),
+    ("seconds_per_answer", "={{ Number.isFinite(Number(" + B + "?.seconds_per_answer)) ? Number(" + B + ".seconds_per_answer) : null }}", "number"),
+    ("preset_id", "={{ " + B + "?.preset_id || null }}", "string"),
+    ("fluency_feedback", "={{ " + B + "?.fluency_feedback !== false }}", "boolean"),
     ("problem", "={{ [\n"
      "  String(" + B + "?.role_title ?? '').trim().length > 200 ? 'role_title over 200 characters' : '',\n"
      "  " + B + "?.track_key && !" + json.dumps(TRACKS) + ".includes(" + B + ".track_key) ? 'track_key is not one of the 10 tracks' : '',\n"
      "  " + B + "?.application_id && !" + UUID_RE + ".test(String(" + B + ".application_id)) ? 'application_id is not a uuid' : '',\n"
-     "  !Number.isInteger(Number(" + B + "?.question_count)) || Number(" + B + "?.question_count) < 3 || Number(" + B + "?.question_count) > 10 ? 'question_count must be a whole number from 3 to 10' : '',\n"
-     "  !Number.isInteger(Number(" + B + "?.seconds_per_answer)) || Number(" + B + "?.seconds_per_answer) < 60 || Number(" + B + "?.seconds_per_answer) > 300 ? 'seconds_per_answer must be a whole number from 60 to 300' : '',\n"
-     "  !String(" + B + "?.role_title ?? '').trim() && !" + B + "?.application_id ? 'role_title or application_id is needed' : ''\n"
+     "  " + B + "?.preset_id && !" + UUID_RE + ".test(String(" + B + ".preset_id)) ? 'preset_id is not a uuid' : '',\n"
+     "  " + B + "?.fluency_feedback !== undefined && " + B + "?.fluency_feedback !== null && typeof " + B + ".fluency_feedback !== 'boolean' ? 'fluency_feedback must be true or false' : '',\n"
+     "  !" + B + "?.preset_id && (!Number.isInteger(Number(" + B + "?.question_count)) || Number(" + B + "?.question_count) < 3 || Number(" + B + "?.question_count) > 10) ? 'question_count must be a whole number from 3 to 10' : '',\n"
+     "  !" + B + "?.preset_id && (!Number.isInteger(Number(" + B + "?.seconds_per_answer)) || Number(" + B + "?.seconds_per_answer) < 60 || Number(" + B + "?.seconds_per_answer) > 300) ? 'seconds_per_answer must be a whole number from 60 to 300' : '',\n"
+     "  !String(" + B + "?.role_title ?? '').trim() && !" + B + "?.application_id && !" + B + "?.preset_id ? 'role_title or application_id is needed' : ''\n"
      "].filter(Boolean).join('; ') }}", "string"),
 ]
 
@@ -124,8 +138,8 @@ APP = "$('Get application').all().map(i => i.json).find(r => r && r.id)"
 
 nodes = [
     node("About", "n8n-nodes-base.stickyNote", 1, [0, 0], {"content":
-        "## interview-questions (Premium)\nStarts a practice interview. Picks `question_count` questions from the team **question bank** (Wasit's sheet `Interview question bank`, 100 questions, also in `docs/content/interview_question_bank.psv`), creates the `interview_sessions` row and returns `{ok, session_id, questions}`.\n\n"
-        "**No AI model and no Code nodes**: the questions are the bank's own words, picked with n8n's own nodes (Split Out, Filter, Sort, Remove Duplicates, Merge, Limit, Aggregate). It still logs one `ai_runs` row with `workflow` = `interview-session`, because that row is what counts against the monthly allowance. The allowance itself is read from `plan_limits` by **cc-auth-and-limits**.\n\n"
+        "## interview-questions (Premium, voice)\nStarts a voice practice interview. With `preset_id` (a company round) it uses that preset's questions, count and time per answer. Otherwise (\"Any role\") it picks `question_count` questions from the team **question bank** (Wasit's sheet `Interview question bank`, 100 questions, also in `docs/content/interview_question_bank.psv`), creates the `interview_sessions` row and returns `{ok, session_id, questions}`.\n\n"
+        "**No AI model and no Code nodes**: the questions are the bank's own words, picked with n8n's own nodes (Split Out, Filter, Sort, Remove Duplicates, Merge, Limit, Aggregate). It still logs one `ai_runs` row with `workflow` = `interview-voice`, because that row is what counts against the monthly allowance. The allowance itself is read from `plan_limits` by **cc-auth-and-limits**.\n\n"
         "Answers are graded by **interview-grading**.\n\n"
         "**After import (Muntaha):**\n1. **Auth check** → `cc-auth-and-limits`.\n2. Every HTTP node → `CC Supabase service`.\n3. **Settings → supabase_url** is the live project already.\n4. Settings → Error workflow → `cc-error-handler`.\n5. If Wasit edits the bank: update `docs/content/interview_question_bank.psv` and re-run `python3 scripts/n8n/make_interview_questions.py` (it rewrites the **Question bank** node).",
         "height": 520, "width": 720, "color": 4}),
@@ -134,7 +148,7 @@ nodes = [
         "2. **Tag** marks each question with its pool (track / general / other), whether this student answered it in their last 40 answers, and its type order.\n"
         "3. For each pool: **Sort random**, then **Sort by seen** (unseen first, still random within). **One of each type** keeps the first question of every type; merged in front of the rest, de-duplicated by id and sorted by seen once more (a stable sort), that gives unseen questions first, with one of each type first among them.\n"
         "4. **Limit** + **Aggregate** take the first n. **Combine** joins both pools and orders them motivational → behavioural → technical_light → curveball.\n"
-        "Only the bank's own wording is ever returned.\n\n### Plan\nPremium only (`plan_limits`: interview-session 0 on Free and Pro, 30 on Premium, live 8 Dec). Checked in `cc-auth-and-limits`.",
+        "Only the bank's own wording is ever returned.\n\n### Company rounds (preset_id)\nFixed questions first (position order), then the preset's other questions (unseen first), then the bank's general questions only if still short. No model: every question is one the team wrote. Drafts only for admins.\n\n### Plan\nPremium only (`plan_limits`: interview-voice 0 on Free and Pro, 5 on Premium, from 13_interview_presets.sql). Checked first, in `cc-auth-and-limits`, so at the limit no session is created.",
         "height": 470, "width": 720, "color": 6}),
     node("Webhook", "n8n-nodes-base.webhook", 2, [48, 720], {"httpMethod": "POST", "path": NAME, "responseMode": "responseNode", "options": {"allowedOrigins": ORIGINS}},
          webhookId=U(), notes="POST /webhook/interview-questions", notesInFlow=True),
@@ -144,7 +158,7 @@ nodes = [
     node("Auth check", "n8n-nodes-base.executeWorkflow", 1.2, [720, 720], {"workflowId": {"__rl": True, "value": "wk8gX9iGBF7gFdoM", "mode": "list",
         "cachedResultUrl": "/workflow/wk8gX9iGBF7gFdoM", "cachedResultName": "cc-auth-and-limits"},
         "workflowInputs": {"mappingMode": "defineBelow", "value": {}, "matchingColumns": [], "schema": [], "attemptToConvertTypes": False, "convertFieldsToString": True}, "options": {}},
-        onError="continueErrorOutput", notes="Who is this, plan, allowance from plan_limits (feature interview-session)", notesInFlow=True),
+        onError="continueErrorOutput", notes="Who is this, plan, allowance from plan_limits (feature interview-voice)", notesInFlow=True),
     if_node("Allowed?", "={{ $json.ok }}", "true", [944, 720]),
     if_node("Not signed in?", "={{ $json.code }}", "equals", [1168, 960], "not_signed_in"),
     reply("Reply 401", "{\n  \"ok\": false,\n  \"code\": \"not_signed_in\"\n}", [1392, 900], 401),
@@ -152,7 +166,7 @@ nodes = [
     reply("Reply limit_reached", "={{ { ok: false, code: 'limit_reached', retryable: false, used: " + AUTH + ".json.used ?? 0, limit: " + AUTH + ".json.limit ?? 0 } }}", [1616, 1100]),
     set_node("Check inputs", [1168, 720], CHECKS),
     if_node("Inputs ok?", "={{ $json.problem === '' }}", "true", [1392, 720]),
-    http("Log bad_input", [2064, 1300], "POST", "ai_runs", body=LOG("refused", "error_code: 'bad_input', error_message: String($json.problem || 'application not found for this student').slice(0, 500), "), on_error="continueRegularOutput", note="Refused: doesn't count"),
+    http("Log bad_input", [2064, 1300], "POST", "ai_runs", body=LOG("refused", "error_code: 'bad_input', error_message: String($json.problem || ($('Has preset?').isExecuted && " + CI + ".preset_id ? 'preset not found, or a draft and not an admin' : 'application not found for this student')).slice(0, 500), "), on_error="continueRegularOutput", note="Refused: doesn't count"),
     reply("Reply bad_input", "{\n  \"ok\": false,\n  \"code\": \"bad_input\",\n  \"retryable\": false\n}", [2288, 1300]),
     http("Get application", [1616, 720], "GET", "applications", query=[("id", "=eq.{{ " + CI + ".application_id || '" + NOAPP + "' }}"),
          ("user_id", "=eq.{{ " + UID + " }}"), ("select", "id,title,organisation")], always=True, note="Only this student's application (none if not given)"),
@@ -189,18 +203,54 @@ for k, (pool, y) in enumerate([("track", 520), ("general", 920)]):
         limit(f"Take n ({pool})", [4528, y], "={{ Math.max(1, " + (PR + ".n_track" if pool == "track" else PR + ".question_count - " + PR + ".n_track") + ") }}"),
         aggregate(f"Picked ({pool})", [4752, y], f"{pool}_picked"),
     ]
+# Preset branch (a company round)
+GP = "$('Get preset').all().map(i => i.json).find(r => r && r.id)"
+GENERAL_BANK = json.dumps([b["q"] for b in BANK if b["track"] == "general"], ensure_ascii=False)
+RECENT = "$('Recent questions').all().map(i => i.json.question).filter(Boolean)"
+PQ = "$('Get preset questions').all().map(i => i.json).filter(q => q && q.text)"
+UNSEEN_FIRST = ".sort(() => Math.random() - 0.5).sort((a, b) => (" + RECENT + ".includes(a) ? 1 : 0) - (" + RECENT + ".includes(b) ? 1 : 0))"
 nodes += [
+    if_node("Has preset?", "={{ !!" + CI + ".preset_id }}", "true", [2176, 420]),
+    http("Get preset", [2400, 300], "GET", "interview_presets", query=[("id", "=eq.{{ " + CI + ".preset_id }}"),
+         ("select", "id,company,programme,round_label,question_count,seconds_per_answer,status")], always=True, note="The company round (service key: drafts too)"),
+    http("Get preset questions", [2624, 300], "GET", "interview_preset_questions", query=[("preset_id", "=eq.{{ " + CI + ".preset_id }}"),
+         ("select", "text,position,fixed"), ("order", "position.asc")], always=True, note="Its questions"),
+    http("Get admin", [2848, 300], "GET", "profiles", query=[("id", "=eq.{{ " + UID + " }}"), ("select", "is_admin")], always=True, note="Drafts are for admins only"),
+    if_node("Preset ok?", "={{ !!" + GP + " && (" + GP + ".status === 'live' || $('Get admin').all().some(i => i.json?.is_admin === true)) }}", "true", [3072, 300]),
+    set_node("Preset session", [3296, 300], [
+        ("role_title", "={{ (" + CI + ".role_title || (" + GP + ".programme + ' at ' + " + GP + ".company)).slice(0, 200) }}", "string"),
+        ("track_key", "={{ null }}", "string"),
+        ("question_count", "={{ " + GP + ".question_count }}", "number"),
+        ("seconds_per_answer", "={{ " + GP + ".seconds_per_answer }}", "number"),
+        ("preset_id", "={{ " + GP + ".id }}", "string"),
+        # Fixed questions in position order, then the preset's others (unseen first), then general bank questions
+        ("questions", "={{ [...new Set([\n"
+         "  ..." + PQ + ".filter(q => q.fixed).sort((a, b) => a.position - b.position).map(q => q.text),\n"
+         "  ..." + PQ + ".filter(q => !q.fixed).map(q => q.text)" + UNSEEN_FIRST + ",\n"
+         "  ..." + GENERAL_BANK + UNSEEN_FIRST + "\n"
+         "])].slice(0, " + GP + ".question_count) }}", "array"),
+        ("from_bank", "={{ Math.max(0, " + GP + ".question_count - new Set(" + PQ + ".map(q => q.text)).size) }}", "number"),
+    ], executeOnce=True),
     node("Both pools", "n8n-nodes-base.merge", 3.2, [4976, 720], {"mode": "combine", "combineBy": "combineByPosition", "options": {}}),
     set_node("Combine", [5200, 720], [
         ("chosen", "={{ [...($json.track_picked || []).slice(0, " + PR + ".n_track), ...($json.general_picked || []).slice(0, " + PR + ".question_count - " + PR + ".n_track)].sort((a, b) => a.order - b.order) }}", "array"),
     ]),
-    if_node("Picked ok?", "={{ $json.chosen.length === " + PR + ".question_count && new Set($json.chosen.map(c => c.id)).size === $json.chosen.length }}", "true", [5424, 720]),
+    set_node("Any-role session", [5312, 720], [
+        ("role_title", "={{ " + PR + ".role_title || null }}", "string"),
+        ("track_key", "={{ " + PR + ".track_used || null }}", "string"),
+        ("question_count", "={{ " + PR + ".question_count }}", "number"),
+        ("seconds_per_answer", "={{ " + CI + ".seconds_per_answer }}", "number"),
+        ("preset_id", "={{ null }}", "string"),
+        ("questions", "={{ $json.chosen.map(c => c.q) }}", "array"),
+    ]),
+    node("Session ready", "n8n-nodes-base.noOp", 1, [5424, 560], {}),
+    if_node("Picked ok?", "={{ $json.questions.length === $json.question_count && new Set($json.questions).size === $json.questions.length }}", "true", [5536, 720]),
     http("Create session", [5648, 720], "POST", "interview_sessions", prefer="return=representation",
-         body="={{ JSON.stringify({ user_id: " + UID + ", role_title: " + PR + ".role_title || null, track_key: " + PR + ".track_used || null, application_id: " + CI + ".application_id, question_count: " + PR + ".question_count, seconds_per_answer: " + CI + ".seconds_per_answer, status: 'in_progress' }) }}",
-         note="One session row, in_progress"),
+         body="={{ JSON.stringify({ user_id: " + UID + ", role_title: " + SR + ".role_title || null, track_key: " + SR + ".track_key || null, application_id: " + SR + ".preset_id ? null : " + CI + ".application_id, question_count: " + SR + ".question_count, seconds_per_answer: " + SR + ".seconds_per_answer, preset_id: " + SR + ".preset_id || null, fluency_feedback: " + CI + ".fluency_feedback, status: 'in_progress' }) }}",
+         note="One session row, in_progress (preset_id, fluency_feedback)"),
     http("Log success", [5872, 720], "POST", "ai_runs", body="={{ JSON.stringify({ user_id: " + UID + ", workflow: '" + FEATURE + "', model: $('Settings').first().json.model_name, input_tokens: 0, output_tokens: 0, cost_usd: 0, cost_pkr: 0, latency_ms: $now.toMillis() - $('Auth inputs').first().json.started_ms, status: 'success' }) }}",
          on_error="continueRegularOutput", note="success: counts as one session"),
-    reply("Reply ok", "={{ { ok: true, session_id: $('Create session').first().json.id, questions: " + CB + ".chosen.map(c => c.q) } }}", [6096, 720]),
+    reply("Reply ok", "={{ { ok: true, session_id: $('Create session').first().json.id, questions: " + SR + ".questions, seconds_per_answer: " + SR + ".seconds_per_answer } }}", [6096, 720]),
     set_node("Failure details", [5872, 1500], [("user_id", "={{ " + AUTH + "?.json?.user_id ?? null }}", "string"), ("model", "={{ $('Settings').first().json.model_name }}", "string"),
              ("latency_ms", "={{ $now.toMillis() - $('Auth inputs').first().json.started_ms }}", "number"),
              ("error_message", "={{ ($prevNode.name + ': ' + ($json.error?.message || $json.error || 'could not pick the questions')).slice(0, 500) }}", "string")]),
@@ -219,9 +269,13 @@ connections = {
     "Not signed in?": C("Reply 401", "Log limit"), "Log limit": C("Reply limit_reached"),
     "Check inputs": C("Inputs ok?"), "Inputs ok?": C("Get application", "Log bad_input"), "Log bad_input": C("Reply bad_input"),
     "Get application": C("Application ok?", "Failure details"), "Application ok?": C("Recent questions", "Log bad_input"),
-    "Recent questions": C("Prepare", "Failure details"), "Prepare": C("Question bank"), "Question bank": C("Split Out"),
+    "Recent questions": C("Has preset?", "Failure details"),
+    "Has preset?": C("Get preset", "Prepare"),
+    "Get preset": C("Get preset questions", "Failure details"), "Get preset questions": C("Get admin", "Failure details"),
+    "Get admin": C("Preset ok?", "Failure details"), "Preset ok?": C("Preset session", "Log bad_input"),
+    "Preset session": C("Session ready"), "Prepare": C("Question bank"), "Question bank": C("Split Out"),
     "Split Out": C("Tag"), "Tag": C(["Track pool", "General pool"]),
-    "Combine": C("Picked ok?"), "Picked ok?": C("Create session", "Failure details"),
+    "Combine": C("Any-role session"), "Any-role session": C("Session ready"), "Session ready": C("Picked ok?"), "Picked ok?": C("Create session", "Failure details"),
     "Create session": C("Log success", "Failure details"), "Log success": C("Reply ok"),
     "Failure details": C("Log failure"), "Log failure": C("Reply ai_unavailable"),
 }
@@ -245,7 +299,9 @@ NOTES = {"Settings": "Supabase URL; model name for ai_runs", "Auth inputs": "Tok
          "Split Out": "One item per question", "Tag": "Pool, seen before?, type order",
          "Track pool": "The student's track (general when there's no track; Combine then takes 0)", "General pool": "The 20 general questions",
          "Both pools": "Track picks + general picks side by side", "Combine": "n from each pool, ordered by type",
-         "Picked ok?": "Exactly question_count, no repeats?", "Failure details": "What went wrong, with the user id",
+         "Picked ok?": "Exactly question_count, no repeats?", "Has preset?": "A company round, or Any role?",
+         "Preset ok?": "Found, and live (or the student is an admin)?", "Preset session": "Fixed first, then the preset's others, then general bank",
+         "Any-role session": "The bank picks, as before", "Session ready": "Either way: what the session gets", "Failure details": "What went wrong, with the user id",
          "Reply 401": "not_signed_in", "Reply limit_reached": "Not Premium or used up", "Reply bad_input": "Bad request or not their application",
          "Reply ok": "session_id + questions", "Reply ai_unavailable": "Try again later"}
 for pool in ["track", "general"]:

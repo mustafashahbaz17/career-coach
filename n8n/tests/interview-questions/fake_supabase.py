@@ -10,9 +10,25 @@ LOCK = threading.Lock()
 
 def fresh():
     return {
-        "profiles": [{"id": PREM, "plan": "premium"}, {"id": FREE, "plan": "free"}, {"id": PREM2, "plan": "premium"}],
-        "plan_limits": [{"plan": "free", "feature": "interview-session", "monthly_limit": 0}, {"plan": "pro", "feature": "interview-session", "monthly_limit": 0},
+        "profiles": [{"id": PREM, "plan": "premium", "is_admin": False}, {"id": FREE, "plan": "free", "is_admin": False}, {"id": PREM2, "plan": "premium", "is_admin": True}],
+        "plan_limits": [{"plan": "free", "feature": "interview-voice", "monthly_limit": 0}, {"plan": "pro", "feature": "interview-voice", "monthly_limit": 0},
+                        {"plan": "premium", "feature": "interview-voice", "monthly_limit": 5},
                         {"plan": "premium", "feature": "interview-session", "monthly_limit": 30}],
+        # Two sample presets in the shape of supabase/13_interview_presets.sql: one live, one draft
+        "interview_presets": [
+            {"id": "bbbbbbbb-0000-4000-8000-000000000001", "company": "Reckitt", "programme": "Management Trainee (RMT)", "round_label": "Video interview", "question_count": 4, "seconds_per_answer": 120, "status": "live"},
+            {"id": "bbbbbbbb-0000-4000-8000-000000000002", "company": "Unilever", "programme": "Future Leaders Programme (UFLP)", "round_label": "Digital interview", "question_count": 4, "seconds_per_answer": 150, "status": "draft"},
+            {"id": "bbbbbbbb-0000-4000-8000-000000000003", "company": "Nestlé", "programme": "Nestlé LEAD Management Trainee", "round_label": "Final interview", "question_count": 6, "seconds_per_answer": 180, "status": "live"}],
+        "interview_preset_questions": [
+            {"preset_id": "bbbbbbbb-0000-4000-8000-000000000001", "position": 1, "fixed": True, "text": "Why Reckitt, and why this function?"},
+            {"preset_id": "bbbbbbbb-0000-4000-8000-000000000001", "position": 100, "fixed": False, "text": "Tell me about a time you made a decision without all the information you wanted."},
+            {"preset_id": "bbbbbbbb-0000-4000-8000-000000000001", "position": 100, "fixed": False, "text": "Tell me about a time you spotted an opportunity that others had missed."},
+            {"preset_id": "bbbbbbbb-0000-4000-8000-000000000001", "position": 100, "fixed": False, "text": "Tell me about a time you gave someone direct feedback they did not want to hear."},
+            {"preset_id": "bbbbbbbb-0000-4000-8000-000000000001", "position": 100, "fixed": False, "text": "Tell me about a time you delivered something important under a tight deadline."},
+            {"preset_id": "bbbbbbbb-0000-4000-8000-000000000001", "position": 2, "fixed": True, "text": "Walk me through one Reckitt brand you would like to work on."},
+            {"preset_id": "bbbbbbbb-0000-4000-8000-000000000002", "position": 1, "fixed": True, "text": "Why do you want to join the Unilever Future Leaders Programme?"},
+            {"preset_id": "bbbbbbbb-0000-4000-8000-000000000003", "position": 1, "fixed": True, "text": "Why Nestlé, and why the LEAD programme?"},
+            {"preset_id": "bbbbbbbb-0000-4000-8000-000000000003", "position": 100, "fixed": False, "text": "Tell me about a time you worked with people very different from you."}],
         "monthly_usage": [],
         "interview_sessions": [], "interview_answers": [], "ai_runs": [], "applications": [],
         "_prompts": [], "_model_mode": "ok", "_attempts": {},
@@ -85,6 +101,7 @@ class H(BaseHTTPRequestHandler):
                 rows = [r for r in DB.get(m.group(1), []) if match(r, q)]
                 if "order" in q and q["order"][0].startswith("question_index"): rows.sort(key=lambda r: r["question_index"])
                 if "order" in q and q["order"][0] == "created_at.desc": rows.sort(key=lambda r: r.get("created_at", ""), reverse=True)
+                if "order" in q and q["order"][0] == "position.asc": rows.sort(key=lambda r: r.get("position", 0))
                 if "limit" in q: rows = rows[:int(q["limit"][0])]
                 if "select" in q and q["select"][0] != "*":
                     cols = q["select"][0].split(","); rows = [{c: r.get(c) for c in cols} for r in rows]
