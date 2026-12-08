@@ -54,7 +54,7 @@ Webhook → AI settings → Auth check (cc-auth-and-limits, feature interview-se
 | `ai_runs` (`workflow` = `interview-grading`) | `success` with tokens and cost · `refused` for bad input · `limit_reached` · `failed` with the user id |
 
 Grading does **not** use up the monthly allowance: the allowance is counted when a session starts
-(`interview-questions` logs `workflow` = `interview-session`). So a Premium student who starts their 10th
+(`interview-questions` logs `workflow` = `interview-session`). So a Premium student who starts their last
 session of the month can still finish it.
 
 ## Guardrails
