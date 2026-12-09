@@ -18,6 +18,8 @@
   --dark-pop:#222B21; --dark-pop-line:rgba(241,235,223,.16);
 }
 .theme-toggle{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;border:1px solid rgba(241,235,223,.4);background:transparent;color:var(--on-green);cursor:pointer;flex:none}
+.theme-toggle.on-card{width:auto;height:auto;min-height:40px;gap:8px;padding:6px 14px;border-radius:999px;border-color:var(--rule-strong);color:var(--ink);font:inherit;font-weight:700;font-size:14px}
+.theme-toggle.on-card:hover{background:var(--paper-2)}
 .theme-toggle:hover{background:rgba(241,235,223,.14)}
 .theme-toggle:focus-visible{outline:2px solid #FF8C2F;outline-offset:2px}
 

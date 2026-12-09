@@ -9,6 +9,7 @@ import { friendlyAuthError, passwordProblem } from '../../auth/authErrors'
 import { displayName } from '../../lib/displayName'
 import AvatarDialog from '../../components/avatars/AvatarDialog'
 import EmailRemindersToggle from '../../components/EmailRemindersToggle'
+import ThemeToggle from '../../components/ThemeToggle'
 import BaraPeek from '../../components/mascot/BaraPeek'
 
 const PLAN_NAME: Record<string, string> = { free: 'Free', pro: 'Pro', premium: 'Premium' }
@@ -235,6 +236,11 @@ export default function Account() {
           <section className="card stack-s" aria-label="Reminders">
             <h2 style={{ fontSize: 20 }}>Reminders</h2>
             <EmailRemindersToggle />
+          </section>
+          <section className="card stack-s" aria-label="Appearance">
+            <h2 style={{ fontSize: 20 }}>Appearance</h2>
+            <p className="small muted" style={{ margin: 0 }}>Switch between light and dark. The site opens in light mode until you choose dark.</p>
+            <div><ThemeToggle labelled /></div>
           </section>
           {details.length > 0 && (
             <section className="card stack-s" aria-label="Your details">

@@ -9,7 +9,6 @@ import { displayName } from '../lib/displayName'
 import CapyAvatar from './avatars/CapyAvatar'
 import { avatarOf } from '../lib/avatar'
 import { useScrollProgress } from '../lib/useMotion'
-import ThemeToggle from './ThemeToggle'
 import CapyDance, { DANCE_EVENT } from './CapyDance'
 
 // Links for signed-in students. The current page is highlighted.
@@ -130,7 +129,6 @@ export default function PublicLayout() {
         {session ? (
           <>
             {/* the student's capybara + name (the name hides on narrower screens); opens My account */}
-            <ThemeToggle />
             <NavLink className="nav-user" to="/account" title={`My account · ${session.user.email ?? ''}`} aria-label={`My account, signed in as ${name}`}>
               <span className="nav-avatar"><CapyAvatar avatar={avatarOf(session)} size={32} /></span>
               <span className="nav-name">{name}</span>
@@ -147,7 +145,6 @@ export default function PublicLayout() {
               <NavLink className={({ isActive }) => `btn sm ${isActive ? '' : 'ghost'}`} to="/pricing">Pricing</NavLink>
             </nav>
             <div className="grow" />
-            <ThemeToggle />
             <Link className="btn sm" to="/signin">Sign in</Link>
             <Link className="btn pri sm" to="/signup">
               <span className="desk-only">Get started free</span>
