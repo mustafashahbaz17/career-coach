@@ -12,6 +12,9 @@ const REVEAL = [
   '.page-head', '.sec-title', '.pub-sec > h2', '.pub-sec > div > h2', '.pub-sec > div > p', '.pub-sec > p',
   '.grid > .card', '.grid > article', '.journey > .step', '.faq > details', '.faq > h2',
   '.hero > .stack-m > *', '.hero-board-wrap', '.steps', '.placeholder',
+  // landing page (editorial layout): the screenshot, section headings, steps, features, promises, plans, questions
+  '.ed-hero-shot', '.ed-sec > h2', '.ed-head', '.ed-why > p', '.ed-steps > li', '.ed-feature', '.ed-promises > div',
+  '.ed-sec .plan-card', '.ed-faq details', '.ed-close > *',
 ].join(',')
 
 const reduced = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches

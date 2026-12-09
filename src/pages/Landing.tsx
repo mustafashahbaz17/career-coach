@@ -3,11 +3,13 @@
 // The three screenshots are of the real app with a sample student and sample organisations
 // (made by scripts/walkthrough-clips/shoot.py), and their captions say so.
 // Reads: plan_limits (through PlanCards). Calls no n8n webhooks.
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import BaraPose from '../components/mascot/BaraPose'
 import PlanCards from '../components/PlanCards'
 import EligibilityCheck from '../components/EligibilityCheck'
 import { useAuth } from '../auth/AuthProvider'
+import { useScrollReveal } from '../lib/useMotion'
 
 const STEPS = [
   { title: 'Add your details', text: 'Upload your CV as a PDF or paste your LinkedIn link, and the form fills itself. Check it, add your CGPA, and continue.' },
@@ -72,9 +74,12 @@ function Shot({ s, eager }: { s: NonNullable<Feature['shot']>; eager?: boolean }
 }
 
 export default function Landing() {
+  // Below the first screen, headings, the screenshot, steps, features, plans and questions fade up as you scroll (once each; off with reduced motion)
+  const [root, setRoot] = useState<HTMLElement | null>(null)
+  useScrollReveal(root, 'landing')
   const { session, profile } = useAuth()
   return (
-    <div className="ed">
+    <div className="ed" ref={setRoot}>
       {/* Hero: headline, one sentence, one button, one link. Then the real product, large. */}
       <section className="wrap ed-hero hero-split" aria-labelledby="ed-title">
         <div className="hero-copy">

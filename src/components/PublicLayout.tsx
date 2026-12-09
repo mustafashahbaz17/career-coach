@@ -8,6 +8,7 @@ import { homeFor, useAuth } from '../auth/AuthProvider'
 import { displayName } from '../lib/displayName'
 import CapyAvatar from './avatars/CapyAvatar'
 import { avatarOf } from '../lib/avatar'
+import { useScrollProgress } from '../lib/useMotion'
 
 // Links for signed-in students. The current page is highlighted.
 // Desktop: the five main tools, then a "More" menu for the rest. Phones (flat): every link in one
@@ -91,6 +92,7 @@ export default function PublicLayout() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const name = displayName(profile, session)
+  useScrollProgress() // writes how far down the page you are into --scroll-p, which the orange bar at the top uses
   useScrollToHash() // opening /walkthrough#cv or /#features from another page lands on that section
 
   async function onSignOut() {
@@ -100,6 +102,7 @@ export default function PublicLayout() {
 
   return (
     <>
+      <div className="scroll-bar" aria-hidden="true" />
       <header className={`pubnav${session ? ' appnav' : ''}`}>
         <Link className="brand" to={session ? homeFor(profile) : '/'} style={{ padding: 0 }}>
           <Logo />
