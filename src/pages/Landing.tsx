@@ -6,6 +6,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import BaraPose from '../components/mascot/BaraPose'
+import Doodle from '../components/Doodle'
 import PlanCards from '../components/PlanCards'
 import EligibilityCheck from '../components/EligibilityCheck'
 import { useAuth } from '../auth/AuthProvider'
@@ -83,7 +84,7 @@ export default function Landing() {
       {/* Hero: headline, one sentence, one button, one link. Then the real product, large. */}
       <section className="wrap ed-hero hero-split" aria-labelledby="ed-title">
         <div className="hero-copy">
-        <h1 id="ed-title">See which programmes you qualify for, and when they close.</h1>
+        <h1 id="ed-title">See which programmes you <span className="mark">qualify</span> for, and when they close.</h1>
         <p className="ed-lead">
           Career Coach checks your CGPA, degree and graduation year against management trainee programmes, internships and scholarships,
           keeps the ones you save on a deadline board, and helps you tailor your CV and practise the interview.
@@ -92,6 +93,7 @@ export default function Landing() {
           <Link className="btn pri" to="/signup">Get started free</Link>
           <Link to="/walkthrough">See how it works</Link>
         </div>
+        <Doodle text="free, no card needed" />
         </div>
         <EligibilityCheck />
       </section>

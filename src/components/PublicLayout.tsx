@@ -103,6 +103,8 @@ export default function PublicLayout() {
   return (
     <>
       <div className="scroll-bar" aria-hidden="true" />
+      {/* shared by .hand outlines: a gentle wobble */}
+      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" focusable="false"><filter id="wobble"><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="2" seed="4" /><feDisplacementMap in="SourceGraphic" scale="4" /></filter></svg>
       <header className={`pubnav${session ? ' appnav' : ''}`}>
         <Link className="brand" to={session ? homeFor(profile) : '/'} style={{ padding: 0 }}>
           <Logo />

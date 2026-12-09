@@ -17,6 +17,7 @@ import { normaliseUrl, todayPk } from '../../lib/deadlines'
 import DaysLeft from '../../components/DaysLeft'
 import { addApplication, FREE_TRACKER_LIMIT, TRACKER_FULL } from '../../lib/tracker'
 import VentDock from '../../components/VentDock'
+import Doodle from '../../components/Doodle'
 import BaraPeek from '../../components/mascot/BaraPeek'
 
 const STATUSES = [
@@ -215,6 +216,7 @@ export default function Tracker() {
                   <Link className="btn pri sm" to="/matches">See my matches</Link>
                   <button type="button" className="btn sm" onClick={() => openForm('saved')}>Add my own</button>
                 </div>
+                <Doodle text="start here" />
               </div>
             </div>
           )}

@@ -290,3 +290,32 @@ body{background-image:var(--linen-tex);background-size:400px 400px;background-at
 @keyframes peek-say{from{opacity:0;transform:scale(.6)}}
 @media (max-width:520px){.page-head:has(.bara-peek),.acct-head:has(.bara-peek){padding-right:92px}.bara-peek{--peek:76px!important}}
 @media (prefers-reduced-motion:reduce){.peek-rise{animation:none;transform:none}.peek-tilt{transition:none}.peek-hop.on,.peek-say{animation:none}}
+
+
+/* ---------- hand-drawn touches: marker highlight, squiggle under headings, doodle notes, tilted stickers, wobbly borders ---------- */
+.mark{position:relative;display:inline-block;z-index:0}
+.mark::before{content:"";position:absolute;left:-.1em;right:-.1em;bottom:.03em;height:.46em;z-index:-1;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%2020%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M1%2011%20C%206%203%2C%2028%208%2C%2050%205%20S%2093%202%2C%2099%208%20C%2097%2015%2C%2072%2017%2C%2049%2016%20S%209%2020%2C%201%2011%20Z%27%20fill%3D%27%23FF8C2F%27%20fill-opacity%3D%27.5%27/%3E%3C/svg%3E") no-repeat 0 0/100% 100%;
+  transform:rotate(-1.2deg);clip-path:inset(0 100% 0 0);animation:hand-in .7s .5s forwards ease-out}
+.page-head h1{display:inline-block;position:relative;margin-bottom:8px}
+.page-head h1::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:9px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20120%209%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M2%205%20C%2012%201%2C%2022%208%2C%2034%204%20S%2056%202%2C%2068%205%20S%2092%208%2C%20118%203%27%20fill%3D%27none%27%20stroke%3D%27%23FF8C2F%27%20stroke-width%3D%273%27%20stroke-linecap%3D%27round%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3C/svg%3E") no-repeat 0 0/100% 100%;
+  clip-path:inset(0 100% 0 0);animation:hand-in .8s .35s forwards ease-out}
+@keyframes hand-in{to{clip-path:inset(0 0 0 0)}}
+
+.doodle{display:flex;align-items:flex-start;gap:4px;margin-top:6px;color:var(--ink,#14231F);transform:rotate(-2deg);transform-origin:left top;pointer-events:none}
+.doodle svg{flex:none;overflow:visible}
+.doodle path{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:90;stroke-dashoffset:90;animation:doodle-draw .7s .8s forwards ease-out}
+.doodle path + path{stroke-dasharray:40;stroke-dashoffset:40;animation-delay:1.25s}
+.doodle > span{font:italic 700 19px/1 var(--serif,Georgia,serif);padding-top:20px;white-space:nowrap}
+@keyframes doodle-draw{to{stroke-dashoffset:0}}
+.ed-hero .doodle{margin-left:56px}
+
+/* stickers sit a little crooked */
+.ed-prem,.chip.mint,.chip.coral{display:inline-block;transform:rotate(-2deg)}
+.chip.sample{transform:rotate(1.5deg)}
+.ed-n{width:fit-content;transform:rotate(-4deg);transform-origin:left bottom}
+
+/* a few cards get a hand-drawn outline: only the outline wobbles (SVG filter #wobble, defined once in PublicLayout), never the text */
+.hand{position:relative}
+.hand::after{content:"";position:absolute;inset:-1px;border:2px solid rgba(58,69,52,.5);border-radius:inherit;filter:url(#wobble);pointer-events:none}
+
+@media (prefers-reduced-motion:reduce){.mark::before,.page-head h1::after{clip-path:none;animation:none}.doodle path{stroke-dashoffset:0;animation:none}}
