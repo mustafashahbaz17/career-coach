@@ -1,19 +1,19 @@
-// Bara as the interviewer for "Practise by voice": our own capybara in a charcoal suit and an orange tie,
+// Coach Capy as the interviewer for "Practise by voice": our own capybara in a charcoal suit and an orange tie,
 // sitting at a desk with his clipboard. Pure SVG + CSS (no video), so it is light and works on phones.
 //   speaking  – his mouth opens and closes with the voice agent's audio level, small head bob
 //   listening – the call is live and he is quiet: slow nod, blinks every few seconds
 //   idle      – between questions or in Type mode: still, clipboard up
 // The mouth only moves while `state` is speaking, and it follows the AGENT's audio (getAudioBands),
 // so the student's microphone can never move it. Bobbing and nodding are off with reduced motion
-// (see .bi rules in polish.css). The head shapes are the same as the mascot sheet's Bara.
+// (see .bi rules in polish.css). The head shapes are the same as the mascot sheet's Coach Capy.
 import { useEffect, useRef } from 'react'
 
 export type InterviewerState = 'speaking' | 'listening' | 'idle'
 
 const LABELS: Record<InterviewerState, string> = {
-  speaking: 'Bara, your interviewer, is asking the question',
-  listening: 'Bara is listening to your answer',
-  idle: 'Bara, your interviewer, at his desk',
+  speaking: 'Coach Capy, your interviewer, is asking the question',
+  listening: 'Coach Capy is listening to your answer',
+  idle: 'Coach Capy, your interviewer, at his desk',
 }
 
 export default function BaraInterviewer({ state, level, size = 200 }: { state: InterviewerState; level?: () => number; size?: number }) {

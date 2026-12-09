@@ -30,7 +30,7 @@ import Coach from './pages/app/Coach'
 import Upgrade from './pages/app/Upgrade'
 
 export default function App() {
-  // Welcome splash with Bara: decided once, when the site first loads (first visit this browser session).
+  // Welcome splash with Coach Capy: decided once, when the site first loads (first visit this browser session).
   const { pathname } = useLocation()
   const [splash, setSplash] = useState(() => shouldShowSplash(pathname))
 

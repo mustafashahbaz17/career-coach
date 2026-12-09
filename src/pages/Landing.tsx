@@ -37,7 +37,7 @@ const FEATURES: Feature[] = [
   },
   {
     id: 'interview', title: 'Voice interview practice', premium: true,
-    text: 'Pick a company round (Unilever, Reckitt, P&G, Nestlé or BAT), a consulting case interview (McKinsey, BCG, Bain, Deloitte, PwC, EY or KPMG) or any role. Bara reads each question aloud and you answer out loud, then check the words before they’re scored. Three AI raters score each answer, and the feedback quotes your own words. At the end you get a report on each behaviour the company looks for, your pace and timing, which you can download as a PDF.',
+    text: 'Pick a company round (Unilever, Reckitt, P&G, Nestlé or BAT), a consulting case interview (McKinsey, BCG, Bain, Deloitte, PwC, EY or KPMG) or any role. Coach Capy reads each question aloud and you answer out loud, then check the words before they’re scored. Three AI raters score each answer, and the feedback quotes your own words. At the end you get a report on each behaviour the company looks for, your pace and timing, which you can download as a PDF.',
   },
   {
     id: 'coach', title: 'Coach chat',
@@ -49,7 +49,7 @@ const FEATURES: Feature[] = [
   },
   {
     id: 'vent', title: 'Vent space',
-    text: 'A private chat with Bara for rejections, a week of five deadlines, or pressure from home. Bara is an AI, not a counsellor. Rescue 1122 and the Taskeen helpline (0316-8275336) stay on the page, and move above the reply when a message sounds serious.',
+    text: 'A private chat with Coach Capy for rejections, a week of five deadlines, or pressure from home. Coach Capy is an AI, not a counsellor. Rescue 1122 and the Taskeen helpline (0316-8275336) stay on the page, and move above the reply when a message sounds serious.',
   },
 ]
 
@@ -190,7 +190,7 @@ export default function Landing() {
             <Link to="/walkthrough">See how it works</Link>
           </div>
         </div>
-        <BaraPose pose="offer" size={112} label="Bara, the Career Coach capybara, holding an offer letter" />
+        <BaraPose pose="offer" size={112} label="Coach Capy, the Career Coach capybara, holding an offer letter" />
       </section>
     </div>
   )

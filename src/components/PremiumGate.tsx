@@ -10,7 +10,7 @@ export default function PremiumGate({ what, points, children }: { what: string; 
   if (profile?.plan === 'premium') return <>{children}</>
   return (
     <div className="card stack-m premium-gate flexcol" style={{ alignItems: 'center', textAlign: 'center', padding: 'clamp(24px,4vw,40px)' }}>
-      <BaraPose pose="offer" size={120} label="Bara holding an offer letter" />
+      <BaraPose pose="offer" size={120} label="Coach Capy holding an offer letter" />
       <span className="chip gold">Premium</span>
       <h3 style={{ margin: 0 }}>{what} is part of the Premium plan</h3>
       <ul className="gate-points">

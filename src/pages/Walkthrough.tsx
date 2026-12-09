@@ -63,7 +63,7 @@ const STEPS: Step[] = [
   {
     id: 'interview', clip: 'interview', path: '/interview', title: 'Practise the interview', premium: true,
     doIt: <>Open <b>More › Interview practice</b>. Pick a company and round, or <b>Any role</b> and type the role, and press <b>Start interview</b>. Allow the microphone when your browser asks.</>,
-    see: <>Bara reads each question aloud and the timer starts when he finishes. Answer out loud, press <b>Done answering</b>, check the words we heard, then <b>Submit answer</b> for a score and feedback. At the end you get a report you can download as a PDF.</>,
+    see: <>Coach Capy reads each question aloud and the timer starts when he finishes. Answer out loud, press <b>Done answering</b>, check the words we heard, then <b>Submit answer</b> for a score and feedback. At the end you get a report you can download as a PDF.</>,
     note: <>When the timer runs out, what we heard so far is sent.</>,
     caption: `Answering a timed question and getting feedback. ${SAMPLE}`,
   },
@@ -76,8 +76,8 @@ const STEPS: Step[] = [
   {
     id: 'vent', clip: 'vent', path: '/vent', title: 'Use the Vent space',
     doIt: <>Open <b>More › Vent space</b>, write what’s on your mind and press <b>Send</b>.</>,
-    see: <>A reply from Bara that only you can see. Helplines are always on the page, and appear above the reply if a message sounds serious. <b>Delete my history</b> removes everything.</>,
-    note: <>Bara is an AI, not a counsellor. If you or someone else is in danger, call 1122.</>,
+    see: <>A reply from Coach Capy that only you can see. Helplines are always on the page, and appear above the reply if a message sounds serious. <b>Delete my history</b> removes everything.</>,
+    note: <>Coach Capy is an AI, not a counsellor. If you or someone else is in danger, call 1122.</>,
     caption: `Talking through a rejection in the Vent space. ${SAMPLE}`,
   },
   {

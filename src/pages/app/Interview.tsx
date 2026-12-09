@@ -11,7 +11,7 @@
 //      `interview-grading` (answer / abandon): grades one answer; after the last one it writes
 //        interview_sessions.report, which this page reads and turns into the PDF (src/lib/interviewReport.ts).
 //    n8n writes interview_sessions / interview_answers; the website only reads them.
-//  - Each question is one voice call (src/lib/voiceAgent.ts): Bara reads it aloud; the timer and
+//  - Each question is one voice call (src/lib/voiceAgent.ts): Coach Capy reads it aloud; the timer and
 //    seconds_taken start when he finishes reading. The student answers out loud, checks the text, submits.
 //    When the timer runs out, what was heard is sent. If the microphone or call fails, the exact reason
 //    is shown with Try again (there is no typing fallback: Eliza's decision, 9 Dec).
@@ -54,7 +54,7 @@ export default function Interview() {
         <BaraPeek pose="hello" />
       </div>
       <PremiumGate what="Interview practice" points={[
-        'Practise out loud: Bara reads each question and listens to your answer',
+        'Practise out loud: Coach Capy reads each question and listens to your answer',
         'Company rounds (Unilever, Reckitt, P&G, Nestlé, BAT), consulting case interviews, or any role',
         'Feedback on every answer from three AI raters, plus your pace and timing',
         'A report at the end that you can download as a PDF',
@@ -126,7 +126,7 @@ function Simulator() {
   }, [uid])
   useEffect(() => { void loadLists() }, [loadLists])
 
-  // The clock starts when Bara has finished reading the question (or 8 s after the call went live)
+  // The clock starts when Coach Capy has finished reading the question (or 8 s after the call went live)
   useEffect(() => {
     if (!q || result || review || !voice.readAt || startedAt.current) return
     startedAt.current = voice.readAt
@@ -171,7 +171,7 @@ function Simulator() {
     setAnswer('')
     setResult(null)
     setReview(false)
-    startedAt.current = 0 // set when Bara finishes reading
+    startedAt.current = 0 // set when Coach Capy finishes reading
     setLeft(s); setTiming(false)
     void voice.ask({ question: text, number: index + 1, total: n, role: roleRef.current })
   }
@@ -361,7 +361,7 @@ function Simulator() {
             {preset && (preset.rubric === 'case' ? (
               <p className="small muted" style={{ margin: 0 }}>
                 {preset.programme}. One business case in {preset.question_count} parts, up to {Math.round(preset.seconds_per_answer / 60 * 10) / 10} minutes each.
-                Bara reads the facts and figures for each part first, so keep a pen and paper ready. On the first part, take a moment to plan your structure before you start.
+                Coach Capy reads the facts and figures for each part first, so keep a pen and paper ready. On the first part, take a moment to plan your structure before you start.
               </p>
             ) : (
               <p className="small muted" style={{ margin: 0 }}>
@@ -442,7 +442,7 @@ function VoiceAnswer({ voice, review, busy, answer, setAnswer, onDone, onSubmit,
   voice: Voice; review: boolean; busy: boolean; answer: string; setAnswer: (v: string) => void; onDone: () => void; onSubmit: () => void; onRetry: () => void
 }) {
   const bara: InterviewerState = review || voice.state !== 'live' ? 'idle' : voice.talking ? 'speaking' : 'listening'
-  const status = voice.state === 'connecting' ? 'Connecting…' : voice.talking ? 'Bara is asking' : 'Listening'
+  const status = voice.state === 'connecting' ? 'Connecting…' : voice.talking ? 'Coach Capy is asking' : 'Listening'
   if (voice.state === 'failed' && !review) {
     return (
       <div className="iv-voice">

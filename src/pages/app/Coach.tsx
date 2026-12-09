@@ -111,7 +111,7 @@ export default function Coach() {
       <div className="page-head">
         <div>
           <h1 style={{ fontSize: 'clamp(26px,3.4vw,36px)' }}>Coach</h1>
-          <p className="muted">Ask Bara anything about recruitment season. Answers use your profile, career tracks and tracker.</p>
+          <p className="muted">Ask Coach Capy anything about recruitment season. Answers use your profile, career tracks and tracker.</p>
         </div>
         <BaraPeek pose="hello" />
       </div>

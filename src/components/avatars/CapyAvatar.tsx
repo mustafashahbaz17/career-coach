@@ -1,6 +1,6 @@
 // One capybara profile picture, as a round badge. `avatar` is the stored key ('bara', 'consultant', …);
-// an unknown key falls back to Bara. Decorative by default; pass `label` when it stands alone.
-// The drawings come from docs/mascot/capy_avatars.py (same shapes as Bara). Fixed, trusted strings.
+// an unknown key falls back to Coach Capy. Decorative by default; pass `label` when it stands alone.
+// The drawings come from docs/mascot/capy_avatars.py (same shapes as Coach Capy). Fixed, trusted strings.
 import { AVATAR_VIEWBOX, CAPY_AVATARS, DEFAULT_AVATAR } from './capyAvatars'
 import './avatar.css'
 

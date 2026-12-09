@@ -53,7 +53,7 @@ export default function Upgrade() {
 
       {done ? (
         <div className="card stack-m flexcol" style={{ maxWidth: 640, alignItems: 'center', textAlign: 'center' }}>
-          <BaraPose pose="offer" size={120} label="Bara celebrating" />
+          <BaraPose pose="offer" size={120} label="Coach Capy celebrating" />
           <h3 style={{ margin: 0 }}>You’re on {PLANS.find((p) => p.key === done)?.name} now</h3>
           <div className="row" style={{ gap: 8, justifyContent: 'center', flexWrap: 'wrap' }}>
             <Link className="btn pri" to="/dashboard">Go to dashboard</Link>

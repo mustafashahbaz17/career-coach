@@ -1,5 +1,5 @@
 // A small Vent space pop-up: a round button in the bottom-right corner of the Dashboard, Tracker and Matches
-// pages that opens a chat with Bara right there, so a student doesn't have to leave the page to vent.
+// pages that opens a chat with Coach Capy right there, so a student doesn't have to leave the page to vent.
 // Same chat as /vent (src/lib/useVentChat.ts): same history, same webhook, same safety helplines.
 // Nothing is loaded until it's opened the first time. Escape or × closes it and focus returns to the button.
 // Reads: vent_messages (own, once opened). Webhooks: vent-message.
@@ -45,7 +45,7 @@ export default function VentDock() {
   return (
     <>
       <button ref={btnRef} type="button" className={`vdock-btn${open ? ' on' : ''}`} onClick={open ? hide : show}
-        aria-expanded={open} aria-controls="vent-dock" aria-label={open ? 'Close the Vent space' : 'Open the Vent space: talk to Bara'}>
+        aria-expanded={open} aria-controls="vent-dock" aria-label={open ? 'Close the Vent space' : 'Open the Vent space: talk to Coach Capy'}>
         {open
           ? <svg width="22" height="22" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
           : <BaraPose pose="vent" size={54} motion="none" />}
@@ -84,7 +84,7 @@ export default function VentDock() {
                 {m.role === 'assistant' && m.helplines && <HelplineCard />}
                 <div className="vent-row">
                   <div className={`vent-bubble${m.pending ? ' pending' : ''}`}>
-                    <span className="sr-only">{m.role === 'user' ? 'You said: ' : 'Bara said: '}</span>
+                    <span className="sr-only">{m.role === 'user' ? 'You said: ' : 'Coach Capy said: '}</span>
                     {m.content}
                   </div>
                 </div>
@@ -93,7 +93,7 @@ export default function VentDock() {
           )}
           {sending && (
             <div className="vent-msg assistant" role="status">
-              <div className="vent-row"><div className="vent-bubble typing"><span className="sr-only">Bara is writing a reply</span><i /><i /><i /></div></div>
+              <div className="vent-row"><div className="vent-bubble typing"><span className="sr-only">Coach Capy is writing a reply</span><i /><i /><i /></div></div>
             </div>
           )}
           <div ref={endRef} />
@@ -114,7 +114,7 @@ export default function VentDock() {
               {sending ? <><span className="spinner" /> Sending…</> : 'Send'}
             </button>
           </div>
-          <span className="vdock-note">Only you can read these. Bara is an AI; your words go to it to write the reply. Delete them on the full page.</span>
+          <span className="vdock-note">Only you can read these. Coach Capy is an AI; your words go to it to write the reply. Delete them on the full page.</span>
         </form>
       </section>
     </>

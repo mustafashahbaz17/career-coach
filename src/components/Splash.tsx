@@ -1,7 +1,7 @@
-// Welcome splash: Bara greets first-time visitors before the main site.
+// Welcome splash: Coach Capy greets first-time visitors before the main site.
 //  - Shows once per browser session (sessionStorage). Returning in the same session goes straight to the site.
 //  - "Meet your coach", the speech bubble, "Skip" and the Escape key all enter the site.
-//  - Entering: Bara does a happy bounce, an orange wipe grows from what was clicked, and the site fades in (~750ms).
+//  - Entering: Coach Capy does a happy bounce, an orange wipe grows from what was clicked, and the site fades in (~750ms).
 //  - Reduce motion: no animation; clicking enters immediately.
 //  - Accessible: it's a modal dialog, focus starts on the main button and stays inside the splash,
 //    and the site behind it is made inert until it closes.

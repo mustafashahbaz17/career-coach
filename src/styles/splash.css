@@ -1,5 +1,5 @@
 /* ============================================================================
-   Welcome splash with Bara. Calm, not hyper: slow loops, soft easing.
+   Welcome splash with Coach Capy. Calm, not hyper: slow loops, soft easing.
    Only transform/opacity/clip-path are animated. Everything stops with reduce-motion.
    ============================================================================ */
 .splash{position:fixed;inset:0;z-index:200;overflow:hidden;color:#EEF7F3;
@@ -19,7 +19,7 @@
 .splash-stage{position:relative;display:flex;flex-direction:column;align-items:center;gap:clamp(18px,3vh,30px);padding:24px;width:100%}
 .splash-hero{position:relative;display:flex;flex-direction:column;align-items:center}
 
-/* ---------- Bara ---------- */
+/* ---------- Coach Capy ---------- */
 .bara-rise{position:relative;animation:sp-rise 1s cubic-bezier(.34,1.45,.55,1) .25s both}
 @keyframes sp-rise{from{opacity:0;transform:translateY(46px) scale(.94)}}
 .bara{display:block;height:min(46vh,440px);width:auto;overflow:visible}
@@ -91,7 +91,7 @@
 @keyframes sp-out{to{opacity:0}}
 .is-leaving .splash-cta{animation:none}
 
-/* ---------- phones: bubble above Bara, Bara larger relative to the screen ---------- */
+/* ---------- phones: bubble above Coach Capy, Coach Capy larger relative to the screen ---------- */
 @media (max-width:700px){
   .splash-hero{flex-direction:column}
   .splash-bubble{position:relative;left:auto;top:auto;max-width:min(320px,86vw);margin-bottom:14px;transform-origin:50% 100%}
@@ -100,7 +100,7 @@
   .splash-cta{width:min(86vw,360px);justify-content:center}
 }
 
-/* ---------- reduce motion: a calm, still Bara with the button ---------- */
+/* ---------- reduce motion: a calm, still Coach Capy with the button ---------- */
 @media (prefers-reduced-motion:reduce){
   .splash,.splash *,.splash *::before,.splash *::after{animation:none!important;transition:none!important}
   .splash-particles{display:none}

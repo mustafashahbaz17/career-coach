@@ -1,4 +1,4 @@
-// Bara peeking over the line under a page's heading: he pops up when the page opens, ducks away now and then and pops back,
+// Coach Capy peeking over the line under a page's heading: he pops up when the page opens, ducks away now and then and pops back,
 // tilts his head toward the mouse, and hops with a little line when clicked. Decorative (hidden from screen readers).
 // Goes last inside `.page-head`. With reduced motion he just stands there, still.
 import { useEffect, useRef, useState } from 'react'

@@ -2,7 +2,7 @@
 // Stored on the account itself (Supabase Auth user_metadata.avatar), next to full_name, so it needs
 // no new database column, table or SQL. Sign-up sends it with the account; changing it later calls
 // supabase.auth.updateUser, which only changes the keys we pass (full_name stays as it is).
-// Anyone without a pick (older accounts) gets Bara.
+// Anyone without a pick (older accounts) gets Coach Capy.
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from './supabase'
 import { CAPY_AVATARS, DEFAULT_AVATAR } from '../components/avatars/capyAvatars'
