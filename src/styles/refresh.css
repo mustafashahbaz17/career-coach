@@ -353,3 +353,29 @@ body{background-image:var(--linen-tex);background-size:400px 400px;background-at
 .table-wrap td .chip{border-color:rgba(241,235,223,.35);color:var(--tb-muted);background:transparent}
 .table-wrap td select,.table-wrap td input{background:var(--tb-head);color:var(--tb-text);border-color:rgba(241,235,223,.3)}
 .table-wrap td select option{background:var(--tb-head);color:var(--tb-text)}
+
+/* ---------- the admin tables' dark green, used in a few more places ---------- */
+:root{--dark-pop:#222B21;--dark-pop-line:rgba(241,235,223,.16)}
+.closing-soon{background:var(--dark-pop)}
+.plan-card.plan-premium:not(.rec){background:var(--dark-pop);border-color:var(--dark-pop);color:#F1EBDF;
+  --ink:#F1EBDF;--head:#F1EBDF;--ink-2:#DDD8CB;--muted:#C2C2B0;--rule:var(--dark-pop-line);--rule-strong:rgba(241,235,223,.34)}
+.plan-card.plan-premium:not(.rec) h3,.plan-card.plan-premium:not(.rec) .plan-price b,.plan-card.plan-premium:not(.rec) li,.plan-card.plan-premium:not(.rec) b,.plan-card.plan-premium:not(.rec) svg{color:#F1EBDF}
+.plan-card.plan-premium:not(.rec) .plan-price span,.plan-card.plan-premium:not(.rec) .muted,.plan-card.plan-premium:not(.rec) .small,.plan-card.plan-premium:not(.rec) h4{color:#C2C2B0}
+.plan-card.plan-premium:not(.rec) li{border-color:var(--dark-pop-line)}
+.plan-card.plan-premium:not(.rec) .btn:not(.pri){background:transparent;color:#F1EBDF;border-color:rgba(241,235,223,.5)}
+.filter-chip.on,button.chip[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--dark-pop)!important;border-color:var(--dark-pop)!important}
+
+/* tips slideshow: the same dark green as the admin tables; the illustration panel stays light so the drawings read */
+.tips-show{background:var(--dark-pop)!important;border-color:var(--dark-pop)!important;color:#F1EBDF;
+  --ink:#F1EBDF;--head:#F1EBDF;--ink-2:#DDD8CB;--muted:#C2C2B0;--rule:var(--dark-pop-line);--rule-strong:rgba(241,235,223,.34)}
+.tips-show h3,.tips-show h4,.tips-show b{color:#F1EBDF}
+.tips-show .muted,.tips-show .small{color:#C2C2B0}
+.tips-show .tips-slide p{color:#DDD8CB}
+.tips-show .tips-btn{background:transparent;color:#F1EBDF;border-color:rgba(241,235,223,.45)}
+.tips-show .tips-btn:hover{background:rgba(241,235,223,.12)}
+.tips-show .tips-dots button{background:rgba(241,235,223,.3)}
+.tips-show .tips-dots button.on{background:#FF8C2F}
+.tips-show .btn:not(.pri){background:transparent;color:#F1EBDF;border-color:rgba(241,235,223,.5)}
+.tips-show .btn:not(.pri):hover{background:rgba(241,235,223,.12)}
+.tips-show:focus-visible,.tips-show .tips-btn:focus-visible,.tips-show .tips-dots button:focus-visible{outline-color:rgba(255,140,47,.8)}
+.tips-show.hand::after{border-color:rgba(241,235,223,.35)}

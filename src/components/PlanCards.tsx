@@ -63,7 +63,7 @@ export default function PlanCards({ current, signedIn }: { current?: PlanKey | n
         const isCurrent = current === p.key
         const rec = p.key === RECOMMENDED
         return (
-          <article key={p.key} className={`plan-card hand${rec ? ' rec' : ''}`} aria-labelledby={`plan-${p.key}`} aria-current={isCurrent ? 'true' : undefined}>
+          <article key={p.key} className={`plan-card hand plan-${p.key}${rec ? ' rec' : ''}`} aria-labelledby={`plan-${p.key}`} aria-current={isCurrent ? 'true' : undefined}>
             <div className="plan-card-head">
               <div className="plan-card-name">
                 <h3 id={`plan-${p.key}`}>{p.name}</h3>
