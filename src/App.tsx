@@ -7,6 +7,7 @@ import PublicLayout from './components/PublicLayout'
 import RequireAuth from './auth/RequireAuth'
 import Landing from './pages/Landing'
 import NotFound from './pages/NotFound'
+import LookCheck from './pages/app/LookCheck'
 import Privacy from './pages/Privacy'
 import Walkthrough from './pages/Walkthrough'
 import Pricing from './pages/Pricing'
@@ -75,6 +76,7 @@ export default function App() {
         <Route path="/interview" element={<RequireAuth><Interview /></RequireAuth>} />
         <Route path="/negotiate" element={<RequireAuth><Negotiate /></RequireAuth>} />
         <Route path="/coach" element={<RequireAuth><Coach /></RequireAuth>} />
+        <Route path="/look-check" element={<RequireAuth><LookCheck /></RequireAuth>} />
         <Route path="/pricing/upgrade" element={<RequireAuth><Upgrade /></RequireAuth>} />
         <Route path="/system-check" element={<RequireAuth><SystemCheck /></RequireAuth>} />
 

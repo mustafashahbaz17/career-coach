@@ -25,6 +25,7 @@ const MORE = [
   { to: '/account', label: 'Account settings' },
   { to: '/interview', label: 'Interview practice' },
   { to: '/negotiate', label: 'Negotiation help' },
+  { to: '/look-check', label: 'Outfit & Photo Check' },
   { to: '/vent', label: 'Vent space' },
   { to: '/history', label: 'History' },
   { to: '/pricing', label: 'Pricing' },
