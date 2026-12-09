@@ -1,0 +1,172 @@
+/* ============================================================================
+   DARK MODE. Switched by <html data-theme="dark"> (set in index.html, flipped by the navbar toggle).
+   The site's colours are variables (tokens.css), so most of the switch is here; a few hard-coded light
+   colours are overridden below. Light mode is untouched: everything is under [data-theme=dark].
+   ============================================================================ */
+[data-theme=dark]{
+  color-scheme:dark;
+  --paper:#141A13; --paper-2:#1C241B; --sheet:#1E261D;
+  --green:#2E3829; --on-green:#F1EBDF; --on-green-2:#C2C2B0; --pear:#87916D;
+  --ink:#ECE6DA; --head:#F1EBDF; --ink-2:#D2CCBF; --muted:#A9A99A;
+  --rule:rgba(241,235,223,.12); --rule-strong:rgba(241,235,223,.26);
+  --accent-deep:#FFB37A; --accent-wash:rgba(255,140,47,.16);
+  --focus:#9BD3B0; --focus-ring:0 0 0 2px rgba(155,211,176,.35);
+  --sh:0 1px 2px 0 rgba(0,0,0,.4); --sh-h:0 6px 16px -2px rgba(0,0,0,.5);
+  --sh-float:0 10px 30px rgba(0,0,0,.55);
+  --linen-tex:none; --paper-tex:none; --fibre-tex:none;
+  --ink2:#D2CCBF; --teal:#9DB892; --teal-d:#B9D1AF; --mint-d:#B9D1AF; --bright:#9DB892;
+  --dark-pop:#222B21; --dark-pop-line:rgba(241,235,223,.16);
+}
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;border:1px solid rgba(241,235,223,.4);background:transparent;color:var(--on-green);cursor:pointer;flex:none}
+.theme-toggle:hover{background:rgba(241,235,223,.14)}
+.theme-toggle:focus-visible{outline:2px solid #FF8C2F;outline-offset:2px}
+
+/* light surfaces that were written as fixed colours, switched to the dark surfaces (generated from the light styles) */
+[data-theme=dark] .chip{background:var(--paper-2)}
+[data-theme=dark] .chip.sample{background:var(--sheet)}
+[data-theme=dark] .card.mint{background:var(--paper-2)}
+[data-theme=dark] .inp,[data-theme=dark] select.inp,[data-theme=dark] textarea.inp{background:var(--sheet)}
+[data-theme=dark] .inp.warnf{background:var(--accent-wash)}
+[data-theme=dark] .seg{background:var(--paper-2)}
+[data-theme=dark] .seg button[aria-pressed=true]{background:var(--sheet)}
+[data-theme=dark] .bar{background:var(--paper-2)}
+[data-theme=dark] .ring>span{background:var(--sheet)}
+[data-theme=dark] .usage{background:var(--sheet)}
+[data-theme=dark] .bottom-nav{background:var(--sheet)}
+[data-theme=dark] .modal{background:var(--sheet)}
+[data-theme=dark] .drawer{background:var(--sheet)}
+[data-theme=dark] .x{background:var(--sheet)}
+[data-theme=dark] .hb-card{background:var(--sheet)}
+[data-theme=dark] .journey .step{background:var(--sheet)}
+[data-theme=dark] .col{background:var(--paper-2)}
+[data-theme=dark] .kcard{background:var(--sheet)}
+[data-theme=dark] .kmove{background:var(--sheet)}
+[data-theme=dark] .new{background:var(--paper-2)}
+[data-theme=dark] .cvdoc{background:var(--sheet)}
+[data-theme=dark] .msg.a{background:var(--paper-2)}
+[data-theme=dark] .msg.safety{background:var(--accent-wash)}
+[data-theme=dark] .pill{background:var(--sheet)}
+[data-theme=dark] .steps .s i{background:var(--sheet)}
+[data-theme=dark] .drop{background:var(--sheet)}
+[data-theme=dark] .opt{background:var(--sheet)}
+[data-theme=dark] .okbox{background:var(--paper-2)}
+[data-theme=dark] .note{background:var(--sheet)}
+[data-theme=dark] .kbd{background:var(--paper-2)}
+[data-theme=dark] .acct{background:var(--sheet)}
+[data-theme=dark] .pubnav{background:var(--sheet)}
+[data-theme=dark] .cv-drop{background:var(--sheet)}
+[data-theme=dark] .cv-drop:hover,[data-theme=dark] .cv-drop.drag{background:var(--paper-2)}
+[data-theme=dark] .vent-crisis{background:var(--accent-wash)}
+[data-theme=dark] .vent-confirm{background:var(--accent-wash)}
+[data-theme=dark] .switch .knob{background:var(--sheet)}
+[data-theme=dark] .fit-bar{background:var(--sheet)}
+[data-theme=dark] .tcard{background:var(--sheet)}
+[data-theme=dark] .tcard-x:hover{background:var(--accent-wash)}
+[data-theme=dark] .tcard-confirm{background:var(--accent-wash)}
+[data-theme=dark] .nav-more-menu{background:var(--sheet)}
+[data-theme=dark] .admin-bar .bar{background:var(--paper-2)}
+[data-theme=dark] .cand-evidence{background:var(--paper-2)}
+[data-theme=dark] .sug{background:var(--sheet)}
+[data-theme=dark] .sug.accepted,[data-theme=dark] .sug.edited{background:var(--paper-2)}
+[data-theme=dark] .iv-progress{background:var(--paper-2)}
+[data-theme=dark] .iv-feedback{background:var(--paper-2)}
+[data-theme=dark] .neg-caution{background:var(--accent-wash)}
+[data-theme=dark] .plan-pick{background:var(--sheet)}
+[data-theme=dark] .plan-pick.on{background:var(--paper-2)}
+[data-theme=dark] .plan-badge.yours{background:var(--paper-2)}
+[data-theme=dark] .vdock-btn-t{background:var(--sheet)}
+[data-theme=dark] .vdock-btn-t::after{background:var(--sheet)}
+[data-theme=dark] .iv-mic-problem{background:var(--accent-wash)}
+[data-theme=dark] .match-why{background:var(--paper-2) !important}
+[data-theme=dark] .match-miss{background:var(--accent-wash) !important}
+[data-theme=dark] .opt:has(input:checked){background:var(--paper-2)}
+[data-theme=dark] .tcard.pinned{background:var(--sheet)}
+[data-theme=dark] .elig{background:var(--sheet)}
+[data-theme=dark] .tool-tile{background:var(--paper-2)}
+[data-theme=dark] .tool-tag{background:var(--accent-wash)}
+[data-theme=dark] .tips-art{background:var(--paper-2)}
+[data-theme=dark] .tips-btn{background:var(--sheet)}
+[data-theme=dark] .acct-bar{background:var(--paper-2)}
+[data-theme=dark] .peek-say{background:var(--sheet)}
+[data-theme=dark] .filter-chip{background:var(--sheet)}
+
+/* local variable overrides inside components */
+[data-theme=dark] .tcard,[data-theme=dark] .iv-feedback{--ink:#ECE6DA;--muted:#A9A99A}
+[data-theme=dark] .iv-feedback{background:var(--paper-2);border-color:var(--rule)}
+[data-theme=dark]{--soon:#FF9A4D}
+
+/* text that was a fixed dark colour on a light surface (generated from the light styles) */
+[data-theme=dark] a{color:var(--head)}
+[data-theme=dark] .chip.teal{color:var(--head)}
+[data-theme=dark] .chip.mint{color:var(--head)}
+[data-theme=dark] .chip.coral{color:#FFB37A}
+[data-theme=dark] .chip.sample{color:var(--ink-2)}
+[data-theme=dark] .seg button[aria-pressed=true]{color:var(--head)}
+[data-theme=dark] .bottom-nav [aria-current=page]{color:var(--head)}
+[data-theme=dark] .tabs button[aria-selected=true]{color:var(--head)}
+[data-theme=dark] .cd{color:#FFB37A}
+[data-theme=dark] .cvdoc h5{color:var(--head)}
+[data-theme=dark] .tool{color:var(--head)}
+[data-theme=dark] .pill.ok{color:var(--head)}
+[data-theme=dark] .pill.ar{color:#FFB37A}
+[data-theme=dark] .pill.un{color:var(--ink-2)}
+[data-theme=dark] .steps .s.on i{color:var(--head)}
+[data-theme=dark] .err b{color:#FFB37A}
+[data-theme=dark] .faq summary::after{color:var(--head)}
+[data-theme=dark] .cv-drop{color:var(--head)}
+[data-theme=dark] .vent-starter:hover{color:var(--head)}
+[data-theme=dark] .vent-lines a{color:var(--head)}
+[data-theme=dark] .vent-help a{color:var(--head)}
+[data-theme=dark] .privacy-toc a{color:var(--head)}
+[data-theme=dark] .privacy-body a{color:var(--head)}
+[data-theme=dark] .fit b{color:var(--head)}
+[data-theme=dark] .tcard a{color:var(--head)}
+[data-theme=dark] .tcard .muted{color:var(--ink-2)}
+[data-theme=dark] .gate-points li::before{color:var(--head)}
+[data-theme=dark] .admin-stat b{color:var(--head)}
+[data-theme=dark] .linkish{color:var(--head)}
+[data-theme=dark] .iv-timer{color:var(--head)}
+[data-theme=dark] .iv-feedback .muted,[data-theme=dark] .iv-feedback .chip{color:var(--ink-2)}
+[data-theme=dark] .iv-score b{color:var(--head)}
+[data-theme=dark] a:hover{color:var(--head)}
+[data-theme=dark] .btn.ghost{color:var(--ink-2)}
+[data-theme=dark] .chip,[data-theme=dark] .chip.teal,[data-theme=dark] .chip.mint,[data-theme=dark] .chip.gold,[data-theme=dark] .chip.line,[data-theme=dark] button.chip{color:var(--ink-2)}
+[data-theme=dark] .label{color:var(--ink-2)}
+[data-theme=dark] .pubnav .btn.ghost{color:var(--ink-2)}
+[data-theme=dark] .page-head p{color:var(--ink-2)}
+[data-theme=dark] .board-col .count{color:var(--ink-2)}
+[data-theme=dark] .tcard-x:hover{color:#FFB37A}
+[data-theme=dark] .cd{color:var(--ink-2)}
+[data-theme=dark] .cd.urgent,[data-theme=dark] .tcard .urgent,[data-theme=dark] .deadline.urgent{color:#FFB37A}
+[data-theme=dark] .warn-chip{color:var(--ink-2)}
+[data-theme=dark] .tool{color:var(--ink-2)}
+[data-theme=dark] .iv-timer.urgent{color:#FFB37A}
+[data-theme=dark] .faq details p{color:var(--ink-2)}
+[data-theme=dark] .ed-lead{color:var(--ink-2)}
+[data-theme=dark] .ed-steps p{color:var(--ink-2)}
+[data-theme=dark] .ed-feature-body p{color:var(--ink-2)}
+[data-theme=dark] .ed-prem{color:var(--ink-2)}
+[data-theme=dark] .ed-promises dd{color:var(--ink-2)}
+[data-theme=dark] .wt-toc a{color:var(--ink-2)}
+[data-theme=dark] .wt-note{color:var(--ink-2)}
+[data-theme=dark] .tcard-due.urgent{color:#FFB37A}
+[data-theme=dark] .plan-badge.yours{color:var(--head)}
+[data-theme=dark] .plan-list li > span{color:var(--ink-2)}
+[data-theme=dark] .vdock-btn{color:var(--head)}
+[data-theme=dark] .iv-rating.strong{color:var(--head)}
+[data-theme=dark] .match-why b{color:var(--head)}
+[data-theme=dark] .dl-n{color:var(--head)}
+[data-theme=dark] .dl-soon .dl-n{color:#FF9A4D}
+[data-theme=dark] .dl-soon .dl-label{color:#FF9A4D}
+[data-theme=dark] .elig-count b{color:var(--head)}
+[data-theme=dark] .elig-list li.no .elig-mark{color:#FFB37A}
+[data-theme=dark] .podium-tag{color:var(--head)}
+[data-theme=dark] .podium-why{color:var(--ink-2)}
+[data-theme=dark] .podium-second .podium-desc,[data-theme=dark] .podium-third .podium-desc{color:var(--ink-2)}
+[data-theme=dark] .tool-tile > .small{color:var(--ink-2)}
+
+/* tracker columns and the rest of the see-through whites */
+[data-theme=dark] .board-col{background:rgba(241,235,223,.05)!important;border-color:var(--rule)}
+[data-theme=dark] .board-col .count{background:rgba(241,235,223,.12)}
+[data-theme=dark] .elig-list li.yes .elig-mark{background:#4F6246;color:#F1EBDF}
+[data-theme=dark] .elig-list li.no .elig-mark{background:rgba(255,140,47,.2);color:#FFB37A}
