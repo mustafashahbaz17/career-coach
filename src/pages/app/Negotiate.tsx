@@ -13,6 +13,13 @@ import ErrorNotice from '../../components/ErrorNotice'
 import PremiumGate from '../../components/PremiumGate'
 import { useAllowance, allowanceText } from '../../lib/useAllowance'
 import SalaryBenchmarks from '../../components/SalaryBenchmarks'
+import TipsSlideshow, { type Tip } from '../../components/TipsSlideshow'
+
+const NEG_TIPS: Tip[] = [
+  { art: 'figure', title: 'Ask once, with one number', text: 'Name one clear figure and give a reason for it. A range invites them to pick the low end.' },
+  { art: 'offer', title: 'Only mention a real offer', text: 'Bring up a competing offer only if it exists. Employers can ask to see it.' },
+  { art: 'lock', title: 'Nothing here is saved', text: 'Your offer and the draft are not stored. Copy what you want to keep.' },
+]
 
 type Reply = { subject: string; email: string; talking_points: string[]; cautions?: string[] }
 type App = { id: string; title: string; organisation: string; status: string }
@@ -160,15 +167,8 @@ function Drafter() {
         )}
       </div>
       <aside className="tool-side stack-m">
-        <div className="card flat stack-s">
-          <b>Good to know</b>
-          <ul className="small tool-steps">
-                        <li>Ask once, with one clear number, and give a reason.</li>
-            <li>Only mention a competing offer if it’s real.</li>
-            <li>Nothing you type here is saved.</li>
-          </ul>
-          <span className="small muted">This is a draft to help you, not financial or legal advice.</span>
-        </div>
+        <TipsSlideshow tips={NEG_TIPS} label="Negotiation tips" />
+        <span className="small muted">This is a draft to help you, not financial or legal advice.</span>
       </aside>
     </div>
   )

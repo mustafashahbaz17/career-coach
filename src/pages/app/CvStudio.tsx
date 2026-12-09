@@ -18,6 +18,14 @@ import ErrorNotice from '../../components/ErrorNotice'
 import BaraPose from '../../components/mascot/BaraPose'
 import { pdfToText, MAX_BYTES } from '../../lib/pdfText'
 import { useAllowance, allowanceText } from '../../lib/useAllowance'
+import TipsSlideshow, { type Tip } from '../../components/TipsSlideshow'
+
+const CV_TIPS: Tip[] = [
+  { art: 'doc', title: 'Save your CV once', text: 'Upload a PDF or paste the text. It stays saved, so you only do this the first time.' },
+  { art: 'target', title: 'Pick the role', text: 'Choose a role from your tracker, or type one. The suggestions are tailored to it.' },
+  { art: 'tick', title: 'You decide each change', text: 'Accept, edit or reject every suggestion. Nothing changes until you say so.' },
+  { art: 'shield', title: 'Only rewording', text: 'The AI rewords what’s already in your CV. It never adds experience you don’t have. Save the result and copy it into your CV template.' },
+]
 
 type Version = { id: string; label: string; content_text: string; application_id: string | null; parent_id: string | null; created_at: string }
 type AppRow = { id: string; title: string; organisation: string }
@@ -370,16 +378,7 @@ export default function CvStudio() {
           </div>
 
           <aside className="tool-side stack-m">
-            <div className="card flat stack-s">
-              <b>How it works</b>
-              <ol className="small tool-steps">
-                <li>Save your CV once (PDF or text).</li>
-                <li>Pick a role from your tracker, or type one.</li>
-                <li>Accept, edit or reject each suggestion.</li>
-                <li>Save the tailored version and copy it into your CV template.</li>
-              </ol>
-              <span className="small muted">The AI only rewords what’s in your CV. It never adds experience you don’t have.</span>
-            </div>
+            <TipsSlideshow tips={CV_TIPS} label="CV studio tips" />
             {versions.length > 0 && (
               <div className="card flat stack-s">
                 <b>Your versions</b>

@@ -14,6 +14,7 @@ import { useAuth } from '../../auth/AuthProvider'
 import ErrorNotice from '../../components/ErrorNotice'
 import BaraPose from '../../components/mascot/BaraPose'
 import { useAllowance, allowanceText } from '../../lib/useAllowance'
+import TipsSlideshow, { type Tip } from '../../components/TipsSlideshow'
 
 type Turn = { role: 'user' | 'assistant'; content: string; suggestions?: string[] }
 type Reply = { reply: string; suggestions?: string[] }
@@ -43,6 +44,12 @@ export default function Coach() {
   const [chips, setChips] = useState<string[]>([])
   const endRef = useRef<HTMLDivElement>(null)
   const boxRef = useRef<HTMLTextAreaElement>(null)
+  const tryAsking = (q: string) => () => { setDraft(q); boxRef.current?.focus() }
+  const COACH_TIPS: Tip[] = [
+    { art: 'chat', title: 'Plan your week', text: 'Which openings on my tracker should I prioritise?', action: { label: 'Ask this', run: tryAsking('Which openings on my tracker should I prioritise?') } },
+    { art: 'chat', title: 'Talk about a weak spot', text: 'How do I explain a low CGPA in an interview?', action: { label: 'Ask this', run: tryAsking('How do I explain a low CGPA in an interview?') } },
+    { art: 'chat', title: 'Find out what a job is like', text: 'What does a finance MT actually do day to day?', action: { label: 'Ask this', run: tryAsking('What does a finance MT actually do day to day?') } },
+  ]
 
   const load = useCallback(async () => {
     if (!supabase || !uid) return
@@ -162,14 +169,7 @@ export default function Coach() {
           {clearError && <span className="small" role="alert" style={{ color: 'var(--coral-d)' }}>{clearError}</span>}
         </section>
         <aside className="tool-side stack-m">
-          <div className="card flat stack-s">
-            <b>Questions to try</b>
-            <ul className="small tool-steps">
-              <li>Which openings on my tracker should I prioritise?</li>
-              <li>How do I explain a low CGPA in an interview?</li>
-              <li>What does a finance MT actually do day to day?</li>
-            </ul>
-          </div>
+          <TipsSlideshow tips={COACH_TIPS} label="Questions to try" />
           <div className="card flat stack-s flexcol">
             <b>About this chat</b>
             <span className="small muted">Your chat is saved to your account so you can pick up where you left off. Only you can see it, and Clear chat deletes it.</span>
