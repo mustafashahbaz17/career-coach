@@ -5,6 +5,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import DemoVideo, { type DemoClip } from '../components/DemoVideo'
+import BaraPeek from '../components/mascot/BaraPeek'
 
 const ADDR = 'careercoach-pk.vercel.app'
 const SAMPLE = 'Sample student and organisations; AI replies are examples.'
@@ -99,6 +100,7 @@ export default function Walkthrough() {
             The text says the same thing, so the videos are optional.
           </p>
         </div>
+        <BaraPeek pose="hello" />
       </div>
 
       <div className="wt-grid">

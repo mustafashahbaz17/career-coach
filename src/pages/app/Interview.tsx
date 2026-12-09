@@ -29,6 +29,7 @@ import BaraInterviewer, { type InterviewerState } from '../../components/mascot/
 import { useVoiceInterviewer, voiceAvailable, prepareVoice, VOICE_PROBLEMS, type VoiceProblem } from '../../lib/voiceAgent'
 import { isReport, downloadReportPdf, RATING_LABEL, type InterviewReport } from '../../lib/interviewReport'
 import { useAllowance, allowanceText } from '../../lib/useAllowance'
+import BaraPeek from '../../components/mascot/BaraPeek'
 
 type Rubric = Record<string, number>
 type Summary = { overall_score: number; strengths: string[]; improve: string[]; next_steps: string[] }
@@ -50,6 +51,7 @@ export default function Interview() {
           <h1 style={{ fontSize: 'clamp(26px,3.4vw,36px)' }}>Interview practice</h1>
           <p className="muted">A mock interview by voice for the company and round you’re preparing for, with feedback on every answer and a report you can download.</p>
         </div>
+        <BaraPeek pose="hello" />
       </div>
       <PremiumGate what="Interview practice" points={[
         'Practise out loud: Bara reads each question and listens to your answer',

@@ -10,6 +10,7 @@ import { callWorkflow, type WorkflowFailure } from '../../lib/callWorkflow'
 import { useAuth } from '../../auth/AuthProvider'
 import ErrorNotice from '../../components/ErrorNotice'
 import BaraPose from '../../components/mascot/BaraPose'
+import BaraPeek from '../../components/mascot/BaraPeek'
 
 const PLANS = [
   { key: 'free', name: 'Free', price: 0, line: 'Profile, quiz and career tracks, your top 5 matches, a tracker for up to 10 applications, and 2 CV reviews a month.' },
@@ -47,6 +48,7 @@ export default function Upgrade() {
           <h1 style={{ fontSize: 'clamp(26px,3.4vw,36px)' }}>Change your plan</h1>
           <p className="muted">You’re on <b>{PLANS.find((p) => p.key === current)?.name}</b>.</p>
         </div>
+        <BaraPeek pose="offer" />
       </div>
 
       {done ? (

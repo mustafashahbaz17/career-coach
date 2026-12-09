@@ -15,6 +15,7 @@ import BaraPose from '../../components/mascot/BaraPose'
 import DaysLeft from '../../components/DaysLeft'
 import { addApplication, TRACKER_FULL } from '../../lib/tracker'
 import VentDock from '../../components/VentDock'
+import BaraPeek from '../../components/mascot/BaraPeek'
 
 type Match = {
   opportunity_id: string
@@ -138,6 +139,7 @@ export default function Matches() {
             {lastRun && <span className="small muted">Last updated {new Date(lastRun).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span>}
           </div>
         )}
+        <BaraPeek pose="offer" />
       </div>
 
       {failure && <div style={{ marginBottom: 16 }}><MatchFailure failure={failure} onRetry={refresh} retrying={refreshing} onDismiss={() => setFailure(null)} /></div>}

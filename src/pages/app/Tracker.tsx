@@ -17,6 +17,7 @@ import { normaliseUrl, todayPk } from '../../lib/deadlines'
 import DaysLeft from '../../components/DaysLeft'
 import { addApplication, FREE_TRACKER_LIMIT, TRACKER_FULL } from '../../lib/tracker'
 import VentDock from '../../components/VentDock'
+import BaraPeek from '../../components/mascot/BaraPeek'
 
 const STATUSES = [
   { key: 'saved', label: 'Saved' },
@@ -157,6 +158,7 @@ export default function Tracker() {
         <div className="card flat tracker-settings">
           <EmailRemindersToggle />
         </div>
+        <BaraPeek pose="deadline" />
       </div>
 
       <div className="row between" style={{ flexWrap: 'wrap', gap: 10, marginBottom: 14 }}>
