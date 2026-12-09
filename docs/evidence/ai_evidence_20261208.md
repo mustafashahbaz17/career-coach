@@ -84,7 +84,7 @@ The table above was read before the 6 Dec test calls. Almost all rows are test r
 
 ### Gaps in the numbers (fix before the report is final)
 
-1. `onboard-tracks` and `opportunity-matches` write no tokens or cost to `ai_runs`, and `vent-message` writes tokens but no cost. A "cost per customer" figure cannot be built from the table until these log tokens and cost, or the report must say these figures are estimates from execution logs.
+1. `onboard-tracks` writes no tokens or cost to `ai_runs`, and `vent-message` writes tokens but no cost. (`opportunity-matches` began logging both on 9 Dec; see the 9 Dec update below.) A "cost per customer" figure cannot be built from the table until these log tokens and cost, or the report must say these figures are estimates from execution logs.
 2. `linkedin-import` logs the Apify price (USD 0.004 per call) but not the model cost.
 3. `cv-review` has 2 live test rows in `ai_runs` (7 Dec, both success); their tokens and cost have not been read yet. `cv-import`, `negotiation-draft` and `plan-upgrade` have no live rows yet. Their figures so far are the builders' own test numbers.
    Note: the `opportunities` table has 41 rows (13 on 29 Nov), so the earlier opportunity-matches tests ran on a much smaller set.
@@ -147,3 +147,12 @@ Both workflows replaced in place on the engine (same workflow, same webhook path
 ## Voice interviewer (devplusops platform)
 - Agent "Career Coach interviewer" created; embed token limited to the live site, the old pink address and localhost. Tested from the live site: the agent read "Question 1 of 3. Describe working with messy or incomplete data." (question passed in correctly). The student's speech coming back as text has not been tested live yet.
 - Storage on the platform: Call Logs keep a transcript of every call; call recordings go to the platform's own storage by default (Recording Storage setting, no bucket of ours set). Retention period is not shown in the portal.
+
+### Update, 9 Dec 2026: opportunity-matches 7/10 (reported by Muntaha, not yet read from `ai_runs`)
+
+- Version published on the engine on 9 Dec: Free gets 7 picks, Pro and Premium 10, from a pool of up to 25 eligible opportunities (was 5 / 8 from 15). Token and cost logging added. The test account was reset afterwards.
+- Timed worst case (Premium, 31 eligible, pool 25, 10 picks): 14.9 s and 11.5 s on the website; about 3,557 tokens in and 800 out; about USD 0.001 (PKR 0.28) per refresh at USD 0.15 / 0.60 per million tokens. This is two runs, so treat the times as a range, not an average. Estimate.
+- The earlier 5/8 figures above (8.8 s, about USD 0.0006) describe the old version.
+- To do: read the new rows from `ai_runs` and replace these reported figures; re-run the bias checks OM13 to OM18 on the 7/10 version, because the prompt and pool size changed.
+- opportunity-scout (still inactive, 2 sources per run): the quote check now normalises the page and the quote the same way (HTML entities, case, curly/straight quotes and dashes, whitespace); a quote with "..." passes only if every piece is on the page in order. Failed quotes are written to `ai_runs.error_message` with the page text around the title. Bank AL Habib re-run: 1 candidate added, none dropped. SBP: jobs are in the fetched HTML, but every listing says the recruitment drive is completed, so "nothing found" is correct. Not enough runs to give a cost or an accuracy rate.
+
