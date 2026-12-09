@@ -367,3 +367,71 @@ body{background-image:var(--linen-tex);background-size:400px 400px;background-at
 
 /* tips slideshow: a plain solid dark green border instead of the hand-drawn outline */
 .tips-show{border:2px solid var(--dark-pop)!important}
+
+/* ---------- Outfit & Photo Check (Pro) ---------- */
+.pro-pill{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;background:var(--green);color:var(--on-green);font:700 12px/1.6 var(--sans);vertical-align:middle;letter-spacing:.02em}
+.pro-pill::before{content:"";width:6px;height:6px;border-radius:50%;background:#FF8C2F}
+.tool-tile.tool-btn{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.oc-lock{overflow:hidden}
+.oc-overlay{position:fixed;inset:0;z-index:120;background:rgba(20,26,19,.55);display:flex;justify-content:flex-end;align-items:stretch;padding:12px}
+.oc-panel{width:min(560px,100%);background:var(--sheet);color:var(--ink);border-radius:16px;box-shadow:var(--sh-float);display:flex;flex-direction:column;overflow:hidden;outline:none}
+.oc-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid var(--rule)}
+.oc-panel-head h2{margin:0;font-size:20px}
+.oc-panel-body{padding:18px;overflow:auto;flex:1}
+.oc-title{margin:0;font-size:22px;outline:none}
+.oc-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:520px){.oc-modes{grid-template-columns:1fr}}
+.oc-mode{display:flex;flex-direction:column;gap:6px;text-align:left;padding:18px;border:1.5px solid var(--rule-strong);border-radius:14px;background:var(--sheet);color:var(--ink);font:inherit;cursor:pointer;transition:border-color .15s,transform .15s}
+.oc-mode b{font-family:var(--serif);font-size:19px;color:var(--head)}
+.oc-mode:hover{border-color:var(--green);transform:translateY(-2px)}
+.oc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:520px){.oc-grid{grid-template-columns:1fr}}
+.oc-tabs{display:inline-flex;background:var(--paper-2);border-radius:10px;padding:3px;gap:2px;margin-bottom:12px}
+.oc-tabs button{border:0;background:transparent;padding:7px 14px;border-radius:8px;font:700 13.5px var(--sans);color:var(--ink-2);cursor:pointer}
+.oc-tabs button.on{background:var(--sheet);color:var(--head);box-shadow:0 0 0 1px var(--rule-strong)}
+.oc-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;min-height:170px;padding:22px;border:2px dashed var(--rule-strong);border-radius:14px;cursor:pointer;background:var(--paper-2)}
+.oc-drop input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+.oc-drop:focus-within{outline:3px solid rgba(58,69,52,.45);outline-offset:2px}
+.oc-drop.as-div{cursor:default}
+.oc-preview img{display:block;max-width:100%;max-height:340px;border-radius:12px;margin:0 auto;border:1px solid var(--rule)}
+.oc-preview img.mirror{transform:scaleX(-1)}
+.oc-video{position:relative;border-radius:14px;overflow:hidden;background:#111;max-width:420px;margin:0 auto}
+.oc-video video{display:block;width:100%;transform:scaleX(-1)}
+.oc-guide{position:absolute;inset:8% 22%;border:2px dashed rgba(255,255,255,.7);pointer-events:none}
+.oc-guide.oval{border-radius:50%;inset:8% 24% 26%}
+.oc-guide.full{border-radius:16px;inset:4% 28%}
+.oc-privacy{display:flex;gap:10px;align-items:flex-start;margin:0;padding:12px 14px;border-radius:12px;background:var(--paper-2);font-size:13.5px;line-height:1.5}
+.oc-privacy svg{flex:none;margin-top:3px;color:var(--green)}
+.oc-consent{display:flex;gap:10px;align-items:flex-start}
+.oc-note,.oc-note-inline{padding:10px 14px;border-radius:12px;background:var(--paper-2);border-left:3px solid var(--pear);margin:0}
+.oc-note-inline{margin-top:8px}
+.oc-head{display:flex;gap:16px;align-items:center}
+.oc-ring{--p:50;width:84px;height:84px;border-radius:50%;background:conic-gradient(var(--pear) calc(var(--p)*1%),var(--paper-2) 0);display:grid;place-items:center;flex:none}
+.oc-ring>span{width:66px;height:66px;border-radius:50%;background:var(--sheet);display:grid;place-items:center;font:750 24px var(--serif);color:var(--head)}
+.oc-ring.small{width:60px;height:60px}.oc-ring.small>span{width:48px;height:48px;font-size:17px}
+.oc-band{margin:0;font-size:24px}
+.oc-summary{margin:0;font-size:16.5px;line-height:1.6}
+.oc-ticks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.oc-ticks li{position:relative;padding-left:26px}
+.oc-ticks li::before{content:"✓";position:absolute;left:0;top:0;font-weight:800;color:var(--pear)}
+.oc-fixes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.oc-fixes li{display:flex;flex-direction:column;gap:2px;padding:10px 14px;border-radius:12px;background:var(--paper-2)}
+.oc-celebrate{margin:0}
+.oc-details summary{cursor:pointer;font-weight:700}
+.oc-criteria{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+.oc-criteria li{padding-bottom:12px;border-bottom:1px solid var(--rule)}
+.oc-criteria p{margin:4px 0 0}
+.oc-status{font-size:12.5px;font-weight:700;color:var(--ink-2)}
+.oc-status.cannot_see{color:var(--muted);font-weight:600}
+.oc-sources{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.oc-sources a{text-decoration:none}
+.oc-closing{margin:0;font-family:var(--serif);font-size:18px;color:var(--head)}
+.oc-past{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.oc-past li{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule)}
+.oc-page{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start;margin-bottom:20px}
+@media (max-width:860px){.oc-page{grid-template-columns:1fr}}
+.oc-tips ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px}
+.pro-gate-wrap{position:relative}
+.pro-gate-preview{position:absolute;inset:0;filter:blur(7px);opacity:.55;overflow:hidden;pointer-events:none}
+.pro-gate-wrap .pro-gate{position:relative;background:color-mix(in srgb,var(--sheet) 88%,transparent)}
+@media (prefers-reduced-motion:reduce){.oc-mode:hover{transform:none}}

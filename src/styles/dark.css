@@ -181,3 +181,5 @@
 [data-theme=dark] .podium-block h3{color:var(--head)}
 [data-theme=dark] .podium-tag{color:#1f2a22}
 [data-theme=dark] .btn.pri,[data-theme=dark] a.btn.pri{color:var(--on-accent)!important}
+[data-theme=dark] .pro-pill{background:var(--on-green);color:#1f2a22}
+[data-theme=dark] .oc-overlay{background:rgba(0,0,0,.65)}

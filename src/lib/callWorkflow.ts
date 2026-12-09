@@ -21,6 +21,7 @@ export type WorkflowCode =
   | 'profile_empty'
   | 'import_failed'
   | 'limit_reached'
+  | 'bad_image'
   | 'ai_unavailable'
 
 export type WorkflowFailure = {
@@ -30,6 +31,7 @@ export type WorkflowFailure = {
   retryable: boolean
   used?: number
   limit?: number
+  reason?: string // bad_image: no_person | not_a_photo | too_dark_or_blurry
 }
 
 export type WorkflowResult<T> = { ok: true; data: T } | WorkflowFailure
@@ -37,7 +39,16 @@ export type WorkflowResult<T> = { ok: true; data: T } | WorkflowFailure
 export type CallOptions = { timeoutMs?: number }
 
 // The exact messages from the Shared contracts.
-export function messageFor(code: string, limit?: number): string {
+// Features that are part of the Pro plan (Pro and Premium). Everything else with a limit of 0 is Premium only.
+const PRO_FEATURES = new Set(['outfit-check'])
+
+const BAD_IMAGE_REASON: Record<string, string> = {
+  no_person: 'We can’t see a person in this photo. Try again with you in the frame.',
+  not_a_photo: 'That doesn’t look like a photo of you. Try another one.',
+  too_dark_or_blurry: 'Too dark or blurry to check. Try near a window.',
+}
+
+export function messageFor(code: string, limit?: number, reason?: string, path?: string): string {
   switch (code) {
     case 'not_signed_in':
       return 'Please sign in again.'
@@ -49,9 +60,11 @@ export function messageFor(code: string, limit?: number): string {
       return "We couldn't read details from that profile (it may be private). Please fill in the form below."
     case 'import_failed':
       return "LinkedIn import isn't working right now. You can try again or fill in the form below."
+    case 'bad_image':
+      return (reason && BAD_IMAGE_REASON[reason]) || 'We couldn’t check that photo. Try another one.'
     case 'limit_reached':
       return limit === 0
-        ? 'This is part of the Premium plan.'
+        ? (path && PRO_FEATURES.has(path.replace(/^\/+/, '')) ? 'This is part of the Pro plan.' : 'This is part of the Premium plan.')
         : `You've used all ${limit ?? 'of these'} this month. They reset on the 1st, or you can upgrade.`
     case 'ai_unavailable':
     default:
@@ -62,14 +75,15 @@ export function messageFor(code: string, limit?: number): string {
 // Which codes are worth a "Try again" button if n8n doesn't say.
 const RETRYABLE_BY_DEFAULT = new Set(['ai_unavailable', 'import_failed'])
 
-function failure(code: string, extra: Partial<WorkflowFailure> = {}): WorkflowFailure {
+function failure(code: string, extra: Partial<WorkflowFailure> = {}, path?: string): WorkflowFailure {
   return {
     ok: false,
     code,
-    message: messageFor(code, extra.limit),
+    message: messageFor(code, extra.limit, extra.reason, path),
     retryable: extra.retryable ?? RETRYABLE_BY_DEFAULT.has(code),
     ...(extra.used !== undefined ? { used: extra.used } : {}),
     ...(extra.limit !== undefined ? { limit: extra.limit } : {}),
+    ...(extra.reason !== undefined ? { reason: extra.reason } : {}),
   }
 }
 
@@ -111,8 +125,8 @@ export async function callWorkflowWith<T = Record<string, unknown>>(
     }
 
     if (json && typeof json === 'object' && (json as { ok?: unknown }).ok === false) {
-      const j = json as { code?: string; retryable?: boolean; used?: number; limit?: number }
-      return failure(j.code || 'ai_unavailable', { retryable: j.retryable, used: j.used, limit: j.limit })
+      const j = json as { code?: string; retryable?: boolean; used?: number; limit?: number; reason?: string }
+      return failure(j.code || 'ai_unavailable', { retryable: j.retryable, used: j.used, limit: j.limit, reason: j.reason }, path)
     }
 
     if (!res.ok || !json || typeof json !== 'object' || (json as { ok?: unknown }).ok !== true) {
