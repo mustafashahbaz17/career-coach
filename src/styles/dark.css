@@ -172,3 +172,12 @@
 [data-theme=dark] .board-col .count{background:rgba(241,235,223,.12)}
 [data-theme=dark] .elig-list li.yes .elig-mark{background:#4F6246;color:#F1EBDF}
 [data-theme=dark] .elig-list li.no .elig-mark{background:rgba(255,140,47,.2);color:#FFB37A}
+
+/* career-track podium (Dashboard, Results): the 2nd and 3rd blocks were light tints */
+[data-theme=dark] .podium-first .podium-block{background:#3A4534}
+[data-theme=dark] .podium-second .podium-block{background:#252E24;color:var(--ink);box-shadow:inset 0 0 0 1px var(--rule)}
+[data-theme=dark] .podium-third .podium-block{background:#1F271E;color:var(--ink);box-shadow:inset 0 0 0 1px var(--rule)}
+[data-theme=dark] .podium-second .podium-desc,[data-theme=dark] .podium-third .podium-desc{color:#C2C2B0}
+[data-theme=dark] .podium-block h3{color:var(--head)}
+[data-theme=dark] .podium-tag{color:#1f2a22}
+[data-theme=dark] .btn.pri,[data-theme=dark] a.btn.pri{color:var(--on-accent)!important}
