@@ -219,3 +219,23 @@ main:has(> .ed),main:has(> div > .ed){padding-bottom:0}
   .ts-ring,.ts-chip,.ts-timer,.ts-dots circle,.ts-dots,.ts-pop,.ts-fade,.ts-bar{animation:none!important}
   .ts-ring{opacity:.3}.ts-timer{stroke-dashoffset:90}.ts-dots{display:none}.ts-pop,.ts-fade{opacity:1}.ts-bar{transform:none}
 }
+
+/* ---- navbar: the student's name (opens My account) ---- */
+.nav-user{display:inline-flex;align-items:center;gap:8px;max-width:210px;padding:4px 10px 4px 4px;border-radius:999px;color:var(--on-green);text-decoration:none;font-weight:600;font-size:14px;transition:background .15s}
+.nav-user:hover{background:rgba(241,235,223,.12)}
+.nav-avatar{flex:none;width:28px;height:28px;border-radius:50%;background:#F1EBDF;color:var(--green);display:grid;place-items:center;font:700 14px/1 var(--font-head,inherit)}
+.nav-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.appnav a.nav-user,.appnav a.nav-user:hover,.appnav a.nav-user[aria-current=page]{color:var(--on-green)!important;text-decoration:none}
+.appnav a.nav-user[aria-current=page]{background:rgba(241,235,223,.16)}
+@media (max-width:1100px){.nav-user .nav-name{display:none}.nav-user{padding:4px}}
+
+/* ---- My account page ---- */
+.acct-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.acct-avatar{flex:none;width:60px;height:60px;border-radius:50%;background:var(--green);color:#F1EBDF;display:grid;place-items:center;font:700 26px/1 var(--font-head,inherit)}
+.acct-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+@media (max-width:860px){.acct-grid{grid-template-columns:1fr}}
+.acct-use{display:grid;grid-template-columns:150px 1fr 70px;gap:10px;align-items:center}
+.acct-use .num{text-align:right}
+.acct-bar{height:8px;border-radius:5px;background:#E4E1D4;overflow:hidden}
+.acct-bar>span{display:block;height:100%;background:var(--green);border-radius:5px}
+@media (max-width:520px){.acct-use{grid-template-columns:1fr 60px}.acct-bar{grid-column:1/-1;order:3}}

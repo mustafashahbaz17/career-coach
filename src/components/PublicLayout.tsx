@@ -1,10 +1,11 @@
 // The frame around every page except sign-in/sign-up: top bar and footer.
 // Signed out: Pricing, Sign in, Get started free.
-// Signed in: the tool links (main five + a More menu), the student's email and a Sign out button.
+// Signed in: the tool links (main five + a More menu), the student's name (opens My account) and a Sign out button.
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import Logo from './Logo'
 import { homeFor, useAuth } from '../auth/AuthProvider'
+import { displayName, initialOf } from '../lib/displayName'
 
 // Links for signed-in students. The current page is highlighted.
 // Desktop: the five main tools, then a "More" menu for the rest. Phones (flat): every link in one
@@ -17,6 +18,7 @@ const MAIN = [
   { to: '/coach', label: 'Coach' },
 ]
 const MORE = [
+  { to: '/account', label: 'My account' },
   { to: '/interview', label: 'Interview practice' },
   { to: '/negotiate', label: 'Negotiation help' },
   { to: '/vent', label: 'Vent space' },
@@ -86,6 +88,7 @@ export default function PublicLayout() {
   const { session, profile, signOut } = useAuth()
   const navigate = useNavigate()
   const { pathname } = useLocation()
+  const name = displayName(profile, session)
   useScrollToHash() // opening /walkthrough#cv or /#features from another page lands on that section
 
   async function onSignOut() {
@@ -108,7 +111,10 @@ export default function PublicLayout() {
         {session && <div className="grow" />}
         {session ? (
           <>
-            <span className="small muted desk-only nav-email" title="Signed in">{session.user.email}</span>
+            <NavLink className="nav-user desk-only" to="/account" title={`My account · ${session.user.email ?? ''}`} aria-label={`My account, signed in as ${name}`}>
+              <span className="nav-avatar" aria-hidden="true">{initialOf(name)}</span>
+              <span className="nav-name">{name}</span>
+            </NavLink>
             <button className="btn sm" onClick={onSignOut}>Sign out</button>
           </>
         ) : (
@@ -132,7 +138,7 @@ export default function PublicLayout() {
       {session && (
         <div className="mob-only blk appnav-mob" style={{ padding: '8px 10px 0' }}>
           <nav className="row mob-nav" style={{ gap: 4 }} aria-label="Main"><AppLinks flat isAdmin={profile?.is_admin === true} /></nav>
-          <div className="small muted" style={{ padding: '4px 6px 0' }}>Signed in as <b>{session.user.email}</b></div>
+          <div className="small muted" style={{ padding: '4px 6px 0' }}>Signed in as <Link to="/account"><b>{name}</b></Link></div>
         </div>
       )}
 
