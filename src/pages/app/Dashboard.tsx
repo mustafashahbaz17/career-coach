@@ -4,6 +4,7 @@
 //  - Their latest AI career tracks from `interest_results` (with reasons), or — if there are none yet —
 //    the top 3 from `quiz_track_scores`.
 //  - Tool cards: every tool opens its page (Premium ones show the Premium lock to other plans).
+//  - "Refresh my tracks": asks the AI again (n8n onboard-tracks) using the current profile, without redoing the quiz.
 //  - Email reminders switch (profiles.email_reminders) next to the profile summary.
 //  - Their capybara profile picture, with a Change button (saved on the account, see lib/avatar.ts).
 // Reads: profiles (own, via useAuth), interest_results (own), quiz_track_scores (own), career_tracks. Writes: nothing. Webhooks: none.
@@ -12,6 +13,8 @@ import { Link } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../auth/AuthProvider'
 import ErrorNotice from '../../components/ErrorNotice'
+import { callWorkflow, type WorkflowFailure } from '../../lib/callWorkflow'
+import { useAllowance } from '../../lib/useAllowance'
 import Icon, { type IconName } from '../../components/Icon'
 import TrackCards, { toShownTrack, type ShownTrack } from '../../components/TrackCards'
 import EmailRemindersToggle from '../../components/EmailRemindersToggle'
@@ -42,6 +45,9 @@ export default function Dashboard() {
   const [when, setWhen] = useState('')
   const [loading, setLoading] = useState(true)
   const [failed, setFailed] = useState(false)
+  const allowance = useAllowance('onboard-tracks')
+  const [refreshing, setRefreshing] = useState(false)
+  const [refreshFailure, setRefreshFailure] = useState<WorkflowFailure | null>(null)
 
   const load = useCallback(async () => {
     if (!supabase || !uid) return
@@ -73,6 +79,17 @@ export default function Dashboard() {
   }, [uid])
 
   useEffect(() => { void load() }, [load])
+
+  // Asks the AI for fresh tracks and explanations from the student's current profile and saved quiz answers.
+  // n8n saves the result to interest_results; we then reload it like on any visit.
+  async function refreshTracks() {
+    setRefreshing(true); setRefreshFailure(null)
+    const r = await callWorkflow<{ tracks?: unknown[] }>('onboard-tracks', {})
+    if (!r.ok) { setRefreshFailure(r); setRefreshing(false); return }
+    await load()
+    allowance.refresh()
+    setRefreshing(false)
+  }
 
   const firstName = String(profile?.full_name || session?.user.user_metadata?.full_name || '').split(' ')[0]
   const plan = String(profile?.plan || 'free')
@@ -129,8 +146,24 @@ export default function Dashboard() {
               {source === 'ai' && <p className="small muted">With personal explanations, written {when}</p>}
               {source === 'quiz' && <p className="small muted">Based on your quiz answers. Personal explanations will appear once our AI has looked at your answers.</p>}
             </div>
-            {onboarded && <Link className="btn sm ghost" to="/history">See history</Link>}
+            {onboarded && (
+              <div className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+                <button type="button" className="btn sm" onClick={() => void refreshTracks()} disabled={refreshing || allowance.left === 0}
+                  title="Update your tracks and explanations using your current profile and quiz answers">
+                  {refreshing ? <><span className="spinner" /> Refreshing…</> : 'Refresh my tracks'}
+                </button>
+                <Link className="btn sm ghost" to="/history">See history</Link>
+              </div>
+            )}
           </div>
+          {onboarded && allowance.left !== null && !allowance.loading && (
+            <p className="small muted" style={{ margin: '-4px 0 0' }}>
+              {allowance.left === 0
+                ? 'You’ve used all your track refreshes this month.'
+                : `Updates your tracks from your latest profile. ${allowance.left} of ${allowance.limit} refreshes left this month.`}
+            </p>
+          )}
+          {refreshFailure && <ErrorNotice failure={refreshFailure} onRetry={() => void refreshTracks()} retrying={refreshing} onDismiss={() => setRefreshFailure(null)} />}
           {loading ? (
             <div className="card row" role="status"><span className="spinner" /><span className="muted">Loading your tracks…</span></div>
           ) : failed ? (
