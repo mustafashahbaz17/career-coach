@@ -28,7 +28,7 @@ export type Tip = { title: string; text: string; art: ArtKind; action?: { label:
 
 export const INTERVIEW_TIPS: Tip[] = [
   { art: 'mic', title: 'Pick a quiet spot', text: 'Find a quiet spot and allow the microphone when your browser asks.' },
-  { art: 'timer', title: 'The clock waits for Bara', text: 'The timer starts when Bara finishes reading the question. Ask him to repeat it if you need to.' },
+  { art: 'timer', title: 'The clock waits for Coach Capy', text: 'The timer starts when Coach Capy finishes reading the question. Ask him to repeat it if you need to.' },
   { art: 'star', title: 'Answer in four steps', text: 'Use STAR: Situation, Task, Action, Result.' },
   { art: 'numbers', title: 'Name real numbers', text: 'Name real numbers and outcomes from your experience.' },
 ]
@@ -156,7 +156,7 @@ export default function TipsSlideshow({ tips = INTERVIEW_TIPS, label = 'Intervie
   const go = (n: number) => setI((n + TIPS.length) % TIPS.length)
 
   return (
-    <section className="card flat tips-show" aria-roledescription="carousel" aria-label={label}
+    <section className="card flat tips-show hand" aria-roledescription="carousel" aria-label={label}
       onMouseEnter={() => setInside(true)} onMouseLeave={() => setInside(false)}
       onFocus={() => setInside(true)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setInside(false) }}>
       <div className="tips-head">

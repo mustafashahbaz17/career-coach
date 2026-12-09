@@ -4,6 +4,7 @@
 // Reads: plan_limits (PlanCards), profiles.plan (own, via useAuth). Writes: nothing. Webhooks: none.
 import { useAuth } from '../auth/AuthProvider'
 import PlanCards, { PLANS, type PlanKey } from '../components/PlanCards'
+import BaraPeek from '../components/mascot/BaraPeek'
 
 export default function Pricing() {
   const { session, profile } = useAuth()
@@ -17,6 +18,7 @@ export default function Pricing() {
           <p>Start free. Upgrade only if you need more. Prices are early estimates we’re testing with students, and no payment is taken.</p>
         </div>
         {current && <span className="small">You’re on <b>{PLANS.find((p) => p.key === current)?.name ?? current}</b></span>}
+        <BaraPeek pose="offer" />
       </div>
 
       <PlanCards signedIn={!!session} current={current} />

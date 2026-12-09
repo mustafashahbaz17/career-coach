@@ -1,4 +1,4 @@
-// /vent — Vent space: a calm, private chat with Bara about recruitment stress (every plan).
+// /vent — Vent space: a calm, private chat with Coach Capy about recruitment stress (every plan).
 //  - The chat itself (history, sending, deleting) is in src/lib/useVentChat.ts, shared with the pop-up (VentDock).
 //  - History comes from `vent_messages` (the student's own rows; n8n writes both sides after its safety check).
 //  - Sending calls the n8n webhook `vent-message` with { message } (PROPOSED contract, see docs/PAGES.md).
@@ -50,13 +50,13 @@ export default function Vent() {
       <div className="page-head">
         <div>
           <h1 style={{ fontSize: 'clamp(26px,3.4vw,36px)' }}>Vent space</h1>
-          <p className="muted">Rejections, deadlines, pressure from home: say it here. Bara listens and helps you think it through.</p>
+          <p className="muted">Rejections, deadlines, pressure from home: say it here. Coach Capy listens and helps you think it through.</p>
         </div>
-        <BaraPose pose="vent" size={96} label="Bara, sitting calmly" />
+        <BaraPose pose="vent" size={96} label="Coach Capy, sitting calmly" />
       </div>
 
       <div className="vent-grid">
-        <section className="card vent-chat" aria-label="Your conversation with Bara">
+        <section className="card vent-chat" aria-label="Your conversation with Coach Capy">
           <div className="vent-log" role="log" aria-live="polite" aria-relevant="additions">
             {loading ? (
               <div className="row" role="status"><span className="spinner" /><span className="muted">Loading your messages…</span></div>
@@ -78,7 +78,7 @@ export default function Vent() {
                   <div className="vent-row">
                     {m.role === 'assistant' && <BaraPose pose="vent" size={34} motion="none" className="vent-avatar" />}
                     <div className={`vent-bubble${m.pending ? ' pending' : ''}`}>
-                      <span className="sr-only">{m.role === 'user' ? 'You said: ' : 'Bara said: '}</span>
+                      <span className="sr-only">{m.role === 'user' ? 'You said: ' : 'Coach Capy said: '}</span>
                       {m.content}
                     </div>
                   </div>
@@ -89,7 +89,7 @@ export default function Vent() {
               <div className="vent-msg assistant" role="status">
                 <div className="vent-row">
                   <BaraPose pose="vent" size={34} motion="none" className="vent-avatar" />
-                  <div className="vent-bubble typing"><span className="sr-only">Bara is writing a reply</span><i /><i /><i /></div>
+                  <div className="vent-bubble typing"><span className="sr-only">Coach Capy is writing a reply</span><i /><i /><i /></div>
                 </div>
               </div>
             )}
@@ -124,7 +124,7 @@ export default function Vent() {
           <div className="card stack-s vent-help" aria-label="Helplines">
             <b>Not a crisis service</b>
             <p className="small" style={{ margin: 0 }}>
-              Bara is an AI, not a counsellor. If you or someone else is in danger, call <a href={`tel:${EMERGENCY.dial}`}><b>{EMERGENCY.number}</b></a> now.
+              Coach Capy is an AI, not a counsellor. If you or someone else is in danger, call <a href={`tel:${EMERGENCY.dial}`}><b>{EMERGENCY.number}</b></a> now.
             </p>
             {crisisShown || showAllHelp ? (
               <HelplineList />
@@ -138,7 +138,7 @@ export default function Vent() {
           <div className="card flat stack-s">
             <b>Your privacy</b>
             <p className="small muted" style={{ margin: 0 }}>
-              Only you can read these messages. They’re sent to our AI to write Bara’s replies. Admins see daily counts of safety checks, never your words. You can delete everything at any time.
+              Only you can read these messages. They’re sent to our AI to write Coach Capy’s replies. Admins see daily counts of safety checks, never your words. You can delete everything at any time.
             </p>
             {!confirmDelete ? (
               <button type="button" className="btn sm" style={{ alignSelf: 'flex-start' }} onClick={() => setConfirmDelete(true)} disabled={msgs.length === 0 || loading}>

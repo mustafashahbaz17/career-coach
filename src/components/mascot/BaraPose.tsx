@@ -1,10 +1,10 @@
-// Bara in any of his five moods, used around the site:
+// Coach Capy in any of his five moods, used around the site:
 //   hello    – onboarding welcome, empty pages ("nothing here yet")
 //   offer    – celebrating (your career tracks are ready)
 //   oops     – something didn't work (error messages, page not found)
 //   deadline – deadlines (Tracker)
 //   vent     – calm, take your time (Vent space)
-// By default Bara is decorative (hidden from screen readers) because the text next to him says what's
+// By default Coach Capy is decorative (hidden from screen readers) because the text next to him says what's
 // going on. Pass `label` when he's the only thing explaining it.
 // `motion`: 'idle' = slow gentle bob, 'pop' = springs in once, 'none' = still. All off with reduce-motion.
 import { POSES, type BaraPoseName } from './baraPoses'

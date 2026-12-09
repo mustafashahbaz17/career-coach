@@ -156,7 +156,7 @@ h4{letter-spacing:-.006em}
 .li-extra-sec ul{margin:6px 0 0 27px;padding:0;list-style:disc;font-size:14px;display:flex;flex-direction:column;gap:3px}
 .li-extra-sec li{max-width:none}
 
-/* ---------- Interview practice by voice: Bara the interviewer (BaraInterviewer.tsx) ---------- */
+/* ---------- Interview practice by voice: Coach Capy the interviewer (BaraInterviewer.tsx) ---------- */
 .bi{display:block;max-width:100%;height:auto;overflow:visible}
 .bi .bi-head,.bi .bi-eyes,.bi .bi-clip{transform-box:fill-box;transform-origin:50% 100%;transition:transform .3s ease}
 .bi .bi-eyes{transform-origin:50% 50%;animation:bi-blink 4.2s infinite}

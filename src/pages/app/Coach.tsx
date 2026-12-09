@@ -14,6 +14,7 @@ import { useAuth } from '../../auth/AuthProvider'
 import ErrorNotice from '../../components/ErrorNotice'
 import BaraPose from '../../components/mascot/BaraPose'
 import { useAllowance, allowanceText } from '../../lib/useAllowance'
+import BaraPeek from '../../components/mascot/BaraPeek'
 import TipsSlideshow, { type Tip } from '../../components/TipsSlideshow'
 
 type Turn = { role: 'user' | 'assistant'; content: string; suggestions?: string[] }
@@ -110,9 +111,9 @@ export default function Coach() {
       <div className="page-head">
         <div>
           <h1 style={{ fontSize: 'clamp(26px,3.4vw,36px)' }}>Coach</h1>
-          <p className="muted">Ask Bara anything about recruitment season. Answers use your profile, career tracks and tracker.</p>
+          <p className="muted">Ask Coach Capy anything about recruitment season. Answers use your profile, career tracks and tracker.</p>
         </div>
-        <BaraPose pose="hello" size={90} label="Bara waving" />
+        <BaraPeek pose="hello" />
       </div>
 
       <div className="tool-grid">

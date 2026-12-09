@@ -35,7 +35,7 @@ export default function EligibilityCheck() {
   const results = valid ? SAMPLE.map((p) => ({ p, ...check(p, n, degree, year) })) : []
   const count = results.filter((r) => r.ok).length
   return (
-    <div className="elig card" aria-labelledby="elig-h">
+    <div className="elig card hand" aria-labelledby="elig-h">
       <h2 id="elig-h" className="elig-title">Try it: which of these could you apply to?</h2>
       <div className="elig-inputs">
         <label className="field"><span className="label">CGPA</span>

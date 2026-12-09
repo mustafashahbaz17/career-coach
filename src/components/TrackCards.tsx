@@ -1,4 +1,4 @@
-// The top 3 career tracks on a podium: first place in the middle with Bara and his trophy, then second and third
+// The top 3 career tracks on a podium: first place in the middle with Coach Capy and his trophy, then second and third
 // (name, description, relative-score bar, and the AI's "Why" when there is one).
 import BaraWinner from './mascot/BaraWinner'
 

@@ -1,7 +1,7 @@
 // Helplines for the Vent space (full page and pop-up). Numbers live in src/lib/helplines.ts.
 import { EMERGENCY, HELPLINES, type Helpline } from '../lib/helplines'
 
-// Shown right above Bara's reply when the safety check says the student may need more than a chat.
+// Shown right above Coach Capy's reply when the safety check says the student may need more than a chat.
 export function HelplineCard() {
   return (
     <div className="vent-crisis" role="alert">

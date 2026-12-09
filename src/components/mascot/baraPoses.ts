@@ -1,4 +1,4 @@
-// Bara's five poses as SVG markup. GENERATED from the mascot drawing script (docs/mascot/bara_drawing.py),
+// Coach Capy's five poses as SVG markup. GENERATED from the mascot drawing script (docs/mascot/bara_drawing.py),
 // so they match the mascot sheet exactly. Fixed, trusted strings (no user input).
 export type BaraPoseName = 'hello' | 'deadline' | 'oops' | 'offer' | 'vent'
 export const POSES: Record<BaraPoseName, { viewBox: string; svg: string }> = {

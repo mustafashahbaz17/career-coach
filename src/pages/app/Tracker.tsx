@@ -17,6 +17,9 @@ import { normaliseUrl, todayPk } from '../../lib/deadlines'
 import DaysLeft from '../../components/DaysLeft'
 import { addApplication, FREE_TRACKER_LIMIT, TRACKER_FULL } from '../../lib/tracker'
 import VentDock from '../../components/VentDock'
+import Doodle from '../../components/Doodle'
+import { confetti } from '../../lib/confetti'
+import BaraPeek from '../../components/mascot/BaraPeek'
 
 const STATUSES = [
   { key: 'saved', label: 'Saved' },
@@ -95,6 +98,7 @@ export default function Tracker() {
     const changes: Partial<App> = { status }
     if (status === 'applied' && !app.applied_on) changes.applied_on = todayPk()
     void patch(app.id, changes)
+    if (status === 'offer') confetti(document.activeElement) // an offer is worth a little celebration
   }
 
   async function remove(id: string) {
@@ -157,6 +161,7 @@ export default function Tracker() {
         <div className="card flat tracker-settings">
           <EmailRemindersToggle />
         </div>
+        <BaraPeek pose="deadline" />
       </div>
 
       <div className="row between" style={{ flexWrap: 'wrap', gap: 10, marginBottom: 14 }}>
@@ -213,6 +218,7 @@ export default function Tracker() {
                   <Link className="btn pri sm" to="/matches">See my matches</Link>
                   <button type="button" className="btn sm" onClick={() => openForm('saved')}>Add my own</button>
                 </div>
+                <Doodle text="start here" />
               </div>
             </div>
           )}

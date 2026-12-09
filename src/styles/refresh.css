@@ -110,7 +110,7 @@ h3,h4{font-family:var(--serif);font-weight:650;letter-spacing:-.01em}
 
 /* ---------- carried over from the 8 Dec design pass (dashboard lists) ---------- */
 .page-head{border-bottom:1px solid var(--rule)}
-/* Career tracks: a podium, first place in the middle with Bara and his trophy */
+/* Career tracks: a podium, first place in the middle with Coach Capy and his trophy */
 .podium{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:end}
 .podium-col{display:flex;flex-direction:column;justify-content:flex-end;max-width:none;position:relative}
 .podium-first{grid-column:2;grid-row:1}
@@ -272,3 +272,64 @@ main:has(> .ed),main:has(> div > .ed){padding-bottom:0}
 /* ---------- linen: a fine woven texture over the beige page background (replaces the faint paper speckle) ---------- */
 :root{--linen-tex:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27400%27%20height%3D%27400%27%3E%3Cfilter%20id%3D%27f%27%20x%3D%270%27%20y%3D%270%27%20width%3D%27100%25%27%20height%3D%27100%25%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.9%20.025%27%20numOctaves%3D%272%27%20seed%3D%273%27%20stitchTiles%3D%27stitch%27%20result%3D%27h%27/%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.025%20.9%27%20numOctaves%3D%272%27%20seed%3D%279%27%20stitchTiles%3D%27stitch%27%20result%3D%27v%27/%3E%3CfeBlend%20in%3D%27h%27%20in2%3D%27v%27%20mode%3D%27multiply%27%20result%3D%27w%27/%3E%3CfeColorMatrix%20in%3D%27w%27%20type%3D%27matrix%27%20values%3D%270%200%200%200%20.55%20%200%200%200%200%20.5%20%200%200%200%200%20.42%20%20.9%20.9%20.9%200%20-1.05%27/%3E%3C/filter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23f%29%27/%3E%3C/svg%3E")}
 body{background-image:var(--linen-tex);background-size:400px 400px;background-attachment:scroll}
+
+/* ---------- Coach Capy peeking over the line under a page heading (BaraPeek) ---------- */
+.page-head,.acct-head{position:relative}
+.page-head:has(.bara-peek),.acct-head:has(.bara-peek){padding-right:150px}
+.bara-peek{position:absolute;right:clamp(0px,1.5vw,14px);bottom:-1px;width:var(--peek);height:calc(var(--peek) * .74);
+  cursor:pointer;z-index:2;-webkit-tap-highlight-color:transparent}
+.peek-window{position:absolute;inset:0;clip-path:inset(-80px -30px 0 -30px)}
+.bara-peek::after{content:"";position:absolute;left:-10px;right:-10px;bottom:0;height:5px;border-radius:3px;background:var(--green,#3A4534);z-index:2}
+.peek-rise{position:absolute;left:0;top:0;width:100%;animation:peek-cycle 20s ease-in-out .5s infinite;transform:translateY(80%)}
+@keyframes peek-cycle{0%{transform:translateY(80%)}4%{transform:translateY(-3%)}6%{transform:none}88%{transform:none}92%{transform:translateY(80%)}100%{transform:translateY(80%)}}
+.peek-tilt{transform:rotate(var(--tilt,0deg));transform-origin:50% 92%;transition:transform .3s ease-out}
+.peek-hop.on{animation:peek-hop .55s cubic-bezier(.3,1.5,.5,1)}
+@keyframes peek-hop{40%{transform:translateY(-16px)}}
+.peek-say{position:absolute;right:0;bottom:calc(100% + 18px);z-index:3;white-space:nowrap;background:#fff;color:var(--ink,#14231F);border:1px solid var(--rule,#D9D1C3);border-radius:12px;
+  padding:5px 11px;font:600 13px/1.2 var(--sans);box-shadow:0 6px 16px -8px rgba(20,35,31,.35);animation:peek-say .3s cubic-bezier(.3,1.5,.5,1) both;transform-origin:80% 100%}
+@keyframes peek-say{from{opacity:0;transform:scale(.6)}}
+@media (max-width:520px){.page-head:has(.bara-peek),.acct-head:has(.bara-peek){padding-right:92px}.bara-peek{--peek:76px!important}}
+@media (prefers-reduced-motion:reduce){.peek-rise{animation:none;transform:none}.peek-tilt{transition:none}.peek-hop.on,.peek-say{animation:none}}
+
+
+/* ---------- hand-drawn touches: marker highlight, squiggle under headings, doodle notes, tilted stickers, wobbly borders ---------- */
+.mark{position:relative;display:inline-block;z-index:0}
+.mark::before{content:"";position:absolute;left:-.1em;right:-.1em;bottom:.03em;height:.46em;z-index:-1;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%2020%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M1%2011%20C%206%203%2C%2028%208%2C%2050%205%20S%2093%202%2C%2099%208%20C%2097%2015%2C%2072%2017%2C%2049%2016%20S%209%2020%2C%201%2011%20Z%27%20fill%3D%27%23FF8C2F%27%20fill-opacity%3D%27.5%27/%3E%3C/svg%3E") no-repeat 0 0/100% 100%;
+  transform:rotate(-1.2deg);clip-path:inset(0 100% 0 0);animation:hand-in .7s .5s forwards ease-out}
+.page-head h1{display:inline-block;position:relative;margin-bottom:8px}
+.page-head h1::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:9px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20120%209%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M2%205%20C%2012%201%2C%2022%208%2C%2034%204%20S%2056%202%2C%2068%205%20S%2092%208%2C%20118%203%27%20fill%3D%27none%27%20stroke%3D%27%23FF8C2F%27%20stroke-width%3D%273%27%20stroke-linecap%3D%27round%27%20vector-effect%3D%27non-scaling-stroke%27/%3E%3C/svg%3E") no-repeat 0 0/100% 100%;
+  clip-path:inset(0 100% 0 0);animation:hand-in .8s .35s forwards ease-out}
+@keyframes hand-in{to{clip-path:inset(0 0 0 0)}}
+
+.doodle{display:flex;align-items:flex-start;gap:4px;margin-top:6px;color:var(--ink,#14231F);transform:rotate(-2deg);transform-origin:left top;pointer-events:none}
+.doodle svg{flex:none;overflow:visible}
+.doodle path{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:90;stroke-dashoffset:90;animation:doodle-draw .7s .8s forwards ease-out}
+.doodle path + path{stroke-dasharray:40;stroke-dashoffset:40;animation-delay:1.25s}
+.doodle > span{font:italic 700 19px/1 var(--serif,Georgia,serif);padding-top:20px;white-space:nowrap}
+@keyframes doodle-draw{to{stroke-dashoffset:0}}
+.ed-hero .doodle{margin-left:56px}
+
+/* stickers sit a little crooked */
+.ed-prem,.chip.mint,.chip.coral{display:inline-block;transform:rotate(-2deg)}
+.chip.sample{transform:rotate(1.5deg)}
+.ed-n{width:fit-content;transform:rotate(-4deg);transform-origin:left bottom}
+
+/* a few cards get a hand-drawn outline: only the outline wobbles (SVG filter #wobble, defined once in PublicLayout), never the text */
+.hand{position:relative}
+.hand::after{content:"";position:absolute;inset:-1px;border:2px solid rgba(58,69,52,.5);border-radius:inherit;filter:url(#wobble);pointer-events:none}
+
+@media (prefers-reduced-motion:reduce){.mark::before,.page-head h1::after{clip-path:none;animation:none}.doodle path{stroke-dashoffset:0;animation:none}}
+
+
+/* ---------- little surprises: confetti, the logo dance, the 404 page ---------- */
+.confetti-layer{position:fixed;inset:0;z-index:300;pointer-events:none;overflow:hidden}
+.confetti-bit{position:absolute;border-radius:2px;opacity:0;animation:confetti-fly 1.9s cubic-bezier(.2,.7,.4,1) forwards}
+@keyframes confetti-fly{0%{opacity:1;transform:translate(0,0) rotate(0)}35%{opacity:1;transform:translate(var(--dx),var(--dy)) rotate(calc(var(--rot) * .5))}100%{opacity:0;transform:translate(calc(var(--dx) * 1.15),calc(var(--dy) + var(--fall))) rotate(var(--rot))}}
+.capy-dance{position:fixed;left:50%;bottom:0;margin-left:-85px;z-index:250;pointer-events:none;animation:dance-up 3.4s ease-in-out forwards}
+.capy-dance-in{transform-origin:50% 100%;animation:dance-wiggle .5s ease-in-out .5s 5 alternate}
+@keyframes dance-up{0%{transform:translateY(105%)}12%{transform:translateY(8%)}18%,84%{transform:none}100%{transform:translateY(105%)}}
+@keyframes dance-wiggle{from{transform:rotate(-9deg) translateY(0)}to{transform:rotate(9deg) translateY(-14px)}}
+.notfound{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding-block:clamp(40px,8vw,90px)}
+.notfound h1{font-size:clamp(30px,4.4vw,48px)}
+.notfound p{max-width:46ch;margin:0}
+@media (prefers-reduced-motion:reduce){.capy-dance{animation:none;transform:none}.capy-dance-in{animation:none}}

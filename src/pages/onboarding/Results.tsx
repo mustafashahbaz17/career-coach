@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
+import { confetti } from '../../lib/confetti'
 import { callWorkflow, type WorkflowFailure } from '../../lib/callWorkflow'
 import { useAuth } from '../../auth/AuthProvider'
 import ErrorNotice from '../../components/ErrorNotice'
@@ -93,6 +94,10 @@ export default function Results({ justFinished, onRedoQuiz }: { justFinished: bo
     await refreshProfile()
     onRedoQuiz()
   }
+
+  // your tracks are ready: a little confetti, once when this page opens (this hook sits above the early returns below)
+  const hasTracks = !!(ai?.tracks.length || quizTop.length)
+  useEffect(() => { if (!loading && hasTracks) confetti() }, [loading, hasTracks])
 
   if (loading) return <div className="card row" role="status"><span className="spinner" /><span className="muted">Loading your results…</span></div>
   if (loadFailed) return <ErrorNotice failure={LOAD_FAILED} onRetry={load} />

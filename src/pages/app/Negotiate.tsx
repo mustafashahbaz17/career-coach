@@ -14,6 +14,7 @@ import PremiumGate from '../../components/PremiumGate'
 import { useAllowance, allowanceText } from '../../lib/useAllowance'
 import SalaryBenchmarks from '../../components/SalaryBenchmarks'
 import TipsSlideshow, { type Tip } from '../../components/TipsSlideshow'
+import BaraPeek from '../../components/mascot/BaraPeek'
 
 const NEG_TIPS: Tip[] = [
   { art: 'figure', title: 'Ask once, with one number', text: 'Name one clear figure and give a reason for it. A range invites them to pick the low end.' },
@@ -34,6 +35,7 @@ export default function Negotiate() {
           <h1 style={{ fontSize: 'clamp(26px,3.4vw,36px)' }}>Negotiation help</h1>
           <p className="muted">Got an offer? Draft a polite, confident email asking for a better package, with points to make on a call.</p>
         </div>
+        <BaraPeek pose="offer" />
       </div>
       <PremiumGate what="Negotiation help" points={[
         'A ready-to-edit email to HR, in a warm or direct tone',

@@ -10,6 +10,7 @@ import { callWorkflow, type WorkflowFailure } from '../../lib/callWorkflow'
 import { useAuth } from '../../auth/AuthProvider'
 import ErrorNotice from '../../components/ErrorNotice'
 import BaraPose from '../../components/mascot/BaraPose'
+import BaraPeek from '../../components/mascot/BaraPeek'
 
 const PLANS = [
   { key: 'free', name: 'Free', price: 0, line: 'Profile, quiz and career tracks, your top 5 matches, a tracker for up to 10 applications, and 2 CV reviews a month.' },
@@ -47,11 +48,12 @@ export default function Upgrade() {
           <h1 style={{ fontSize: 'clamp(26px,3.4vw,36px)' }}>Change your plan</h1>
           <p className="muted">You’re on <b>{PLANS.find((p) => p.key === current)?.name}</b>.</p>
         </div>
+        <BaraPeek pose="offer" />
       </div>
 
       {done ? (
         <div className="card stack-m flexcol" style={{ maxWidth: 640, alignItems: 'center', textAlign: 'center' }}>
-          <BaraPose pose="offer" size={120} label="Bara celebrating" />
+          <BaraPose pose="offer" size={120} label="Coach Capy celebrating" />
           <h3 style={{ margin: 0 }}>You’re on {PLANS.find((p) => p.key === done)?.name} now</h3>
           <div className="row" style={{ gap: 8, justifyContent: 'center', flexWrap: 'wrap' }}>
             <Link className="btn pri" to="/dashboard">Go to dashboard</Link>

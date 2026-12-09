@@ -9,6 +9,7 @@ import { friendlyAuthError, passwordProblem } from '../../auth/authErrors'
 import { displayName } from '../../lib/displayName'
 import AvatarDialog from '../../components/avatars/AvatarDialog'
 import EmailRemindersToggle from '../../components/EmailRemindersToggle'
+import BaraPeek from '../../components/mascot/BaraPeek'
 
 const PLAN_NAME: Record<string, string> = { free: 'Free', pro: 'Pro', premium: 'Premium' }
 const PLAN_LINE: Record<string, string> = {
@@ -225,6 +226,7 @@ export default function Account() {
             {name} · {session?.user.email}{since ? ` · member since ${since}` : ''}
           </p>
         </div>
+        <BaraPeek pose="hello" />
       </div>
 
       <div className="acct-grid">

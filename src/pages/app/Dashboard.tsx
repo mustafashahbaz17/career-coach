@@ -22,6 +22,8 @@ import BaraPose from '../../components/mascot/BaraPose'
 import VentDock from '../../components/VentDock'
 import ClosingSoon from '../../components/ClosingSoon'
 import AvatarDialog from '../../components/avatars/AvatarDialog'
+import Doodle from '../../components/Doodle'
+import BaraPeek from '../../components/mascot/BaraPeek'
 
 const LOAD_FAILED = { code: 'load_failed', message: 'We couldn’t load your tracks. Please try again.', retryable: true }
 const PLAN_LABEL: Record<string, string> = { free: 'Free plan', pro: 'Pro plan', premium: 'Premium plan' }
@@ -111,6 +113,7 @@ export default function Dashboard() {
         <Link to="/pricing" className={`chip ${plan === 'premium' ? 'gold' : plan === 'pro' ? 'teal' : 'line'}`} title="See plans">
           {PLAN_LABEL[plan] || plan}
         </Link>
+        <BaraPeek pose="hello" />
       </div>
 
       {onboarded && <ClosingSoon />}
@@ -176,6 +179,7 @@ export default function Dashboard() {
               <b>No career tracks yet</b>
               <p className="small muted">Take the interest quiz and your top 3 tracks will show up here.</p>
               <div><Link className="btn pri sm" to="/onboarding">Take the quiz</Link></div>
+              <Doodle text="start here" />
             </div>
           )}
         </section>

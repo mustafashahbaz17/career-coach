@@ -19,6 +19,8 @@ import BaraPose from '../../components/mascot/BaraPose'
 import { pdfToText, MAX_BYTES } from '../../lib/pdfText'
 import { useAllowance, allowanceText } from '../../lib/useAllowance'
 import TipsSlideshow, { type Tip } from '../../components/TipsSlideshow'
+import { confetti } from '../../lib/confetti'
+import BaraPeek from '../../components/mascot/BaraPeek'
 
 const CV_TIPS: Tip[] = [
   { art: 'doc', title: 'Save your CV once', text: 'Upload a PDF or paste the text. It stays saved, so you only do this the first time.' },
@@ -153,6 +155,7 @@ export default function CvStudio() {
     setSaving(false)
     if (res.error) { console.error('Saving CV failed', res.error); setCvError('We couldn’t save your CV. Please try again.'); return }
     setSavedMsg('Saved.')
+    confetti(document.activeElement)
     await load((res.data as { id: string }).id)
   }
 
@@ -203,6 +206,7 @@ export default function CvStudio() {
     setSaving(false)
     if (error) { console.error('Saving tailored CV failed', error); setDecideError('We couldn’t save the tailored CV. Please try again.'); return }
     setTailored(data as Version)
+    confetti(document.activeElement)
     setVersions((v) => [data as Version, ...v])
   }
 
@@ -225,6 +229,7 @@ export default function CvStudio() {
           <h1 style={{ fontSize: 'clamp(26px,3.4vw,36px)' }}>CV studio</h1>
           <p className="muted">Tailor your CV to each role. The AI suggests changes line by line, and nothing changes until you approve it.</p>
         </div>
+        <BaraPeek pose="hello" />
       </div>
 
       {loading ? (

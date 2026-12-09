@@ -10,7 +10,7 @@
 //   Without it, interview practice says voice isn't available.
 // - Event names and payloads come from the SDK itself (checked 8 Dec): call-start, call-end {reason},
 //   speech-start / speech-end (the agent talking), message {type:'transcript', role, text, final},
-//   error {code, message}. getAudioBands() measures the AGENT's audio, so Bara's mouth can only follow him.
+//   error {code, message}. getAudioBands() measures the AGENT's audio, so Coach Capy's mouth can only follow him.
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 const SDK_URL = 'https://embed.zopyop.ai/voice-agent-sdk.js'
@@ -129,7 +129,7 @@ export function useVoiceInterviewer() {
       a.on('speech-start', () => {
         if (!current()) return
         setTalking(true); setState('live')
-        // Bara has started reading: wait for him to finish (speech-end), with a long safety cap
+        // Coach Capy has started reading: wait for him to finish (speech-end), with a long safety cap
         if (!spoke.current) {
           spoke.current = true
           window.clearTimeout(readTimer.current)
@@ -161,7 +161,7 @@ export function useVoiceInterviewer() {
       // The student ended the session or left while we were connecting: hang up straight away
       if (!current()) { try { a.stop() } catch { /* ignore */ } return false }
       setState((st) => (st === 'connecting' ? 'live' : st))
-      // If Bara never starts speaking, start the clock 8 s after the call went live
+      // If Coach Capy never starts speaking, start the clock 8 s after the call went live
       if (!spoke.current) readTimer.current = window.setTimeout(() => { if (current() && !spoke.current) setReadAt((t) => t || Date.now()) }, 8000)
       return true
     } catch (e) {

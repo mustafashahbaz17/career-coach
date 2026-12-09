@@ -1,4 +1,4 @@
-// Bara the capybara, "Hi!" pose, as separate SVG layers so each part can be animated on its own.
+// Coach Capy the capybara, "Hi!" pose, as separate SVG layers so each part can be animated on its own.
 // GENERATED from the mascot drawing script (same shapes as the pose sheet). These are fixed, trusted
 // strings (no user input), inserted as SVG markup.
 export const DEFS = "<radialGradient id=\"bara-oshade\" cx=\".35\" cy=\".3\" r=\".8\"><stop offset=\".55\" stop-color=\"#FF8A1F\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"#E06A00\" stop-opacity=\".55\"/></radialGradient>"

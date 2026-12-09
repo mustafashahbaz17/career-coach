@@ -9,6 +9,7 @@ import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../auth/AuthProvider'
 import ErrorNotice from '../../components/ErrorNotice'
 import BaraPose from '../../components/mascot/BaraPose'
+import BaraPeek from '../../components/mascot/BaraPeek'
 
 type TrackRow = { track_key: string; score?: number; reason?: string }
 type Item =
@@ -68,6 +69,7 @@ export default function History() {
           <h1 style={{ fontSize: 'clamp(26px,3.4vw,36px)' }}>History</h1>
           <p className="muted">Your career-track reports and LinkedIn imports, newest first. Tap one to see the details.</p>
         </div>
+        <BaraPeek pose="hello" />
       </div>
 
       {loading ? (
