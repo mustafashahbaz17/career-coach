@@ -1,4 +1,4 @@
-// Light / dark switch for the navbar. The first visit follows the device setting; after that the choice is remembered.
+// Light / dark switch for the navbar. Every visit starts in light mode; dark only turns on if the visitor picks it, and then it is remembered.
 // The attribute is set early in index.html (so there's no flash); this button just flips it.
 import { useState } from 'react'
 
