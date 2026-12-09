@@ -1,5 +1,24 @@
 # interview-questions (Premium, voice): package for publishing
 
+## Department questions (9 Dec; re-import this file, then run `supabase/19_interview_departments.sql`)
+
+The student can now pick the **department** they are applying to (Marketing, Finance, Supply chain...). The page sends
+`function_key`; the questions follow:
+
+- **1 to 3 department questions** go after the preset's fixed ones: *why this department*, *how your degree helps there*,
+  *what you know about the department*. Half the free slots, rounded up (so 4 questions with 1 fixed gives 2), and the
+  preset's own questions still fill the rest.
+- "this function" inside a preset's own question becomes the department's name ("Why Reckitt, and why Marketing?").
+- `{company}`, `{function}` and `{major}` are filled in. **`{major}` is the student's major from their profile.** If they
+  have none, those questions are skipped. This is the one profile field the workflow now reads; gender, nationality,
+  birth year and university still never come into it.
+- Used only when the department is `live` (or the student is an admin testing a draft). Consulting case presets ignore it.
+- New nodes **Get function** and **Get function questions** (run once per request, like the other preset nodes). **Get admin** also
+  reads `major`. **Create session** saves `function_key`. No model; every question is the team's wording.
+- Tests: `node n8n/tests/interview-questions/department_unit_test.cjs` (15 checks on the two changed Code nodes, no n8n needed).
+  **Not yet run in a real n8n**: run the full `run_tests.py` list after importing (the fake Supabase has no `interview_functions` rows, so
+  the department path needs a few sample rows added to `fake_supabase.py`).
+
 ## What changed on 9 Dec (re-import this file): Eliza's brief "Voice interview changes"
 
 **Consulting case presets** (`15_consulting_case_presets.sql`, McKinsey, BCG, Bain, Deloitte, PwC, EY, KPMG):
@@ -61,11 +80,12 @@ Webhook → Settings → Auth check (cc-auth-and-limits, feature interview-sessi
 ```json
 {"role_title": "Marketing MT at Sample Co", "track_key": "marketing or null",
  "application_id": "<uuid or null>", "question_count": 5, "seconds_per_answer": 120,
- "preset_id": "<uuid or null>", "fluency_feedback": true}
+ "preset_id": "<uuid or null>", "function_key": "marketing or null", "fluency_feedback": true}
 ```
 
 - With `preset_id`, the count and time come from the preset. `question_count`, `seconds_per_answer`,
   `track_key` and `application_id` are ignored, and `role_title` defaults to "<programme> at <company>".
+- `function_key` is optional, 2 to 30 lowercase letters or underscores. It only matters with a company round.
 - `fluency_feedback` must be true or false; it defaults to true.
 - Reply: `{ok, session_id, questions, seconds_per_answer}`.
 
@@ -110,7 +130,7 @@ The result: unseen questions first, with one of each type among them, and only t
 ## Guardrails
 
 - Only the bank's own wording is ever returned. No AI writes or changes questions, so nothing can be invented.
-- No profile fields are read. Gender, nationality, birth year and university never come into it.
+- Only one profile field is read, and only on company rounds with a department: the student's **major**, to fill `{major}` in a question. Gender, nationality, birth year and university never come into it.
 - The application is looked up with this student's `user_id`, so one student can't attach another's application.
 - Questions a student has seen before are looked up with their own `user_id` only.
 
@@ -144,7 +164,7 @@ Deploy guide §5 list:
 | 5. AI fails | Not applicable, since there is no AI. Tested a database failure instead: ✅ `ai_unavailable`, a `failed` row with the user id |
 | 6. AI invents something | Not applicable. ✅ Every question returned is checked word for word against the bank in every case |
 | 7. Two different users | ✅ Another student's application gives `bad_input`. Repeat-avoidance reads only the student's own answers |
-| 8. Guardrails | ✅ No profile fields are read and no model is called |
+| 8. Guardrails | ✅ No model is called. Only the student's major is read, and only to fill a department question |
 | Specific: questions limited to the bank | ✅ |
 | Specific: each plan's limit | ✅ |
 | Full interview with interview-grading | ✅ Started 3 questions, answered all 3. The last reply was `done` with a summary and the session `completed` |

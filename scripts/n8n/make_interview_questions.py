@@ -101,6 +101,7 @@ const raw = $('Webhook').first().json.body;
 const b = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const TRACKS = __TRACKS__;
+const FK = /^[a-z_]{2,30}$/;
 const given = v => v !== undefined && v !== null && v !== '';
 const num = v => given(v) && Number.isFinite(Number(v)) ? Number(v) : null;
 const qc = num(b.question_count), spa = num(b.seconds_per_answer);
@@ -110,6 +111,7 @@ const problem = [
   b.track_key && !TRACKS.includes(b.track_key) ? 'track_key is not one of the 10 tracks' : '',
   b.application_id && !UUID.test(String(b.application_id)) ? 'application_id is not a uuid' : '',
   b.preset_id && !UUID.test(String(b.preset_id)) ? 'preset_id is not a uuid' : '',
+  b.function_key && !(typeof b.function_key === 'string' && FK.test(b.function_key)) ? 'function_key is not valid' : '',
   given(b.fluency_feedback) && typeof b.fluency_feedback !== 'boolean' ? 'fluency_feedback must be true or false' : '',
   // With a preset, the count and time come from the preset row, so only "Any role" checks them
   !b.preset_id && !(Number.isInteger(qc) && qc >= 3 && qc <= 10) ? 'question_count must be a whole number from 3 to 10' : '',
@@ -118,7 +120,7 @@ const problem = [
 ].filter(Boolean).join('; ');
 return [{ json: {
   role_title: role, track_key: b.track_key || null, application_id: b.application_id || null,
-  question_count: qc, seconds_per_answer: spa, preset_id: b.preset_id || null, fluency_feedback: b.fluency_feedback !== false, problem,
+  question_count: qc, seconds_per_answer: spa, preset_id: b.preset_id || null, function_key: b.function_key || null, fluency_feedback: b.fluency_feedback !== false, problem,
 } }];"""
 
 JS_ANY_ROLE = r"""// "Any role": picks question_count questions from the team bank (no AI). See the "How questions are picked" note.
@@ -158,15 +160,36 @@ return [{ json: {
 } }];"""
 
 JS_PRESET = r"""// A company round. Case presets: one case (unseen first), all its parts in order, exhibit read first.
-// Otherwise: fixed questions in position order, then the preset's others (unseen first), then general bank questions.
+// Otherwise: fixed questions in position order, then (if a department was picked) 1 to 3 of its questions,
+// then the preset's others (unseen first), then general bank questions.
 const ci = $('Check inputs').first().json;
 const gp = $('Get preset').all().map(i => i.json).find(r => r && r.id);
 const recent = $('Recent questions').all().map(i => i.json?.question).filter(Boolean);
 const pq = $('Get preset questions').all().map(i => i.json).filter(q => q && q.text);
+// Department (optional): used when the department is live, or the student is an admin testing a draft.
+// Questions are the team's own wording with {company}, {function} and {major} filled in. No model.
+const fk = ci.function_key || null;
+const fn = $('Get function').all().map(i => i.json).find(r => r && r.key);
+const fqs = $('Get function questions').all().map(i => i.json).filter(q => q && q.text);
+const prof = $('Get admin').all().map(i => i.json).find(r => r && 'is_admin' in r) || {};
+const major = typeof prof.major === 'string' ? prof.major.trim() : '';
+const useFn = !!fk && gp.rubric !== 'case' && !!fn && fn.key === fk && (fn.status === 'live' || prof.is_admin === true);
+const fill = t => t.replace(/\{company\}/g, gp.company).replace(/\{function\}/g, useFn ? fn.name : '').replace(/\{major\}/g, major);
+const askedFn = pq.some(q => q.fixed && /\bthis function\b/i.test(q.text));   // the preset's own question already asks "why this function"
+const sub = t => useFn ? t.replace(/\bthis function\b/gi, fn.name) : t;
 const GENERAL = __GENERAL__;
 const shuffle = xs => { const a = [...xs]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const unseenFirst = xs => shuffle(xs).sort((a, b) => (recent.includes(a) ? 1 : 0) - (recent.includes(b) ? 1 : 0));
 const isCase = gp.rubric === 'case';
+const slots = gp.question_count - pq.filter(q => q.fixed).length;
+const nFn = useFn && slots > 0 ? Math.ceil(slots / 2) : 0;
+const RANK = { motivation: 0, course: 1, knowledge: 2 };
+const fnQs = !nFn ? [] : shuffle(fqs
+    .filter(q => major || !q.text.includes('{major}'))
+    .filter(q => q.type !== 'motivation' || !askedFn)
+    .map(q => ({ type: q.type, text: fill(q.text) })))
+  .sort((a, b) => ((recent.includes(a.text) ? 10 : 0) + (RANK[a.type] ?? 3)) - ((recent.includes(b.text) ? 10 : 0) + (RANK[b.type] ?? 3)))
+  .slice(0, nFn).map(q => q.text);
 let caseKey = null;
 if (isCase) {
   const had = k => pq.some(q => q.case_key === k && recent.some(r => r.includes(q.text)));
@@ -176,14 +199,15 @@ const parts = pq.filter(q => q.case_key && q.case_key === caseKey).sort((a, b) =
 const questions = isCase
   ? parts.map(q => q.exhibit ? q.exhibit + '\n\n' + q.text : q.text)   // what Bara reads and the page shows
   : [...new Set([
-      ...pq.filter(q => q.fixed).sort((a, b) => a.position - b.position).map(q => q.text),
+      ...pq.filter(q => q.fixed).sort((a, b) => a.position - b.position).map(q => sub(q.text)),
+      ...fnQs,
       ...unseenFirst(pq.filter(q => !q.fixed).map(q => q.text)),
       ...unseenFirst(GENERAL),
     ])].slice(0, gp.question_count);
 return [{ json: {
   role_title: (ci.role_title || (gp.programme + ' at ' + gp.company)).slice(0, 200),
   track_key: null, question_count: isCase ? parts.length : gp.question_count, seconds_per_answer: gp.seconds_per_answer,
-  preset_id: gp.id, case_key: caseKey, questions,
+  preset_id: gp.id, case_key: caseKey, function_key: useFn ? fk : null, questions,
   from_bank: Math.max(0, gp.question_count - new Set(pq.map(q => q.text)).size),
 } }];"""
 
@@ -208,7 +232,7 @@ nodes = [
         "2. Each question is marked with whether this student answered it in their last 40 answers, and its type order.\n"
         "3. For each pool (track, general): shuffle, then unseen first (still random within). The first question of each type goes in front of the rest, then unseen first once more (a stable sort): unseen questions first, with one of each type first among them.\n"
         "4. Take the first n from each pool, join them and order them motivational → behavioural → technical_light → curveball.\n"
-        "Only the bank's own wording is ever returned.\n\n### Company rounds (preset_id)\nFixed questions first (position order), then the preset's other questions (unseen first), then the bank's general questions only if still short. No model: every question is one the team wrote. Drafts only for admins.\n\n### Plan\nPremium only (`plan_limits`: interview-voice 0 on Free and Pro, 5 on Premium, from 13_interview_presets.sql). Checked first, in `cc-auth-and-limits`, so at the limit no session is created.",
+        "Only the bank's own wording is ever returned.\n\n### Company rounds (preset_id)\nFixed questions first (position order), then the preset's other questions (unseen first), then the bank's general questions only if still short. No model: every question is one the team wrote. Drafts only for admins.\n\n### Department (function_key)\nIf the request has `function_key` and that department is live (or the student is an admin), the session also gets 1 to 3 of the department's questions after the fixed ones: why this department, how the student's degree helps (only if their profile has a major), what they know about it. `{company}`, `{function}` and `{major}` are filled in; \"this function\" in a preset question becomes the department's name. Case presets ignore it. Still no model.\n\n### Plan\nPremium only (`plan_limits`: interview-voice 0 on Free and Pro, 5 on Premium, from 13_interview_presets.sql). Checked first, in `cc-auth-and-limits`, so at the limit no session is created.",
         "height": 470, "width": 720, "color": 6}),
     node("Webhook", "n8n-nodes-base.webhook", 2, [48, 720], {"httpMethod": "POST", "path": NAME, "responseMode": "responseNode", "options": {"allowedOrigins": ORIGINS}},
          webhookId=U(), notes="POST /webhook/interview-questions", notesInFlow=True),
@@ -242,16 +266,20 @@ nodes += [
     http("Get preset", [2400, 300], "GET", "interview_presets", query=[("id", "=eq.{{ " + CI + ".preset_id }}"),
          ("select", "id,company,programme,round_label,question_count,seconds_per_answer,status,rubric")], always=True, note="The company round (service key: drafts too)"),
     http("Get preset questions", [2624, 300], "GET", "interview_preset_questions", query=[("preset_id", "=eq.{{ " + CI + ".preset_id }}"),
-         ("select", "text,position,fixed,case_key,exhibit"), ("order", "position.asc")], always=True, note="Its questions (case parts have case_key and exhibit)"),
-    http("Get admin", [2848, 300], "GET", "profiles", query=[("id", "=eq.{{ " + UID + " }}"), ("select", "is_admin")], always=True, note="Drafts are for admins only"),
+         ("select", "text,position,fixed,type,case_key,exhibit"), ("order", "position.asc")], always=True, note="Its questions (case parts have case_key and exhibit)"),
+    http("Get function", [2736, 100], "GET", "interview_functions", query=[("key", "=eq.{{ " + CI + ".function_key || '-' }}"),
+         ("select", "key,name,status")], always=True, note="The department the student picked (its name goes into the questions)"),
+    http("Get function questions", [2960, 100], "GET", "interview_function_questions", query=[("function_key", "=eq.{{ " + CI + ".function_key || '-' }}"),
+         ("select", "text,type")], always=True, note="Team-written questions for that department"),
+    http("Get admin", [2848, 300], "GET", "profiles", query=[("id", "=eq.{{ " + UID + " }}"), ("select", "is_admin,major")], always=True, note="Drafts are for admins only. Also their major, for department questions"),
     if_node("Preset ok?", "={{ !!" + GP + " && (" + GP + ".status === 'live' || $('Get admin').all().some(i => i.json?.is_admin === true)) }}", "true", [3072, 300]),
     code("Preset session", [3296, 300], JS_PRESET),
     code("Any-role session", [2400, 720], JS_ANY_ROLE),
     node("Session ready", "n8n-nodes-base.noOp", 1, [5424, 560], {}),
     if_node("Picked ok?", "={{ $json.questions.length > 0 && $json.questions.length === $json.question_count && new Set($json.questions).size === $json.questions.length }}", "true", [5536, 720]),
     http("Create session", [5648, 720], "POST", "interview_sessions", prefer="return=representation",
-         body="={{ JSON.stringify({ user_id: " + UID + ", role_title: " + SR + ".role_title || null, track_key: " + SR + ".track_key || null, application_id: " + SR + ".preset_id ? null : " + CI + ".application_id, question_count: " + SR + ".question_count, seconds_per_answer: " + SR + ".seconds_per_answer, preset_id: " + SR + ".preset_id || null, fluency_feedback: " + CI + ".fluency_feedback, status: 'in_progress' }) }}",
-         note="One session row, in_progress (preset_id, fluency_feedback)"),
+         body="={{ JSON.stringify({ user_id: " + UID + ", role_title: " + SR + ".role_title || null, track_key: " + SR + ".track_key || null, application_id: " + SR + ".preset_id ? null : " + CI + ".application_id, question_count: " + SR + ".question_count, seconds_per_answer: " + SR + ".seconds_per_answer, preset_id: " + SR + ".preset_id || null, function_key: " + SR + ".function_key || null, fluency_feedback: " + CI + ".fluency_feedback, status: 'in_progress' }) }}",
+         note="One session row, in_progress (preset_id, function_key, fluency_feedback)"),
     http("Log success", [5872, 720], "POST", "ai_runs", body="={{ JSON.stringify({ user_id: " + UID + ", workflow: '" + FEATURE + "', model: $('Settings').first().json.model_name, input_tokens: 0, output_tokens: 0, cost_usd: 0, cost_pkr: 0, latency_ms: $now.toMillis() - $('Auth inputs').first().json.started_ms, status: 'success' }) }}",
          on_error="continueRegularOutput", note="success: counts as one session"),
     reply("Reply ok", "={{ { ok: true, session_id: $('Create session').first().json.id, questions: " + SR + ".questions, seconds_per_answer: " + SR + ".seconds_per_answer } }}", [6096, 720]),
@@ -275,7 +303,7 @@ connections = {
     "Get application": C("Application ok?", "Failure details"), "Application ok?": C("Recent questions", "Log bad_input"),
     "Recent questions": C("Has preset?", "Failure details"),
     "Has preset?": C("Get preset", "Any-role session"),
-    "Get preset": C("Get preset questions", "Failure details"), "Get preset questions": C("Get admin", "Failure details"),
+    "Get preset": C("Get preset questions", "Failure details"), "Get preset questions": C("Get function", "Failure details"), "Get function": C("Get function questions", "Failure details"), "Get function questions": C("Get admin", "Failure details"),
     "Get admin": C("Preset ok?", "Failure details"), "Preset ok?": C("Preset session", "Log bad_input"),
     "Preset session": C("Session ready", "Failure details"), "Any-role session": C("Session ready", "Failure details"), "Session ready": C("Picked ok?"), "Picked ok?": C("Create session", "Failure details"),
     "Create session": C("Log success", "Failure details"), "Log success": C("Reply ok"),
@@ -296,7 +324,7 @@ for n in nodes:
 
 # The preset branch runs once per request, however many recent answers came back from Recent questions
 for n in nodes:
-    if n["name"] in ("Has preset?", "Get preset", "Get preset questions", "Get admin", "Preset ok?"):
+    if n["name"] in ("Has preset?", "Get preset", "Get preset questions", "Get function", "Get function questions", "Get admin", "Preset ok?"):
         n["executeOnce"] = True
 
 wf = {"name": NAME, "nodes": nodes, "pinData": {}, "connections": connections, "active": False,

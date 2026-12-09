@@ -34,6 +34,7 @@ type Rubric = Record<string, number>
 type Summary = { overall_score: number; strengths: string[]; improve: string[]; next_steps: string[] }
 type StartReply = { session_id: string; questions: string[]; seconds_per_answer?: number }
 type Preset = { id: string; company: string; programme: string; round_label: string; question_count: number; seconds_per_answer: number; status: string; rubric?: string | null }
+type Dept = { key: string; label: string; status: string }
 type AnswerReply = { score: number; feedback: string; rubric_scores?: Rubric; band?: string; summary: Summary | null; done: boolean }
 type Past = { id: string; role_title: string | null; status: string; question_count: number; overall_score: number | null; summary: Summary | null; report: unknown; started_at: string }
 type PastAnswer = { question_index: number; question: string; answer_text: string | null; score: number | null; feedback: string | null }
@@ -74,6 +75,8 @@ function Simulator() {
   // setup
   const [company, setCompany] = useState('') // '' = Any role
   const [presetId, setPresetId] = useState('')
+  const [depts, setDepts] = useState<Dept[]>([])   // departments students can pick (live ones; admins also see drafts)
+  const [deptKey, setDeptKey] = useState('')        // '' = not sure / general
   const [fluency, setFluency] = useState(true)
   const [appId, setAppId] = useState('')
   const [role, setRole] = useState('')
@@ -109,18 +112,20 @@ function Simulator() {
 
   const loadLists = useCallback(async () => {
     if (!supabase || !uid) return
-    const [a, t, p, ps] = await Promise.all([
+    const [a, t, p, ps, fs] = await Promise.all([
       supabase.from('applications').select('id, title, organisation').order('created_at', { ascending: false }),
       supabase.from('career_tracks').select('key, name').order('name'),
       supabase.from('interview_sessions').select('id, role_title, status, question_count, overall_score, summary, report, started_at').order('started_at', { ascending: false }).limit(10),
       // No status filter: the database decides (students get live presets, admins also get drafts)
       supabase.from('interview_presets').select('id, company, programme, round_label, question_count, seconds_per_answer, status, rubric').order('company').order('question_count'),
+      supabase.from('interview_functions').select('key, label, status').order('sort_order'),
     ])
     if (a.data) setApps(a.data as typeof apps)
     if (t.data) setTracks(t.data as typeof tracks)
     if (p.data) setPast(p.data as Past[])
     if (ps.data) setPresets(ps.data as Preset[])
-    if (a.error || t.error || p.error || ps.error) console.error('Loading interview lists failed', a.error || t.error || p.error || ps.error)
+    if (fs.data) setDepts(fs.data as Dept[])
+    if (a.error || t.error || p.error || ps.error || fs.error) console.error('Loading interview lists failed', a.error || t.error || p.error || ps.error || fs.error)
   }, [uid])
   useEffect(() => { void loadLists() }, [loadLists])
 
@@ -188,10 +193,12 @@ function Simulator() {
   }
 
   const preset = presets.find((p) => p.id === presetId) || null
+  // Department questions apply to company rounds, not consulting case interviews
+  const dept = preset && preset.rubric !== 'case' ? depts.find((d) => d.key === deptKey) || null : null
 
   async function start() {
     const app = apps.find((a) => a.id === appId)
-    const roleTitle = preset ? `${preset.programme} at ${preset.company}` : app ? `${app.title} at ${app.organisation}` : role.trim()
+    const roleTitle = preset ? `${preset.programme} at ${preset.company}${dept ? ` (${dept.label})` : ''}` : app ? `${app.title} at ${app.organisation}` : role.trim()
     if (company && !preset) { setSetupError('Pick a round for this company.'); return }
     if (!roleTitle) { setSetupError('Pick an application or type the role you’re practising for.'); return }
     setSetupError(''); setFailure(null); setMicProblem(null); setBusy(true); setLastCall('start')
@@ -201,7 +208,7 @@ function Simulator() {
     const r = await callWorkflow<StartReply>('interview-questions', {
       role_title: roleTitle, track_key: preset ? null : track || null, application_id: preset ? null : app?.id ?? null,
       question_count: preset ? preset.question_count : count, seconds_per_answer: preset ? preset.seconds_per_answer : secs,
-      preset_id: preset?.id ?? null, fluency_feedback: fluency,
+      preset_id: preset?.id ?? null, function_key: dept?.key ?? null, fluency_feedback: fluency,
     })
     setBusy(false)
     allowance.refresh()
@@ -334,7 +341,7 @@ function Simulator() {
         <h3 style={{ margin: 0 }}>Set up your interview</h3>
         {!canSpeak && <p className="small" role="alert" style={{ margin: 0 }}>{VOICE_PROBLEMS.unavailable}</p>}
         <label className="field"><span className="label">Company</span>
-          <select className="inp" value={company} onChange={(e) => { setCompany(e.target.value); setPresetId(''); setSetupError('') }}>
+          <select className="inp" value={company} onChange={(e) => { setCompany(e.target.value); setPresetId(''); setDeptKey(''); setSetupError('') }}>
             <option value="">Any role (you choose the role)</option>
             {[
               ['Company interviews', presets.filter((p) => p.rubric !== 'case')],
@@ -349,13 +356,22 @@ function Simulator() {
         {company ? (
           <>
             <label className="field"><span className="label">Round</span>
-              <select className="inp" value={presetId} onChange={(e) => { setPresetId(e.target.value); setSetupError('') }}>
+              <select className="inp" value={presetId} onChange={(e) => { setPresetId(e.target.value); setDeptKey(''); setSetupError('') }}>
                 <option value="">Pick a round</option>
                 {presets.filter((p) => p.company === company).map((p) => (
                   <option key={p.id} value={p.id}>{p.round_label}{p.status !== 'live' ? ' (draft, admins only)' : ''}</option>
                 ))}
               </select>
             </label>
+            {preset && preset.rubric !== 'case' && depts.length > 0 && (
+              <label className="field"><span className="label">Department you are applying to</span>
+                <select className="inp" value={deptKey} onChange={(e) => setDeptKey(e.target.value)}>
+                  <option value="">Not sure (general questions)</option>
+                  {depts.map((d) => <option key={d.key} value={d.key}>{d.label}{d.status !== 'live' ? ' (draft, admins only)' : ''}</option>)}
+                </select>
+                <span className="small muted">Some questions will be about this department: why it, what you know about it, and how your degree helps there.</span>
+              </label>
+            )}
             {preset && (preset.rubric === 'case' ? (
               <p className="small muted" style={{ margin: 0 }}>
                 {preset.programme}. One business case in {preset.question_count} parts, up to {Math.round(preset.seconds_per_answer / 60 * 10) / 10} minutes each.
