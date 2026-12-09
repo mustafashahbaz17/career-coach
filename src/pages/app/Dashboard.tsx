@@ -5,6 +5,7 @@
 //    the top 3 from `quiz_track_scores`.
 //  - Tool cards: every tool opens its page (Premium ones show the Premium lock to other plans).
 //  - Email reminders switch (profiles.email_reminders) next to the profile summary.
+//  - Their capybara profile picture, with a Change button (saved on the account, see lib/avatar.ts).
 // Reads: profiles (own, via useAuth), interest_results (own), quiz_track_scores (own), career_tracks. Writes: nothing. Webhooks: none.
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -17,6 +18,7 @@ import EmailRemindersToggle from '../../components/EmailRemindersToggle'
 import BaraPose from '../../components/mascot/BaraPose'
 import VentDock from '../../components/VentDock'
 import ClosingSoon from '../../components/ClosingSoon'
+import AvatarDialog from '../../components/avatars/AvatarDialog'
 
 const LOAD_FAILED = { code: 'load_failed', message: 'We couldn’t load your tracks. Please try again.', retryable: true }
 const PLAN_LABEL: Record<string, string> = { free: 'Free plan', pro: 'Pro plan', premium: 'Premium plan' }
@@ -106,7 +108,8 @@ export default function Dashboard() {
       <div className="stack-l">
         {/* Profile summary */}
         <section className="card row between" aria-label="Your profile">
-          <div className="stack-s">
+          <AvatarDialog size={64} />
+          <div className="stack-s grow profile-sum">
             <span className="label">Your profile</span>
             {summary.length ? (
               <div className="row" style={{ gap: 8 }}>{summary.map((s) => <span key={s} className="chip" style={{ whiteSpace: 'normal', maxWidth: '100%' }}>{s}</span>)}</div>

@@ -6,7 +6,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../auth/AuthProvider'
 import { friendlyAuthError, passwordProblem } from '../../auth/authErrors'
-import { displayName, initialOf } from '../../lib/displayName'
+import { displayName } from '../../lib/displayName'
+import AvatarDialog from '../../components/avatars/AvatarDialog'
 import EmailRemindersToggle from '../../components/EmailRemindersToggle'
 
 const PLAN_NAME: Record<string, string> = { free: 'Free', pro: 'Pro', premium: 'Premium' }
@@ -217,7 +218,7 @@ export default function Account() {
   return (
     <div className="wrap" style={{ paddingTop: 'clamp(16px,3vw,30px)' }}>
       <div className="acct-head">
-        <span className="acct-avatar" aria-hidden="true">{initialOf(name)}</span>
+        <AvatarDialog size={64} />
         <div className="grow" style={{ minWidth: 0 }}>
           <h1 style={{ fontSize: 'clamp(26px,3.4vw,36px)' }}>My account</h1>
           <p className="muted" style={{ overflowWrap: 'anywhere' }}>
