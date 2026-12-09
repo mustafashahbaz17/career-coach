@@ -1,6 +1,6 @@
 # Voice interview practice: what was built
 
-**Updated 9 Dec** for Muntaha's brief "Voice interview changes" (voice only, company rounds, 3 raters, report and PDF).
+**Updated 9 Dec** for Eliza's brief "Voice interview changes" (voice only, company rounds, 3 raters, report and PDF).
 The first version (8 Dec: Typing or Speaking, one call per question) is replaced by this.
 
 Branch: `interview-presets-web` (pushed, **not merged**). The two workflows are in `n8n/interview-questions.json`
@@ -97,7 +97,7 @@ and `n8n/interview-grading.json`, with their guides.
   transcripts, as many do by default. Check one real transcript first.
 - **Privacy:** the voice provider records calls and keeps transcripts (Muntaha, 9 Dec). The privacy page says so.
 
-## Shared contracts: draft wording for Muntaha (not edited by me)
+## Shared contracts: draft wording for Eliza (not edited by me)
 
 - **interview-questions request:** adds optional `preset_id` (uuid) and `fluency_feedback` (boolean, default
   true). With `preset_id`, the count and time come from the preset.
