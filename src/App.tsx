@@ -33,12 +33,13 @@ export default function App() {
   // Welcome splash with Bara: decided once, when the site first loads (first visit this browser session).
   const { pathname } = useLocation()
   const [splash, setSplash] = useState(() => shouldShowSplash(pathname))
+  const [arriving, setArriving] = useState(false) // the last moment of the splash: the page settles in from slightly zoomed
 
   return (
     <>
-    {splash && <Splash onDone={() => setSplash(false)} />}
+    {splash && <Splash onDone={() => { setSplash(false); window.setTimeout(() => setArriving(false), 700) }} onArrive={() => setArriving(true)} />}
     {/* while the splash is open, the site behind it can't be focused or read out */}
-    <div inert={splash}>
+    <div inert={splash} className={arriving ? 'site-arrive' : undefined}>
     <Routes>
       {/* Account pages: full-screen two-column design, no top bar */}
       <Route path="/signin" element={<SignIn />} />

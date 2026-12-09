@@ -1,7 +1,9 @@
-// Welcome splash: Bara stands by a closed door. Opening it walks him into a warm light, then the site appears.
+// Welcome splash: Coach Capy stands by a closed door. He says hello, then "Open the door to your future" (one second later),
+// and a little "click here" arrow points at the door.
 //  - Shows once per browser session (sessionStorage). Returning in the same session goes straight to the site.
-//  - The door, "Open the door", the speech bubble, "Skip" and the Escape key all enter the site.
-//  - Entering (~1.5s): the door swings open, Bara walks in as a glow fills the screen, and the site fades up.
+//  - The door, the "click here" hint, the speech bubble, "Skip" and the Escape key all enter the site.
+//  - Entering (~2.1s): the door swings open, Capy walks into the light, the view zooms through the doorway,
+//    and the landing page settles in from slightly zoomed (onArrive tells App to run that last bit).
 //  - Reduce motion: no animation; clicking enters immediately.
 //  - Accessible: it's a modal dialog, focus starts on the main button and stays inside the splash,
 //    and the site behind it is made inert until it closes.
@@ -10,7 +12,8 @@ import Bara from './mascot/Bara'
 import '../styles/splash.css'
 
 const SEEN_KEY = 'cc-splash-seen'
-const BUBBLE = 'Open the door to your future.'
+const LINES = ['Hello, I’m Coach Capy.', 'Open the door to your future.']
+const GAP_MS = 1000 // pause between the two speech bubbles
 // Pages people reach from an email link (confirm / reset password) shouldn't be blocked by the splash.
 const SKIP_ON = ['/signin', '/reset-password']
 
@@ -25,48 +28,56 @@ export function shouldShowSplash(pathname: string): boolean {
   }
 }
 
-export default function Splash({ onDone }: { onDone: () => void }) {
+export default function Splash({ onDone, onArrive }: { onDone: () => void; onArrive?: () => void }) {
   const [leaving, setLeaving] = useState(false)
   const [typed, setTyped] = useState(0)
-  const [wipe, setWipe] = useState<{ x: number; y: number } | null>(null)
   const [walk, setWalk] = useState(0)
   const doorRef = useRef<HTMLButtonElement>(null)
   const baraRef = useRef<HTMLDivElement>(null)
-  const ctaRef = useRef<HTMLButtonElement>(null)
   const rootRef = useRef<HTMLDivElement>(null)
-  const chars = Array.from(BUBBLE) // emoji-safe
+  const [line, setLine] = useState(0)
+  const [zoom, setZoom] = useState<{ x: number; y: number } | null>(null)
+  const stageRef = useRef<HTMLDivElement>(null)
+  const chars = Array.from(LINES[line]) // emoji-safe
 
-  // Typewriter for the speech bubble, starting after it pops in (~0.9s).
+  // Typewriter for the speech bubble: line 1, a one-second pause, then line 2 in a fresh bubble.
   useEffect(() => {
-    if (reducedMotion()) { setTyped(chars.length); return }
+    if (reducedMotion()) { setLine(LINES.length - 1); setTyped(Array.from(LINES[LINES.length - 1]).length); return }
+    setTyped(0)
     let i = 0
     let timer = 0
+    let next = 0
     const start = window.setTimeout(() => {
       timer = window.setInterval(() => {
         i += 1
         setTyped(i)
-        if (i >= chars.length) clearInterval(timer)
+        if (i >= chars.length) {
+          clearInterval(timer)
+          if (line < LINES.length - 1) next = window.setTimeout(() => setLine(line + 1), GAP_MS)
+        }
       }, 26)
-    }, 900)
-    return () => { clearTimeout(start); clearInterval(timer) }
-  }, [chars.length])
+    }, line === 0 ? 900 : 250)
+    return () => { clearTimeout(start); clearInterval(timer); clearTimeout(next) }
+  }, [line, chars.length])
 
   const enter = useCallback(() => {
     if (leaving) return
     try { sessionStorage.setItem(SEEN_KEY, '1') } catch { /* ignore */ }
     if (reducedMotion()) { onDone(); return }
-    // The glow grows from the door; Bara walks from where he stands to the door.
+    // Capy walks from where he stands to the door, then the view zooms into the doorway.
     const d = doorRef.current?.getBoundingClientRect()
     const b = baraRef.current?.getBoundingClientRect()
-    setWipe(d ? { x: d.left + d.width / 2, y: d.top + d.height * 0.6 } : { x: window.innerWidth / 2, y: window.innerHeight / 2 })
+    const st = stageRef.current?.getBoundingClientRect()
     if (d && b) setWalk(d.left + d.width / 2 - (b.left + b.width / 2))
+    if (d && st) setZoom({ x: d.left + d.width / 2 - st.left, y: d.top + d.height * 0.62 - st.top })
     setLeaving(true)
-    window.setTimeout(onDone, 1500)
-  }, [leaving, onDone])
+    window.setTimeout(() => onArrive?.(), 1750)
+    window.setTimeout(onDone, 2250)
+  }, [leaving, onDone, onArrive])
 
   // Focus the main button, lock page scroll, Escape = skip, keep Tab inside the splash.
   useEffect(() => {
-    ctaRef.current?.focus({ preventScroll: true })
+    doorRef.current?.focus({ preventScroll: true })
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     const onKey = (e: KeyboardEvent) => {
@@ -92,11 +103,11 @@ export default function Splash({ onDone }: { onDone: () => void }) {
 
       <button type="button" className="splash-skip" onClick={() => enter()}>Skip</button>
 
-      <div className="splash-stage">
+      <div ref={stageRef} className={`splash-stage${leaving ? ' is-zooming' : ''}`} style={zoom ? { ['--zx' as string]: `${zoom.x}px`, ['--zy' as string]: `${zoom.y}px` } : undefined}>
         <h1 id="splash-title" className="sr-only">Welcome to Career Coach</h1>
 
         <div className="splash-hero">
-          <button type="button" className="splash-bubble" onClick={() => enter()} aria-label={BUBBLE}>
+          <button type="button" className="splash-bubble" onClick={() => enter()} aria-label={LINES[line]} key={line}>
             <span aria-hidden="true">
               <span>{chars.slice(0, typed).join('')}</span>
               <span className="ghost">{chars.slice(typed).join('')}</span>
@@ -113,21 +124,22 @@ export default function Splash({ onDone }: { onDone: () => void }) {
               <div className="bara-shadow" aria-hidden="true" />
             </div>
 
-            <button ref={doorRef} type="button" className="door" onClick={() => enter()} aria-label="Open the door">
+            <div className="door-wrap"><button ref={doorRef} type="button" className="door" onClick={() => enter()} aria-label="Open the door">
               <span className="door-glow" aria-hidden="true"><i /><i /><i /></span>
               <span className="door-leaf" aria-hidden="true">
                 <span className="door-panel" /><span className="door-panel" /><span className="door-knob" />
               </span>
             </button>
+            <span className={`door-hint${line === LINES.length - 1 && typed >= chars.length ? ' on' : ''}`} aria-hidden="true" onClick={() => enter()}>
+              <svg viewBox="0 0 70 54" width="62" height="48" focusable="false"><path d="M38 50C14 44 12 22 30 8" /><path d="M22 7l9-2 3 11" /></svg>
+              <span>click here!</span>
+            </span>
+            </div>
           </div>
         </div>
 
-        <button ref={ctaRef} type="button" className="splash-cta" onClick={() => enter()}>
-          Open the door
-        </button>
       </div>
 
-      {wipe && <div className="splash-wipe" aria-hidden="true" style={{ ['--wx' as string]: `${wipe.x}px`, ['--wy' as string]: `${wipe.y}px` }} />}
     </div>
   )
 }
