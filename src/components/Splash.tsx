@@ -10,7 +10,7 @@ import Bara from './mascot/Bara'
 import '../styles/splash.css'
 
 const SEEN_KEY = 'cc-splash-seen'
-const BUBBLE = 'Hi, I’m Bara. I’ll check which programmes you qualify for.'
+const BUBBLE = 'Hi, I’m your new coach, Coach Capy.'
 // Pages people reach from an email link (confirm / reset password) shouldn't be blocked by the splash.
 const SKIP_ON = ['/signin', '/reset-password']
 
