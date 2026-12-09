@@ -429,12 +429,14 @@ body{background-image:var(--linen-tex);background-size:400px 400px;background-at
 .pro-gate-preview{position:absolute;inset:0;filter:blur(7px);opacity:.55;overflow:hidden;pointer-events:none}
 .pro-gate-wrap .pro-gate{position:relative;background:color-mix(in srgb,var(--sheet) 88%,transparent)}
 @media (prefers-reduced-motion:reduce){.oc-mode:hover{transform:none}}
-/* Outfit & Photo Check dock: sits just above the Vent button, same look as the Vent pop-up */
-.oc-dock-btn{bottom:96px;width:56px;height:56px}
+/* Outfit & Photo Check dock: bottom-left corner, same look as the Vent pop-up on the right */
+.vdock-btn.oc-dock-btn{right:auto;left:20px;bottom:20px;width:60px;height:60px}
 .oc-dock-ico{display:grid;place-items:center}
-.oc-dock-ico svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.8}
-.oc-dock-pro{position:absolute;top:-8px;right:-6px;padding:0 8px;font-size:11px;box-shadow:0 0 0 2px var(--paper)}
-.vdock.oc-dock{bottom:164px;width:min(420px,calc(100vw - 24px));height:min(600px,calc(100vh - 190px));display:flex;flex-direction:column}
+.oc-dock-ico svg{width:27px;height:27px;stroke:currentColor;fill:none;stroke-width:1.8}
+.oc-dock-pro{position:absolute;top:-8px;left:-6px;padding:0 8px;font-size:11px;box-shadow:0 0 0 2px var(--paper)}
+.oc-dock-btn .vdock-btn-t{right:auto;left:calc(100% + 12px)}
+.oc-dock-btn .vdock-btn-t::after{right:auto;left:-5px}
+.vdock.oc-dock{right:auto;left:20px;bottom:96px;width:min(420px,calc(100vw - 24px));height:min(600px,calc(100vh - 120px));display:flex;flex-direction:column}
 .oc-dock-body{flex:1;min-height:0;overflow-y:auto;padding:2px}
 .vdock.oc-dock .vdock-head h2{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:20px}
-@media (max-width:700px){.oc-dock-btn{right:12px;bottom:78px;width:50px;height:50px}.vdock.oc-dock{right:12px;left:12px;width:auto;bottom:140px;height:min(64vh,540px)}}
+@media (max-width:700px){.vdock-btn.oc-dock-btn{left:12px;bottom:12px;width:54px;height:54px}.vdock.oc-dock{left:12px;right:12px;width:auto;bottom:80px;height:min(66vh,560px)}}
