@@ -19,7 +19,7 @@ Draft of 6 Dec 2026. Every figure comes from `ai_runs` (read from Supabase on 6 
 
 ### A10: test sets and pass rates
 
-The A10 sets Wasit was to write (`tests/cases/*.csv`) still contain only the example rows, so the pass rates below are from the builders' own cases, not the independent set. That should be stated in the report.
+The independent onboard-tracks A10 set (`tests/cases/onboard_tracks.csv`, 12 cases: one clear case per track, one mixed, one error) was written on 9 Dec 2026 and has not been run yet; `linkedin_import.csv` has real consenting profiles. The pass rates below are still from the builders' own cases, not the independent set. That should be stated in the report.
 
 | Workflow | First run | Change made | Second run | Still failing |
 |---|---|---|---|---|
@@ -29,7 +29,7 @@ The A10 sets Wasit was to write (`tests/cases/*.csv`) still contain only the exa
 
 Package test tables (builder's own n8n, not independent): cv-review, cv-import, coach-message, negotiation-draft and interview-grading all report every standard case passing, including AI-down, invented-content and two-user cases. interview-grading ran 17 numbered cases, all pass, but it is not published.
 
-Not yet done: the live acceptance tests (Eliza for cv-review, cv-import, onboard-tracks, linkedin-import, opportunity-matches; Mustafa for plan-upgrade).
+Live acceptance tests, 9 Dec 2026: cv-review, cv-import, onboard-tracks, linkedin-import and opportunity-matches all passed one run each through the live website, with four observations (`tests/results/acceptance_live_20261209.md`). plan-upgrade's live test (Mustafa) passed 8 of 8.
 
 ### B14: guardrail tests (partial)
 
