@@ -3,7 +3,8 @@
 //  - n8n `negotiation-draft` (PROPOSED, docs/proposed_contracts.md §5) replies with subject, email,
 //    talking points and cautions. Nothing about the offer is stored (only the ai_runs row).
 //  - The draft is editable here; Copy / Open in email app. The student sends it themselves.
-// Reads: applications (to prefill). Writes: nothing. Webhooks: negotiation-draft.
+// Also shows sourced entry/junior salary figures (components/SalaryBenchmarks).
+// Reads: applications (to prefill), salary_benchmarks_entry. Writes: nothing. Webhooks: negotiation-draft.
 import { useEffect, useState, type FormEvent } from 'react'
 import { supabase } from '../../lib/supabase'
 import { callWorkflow, type WorkflowFailure } from '../../lib/callWorkflow'
@@ -11,6 +12,7 @@ import { useAuth } from '../../auth/AuthProvider'
 import ErrorNotice from '../../components/ErrorNotice'
 import PremiumGate from '../../components/PremiumGate'
 import { useAllowance, allowanceText } from '../../lib/useAllowance'
+import SalaryBenchmarks from '../../components/SalaryBenchmarks'
 
 type Reply = { subject: string; email: string; talking_points: string[]; cautions?: string[] }
 type App = { id: string; title: string; organisation: string; status: string }
@@ -31,6 +33,7 @@ export default function Negotiate() {
         'Talking points if they call you instead',
         'Warnings about what not to say',
       ]}>
+        <SalaryBenchmarks />
         <Drafter />
       </PremiumGate>
     </div>
