@@ -10,7 +10,17 @@ LOCK = threading.Lock()
 
 def fresh():
     return {
-        "profiles": [{"id": PREM, "plan": "premium", "is_admin": False}, {"id": FREE, "plan": "free", "is_admin": False}, {"id": PREM2, "plan": "premium", "is_admin": True}],
+        "profiles": [{"id": PREM, "plan": "premium", "is_admin": False, "major": "Accounting and Finance"}, {"id": FREE, "plan": "free", "is_admin": False}, {"id": PREM2, "plan": "premium", "is_admin": True, "major": None}],
+        # Departments (19_interview_departments.sql): one live, one draft
+        "interview_functions": [{"key": "marketing", "label": "Marketing / Brand", "name": "Marketing", "status": "live"},
+                                {"key": "finance", "label": "Finance", "name": "Finance", "status": "draft"}],
+        "interview_function_questions": [
+            {"function_key": "marketing", "type": "motivation", "text": "Why do you want to work in {function} at {company}?"},
+            {"function_key": "marketing", "type": "course", "text": "How has studying {major} prepared you for {function}?"},
+            {"function_key": "marketing", "type": "knowledge", "text": "What do you think the {function} team at {company} does day to day?"},
+            {"function_key": "finance", "type": "motivation", "text": "Why {function}, and why at {company}?"},
+            {"function_key": "finance", "type": "course", "text": "Which part of your {major} degree will help you most in {function}?"},
+            {"function_key": "finance", "type": "knowledge", "text": "What decisions does the {function} team at {company} support?"}],
         "plan_limits": [{"plan": "free", "feature": "interview-voice", "monthly_limit": 0}, {"plan": "pro", "feature": "interview-voice", "monthly_limit": 0},
                         {"plan": "premium", "feature": "interview-voice", "monthly_limit": 5},
                         {"plan": "premium", "feature": "interview-session", "monthly_limit": 30}],

@@ -451,5 +451,5 @@ for n in nodes:
     if n["type"] == "n8n-nodes-base.code":
         assert n["name"] in connections and len(connections[n["name"]]["main"]) == 2, n["name"]
 assert "{" not in SYSTEM_PROMPT and "}" not in SYSTEM_PROMPT
-json.dump(wf, open(__import__("os").path.join(__import__("os").path.dirname(__file__), "../../n8n/interview-grading.json"), "w"), indent=2, ensure_ascii=False)
+json.dump(wf, open(__import__("os").path.join(__import__("os").path.dirname(__file__), "../../n8n/interview-grading.json"), "w", encoding="utf-8"), indent=2, ensure_ascii=False)
 print("written", len(nodes), "nodes,", sum(n["type"] == "n8n-nodes-base.code" for n in nodes), "Code nodes")

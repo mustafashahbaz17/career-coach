@@ -188,6 +188,40 @@ rec("P7", "Any role (no preset_id), fluency not sent", "works as before: bank qu
 c, j = start({**GOOD, "fluency_feedback": "yes"})
 rec("P8", "fluency_feedback not true/false", "bad_input", j.get("code") == "bad_input", f"{j}")
 
+# ---- D1-D7: departments (19_interview_departments.sql, function_key)
+reset()
+c, j = start({"preset_id": RECKITT, "function_key": "marketing"})
+qs = j.get("questions") or []; sess = state()["interview_sessions"][-1] if state()["interview_sessions"] else {}
+rec("D1", "Reckitt (4 questions, 2 fixed) + Marketing (live), student's major Accounting and Finance",
+    "'this function' becomes Marketing; 1 department question after the fixed ones (the course one, since the preset already asks why this function), {major} filled; session function_key marketing",
+    j.get("ok") is True and qs[:2] == ["Why Reckitt, and why Marketing?", FIXED[1]] and qs[2] == "How has studying Accounting and Finance prepared you for Marketing?"
+    and len(qs) == 4 and not any("{" in q for q in qs) and sess.get("function_key") == "marketing", f"{qs}; session function_key {sess.get('function_key')!r}")
+c, j = start({"preset_id": RECKITT, "function_key": "finance"}, token="tok-premium2")
+qs = j.get("questions") or []; sess = state()["interview_sessions"][-1]
+rec("D2", "Draft department (Finance), admin with no major", "used (admins test drafts); the {major} question is skipped; the knowledge question comes instead",
+    j.get("ok") is True and qs[0] == "Why Reckitt, and why Finance?" and qs[2] == "What decisions does the Finance team at Reckitt support?" and not any("{" in q or "major" in q.lower() for q in qs) and sess.get("function_key") == "finance", f"{qs}; {sess.get('function_key')!r}")
+c, j = start({"preset_id": RECKITT, "function_key": "finance"})
+qs = j.get("questions") or []; sess = state()["interview_sessions"][-1]
+rec("D3", "Draft department (Finance), not an admin", "ignored: questions as without a department, function_key null",
+    j.get("ok") is True and qs[0] == FIXED[0] and not any("Finance" in q for q in qs) and sess.get("function_key") is None, f"{qs}; {sess.get('function_key')!r}")
+c, j = start({"preset_id": NESTLE, "function_key": "marketing"})
+qs = j.get("questions") or []
+want = ["Why do you want to work in Marketing at Nestlé?", "How has studying Accounting and Finance prepared you for Marketing?", "What do you think the Marketing team at Nestlé does day to day?"]
+rec("D4", "Nestlé (6 questions, 1 fixed) + Marketing", "3 department questions after the fixed one (5 free slots, half rounded up), in order why / degree / knowledge, then the rest; 6 different",
+    j.get("ok") is True and qs[0] == "Why Nestlé, and why the LEAD programme?" and qs[1:4] == want and len(set(qs)) == 6, f"{qs}")
+c, j = start({"preset_id": MCK, "function_key": "marketing"})
+qs = j.get("questions") or []; sess = state()["interview_sessions"][-1]
+rec("D5", "McKinsey case preset + Marketing", "case parts only (departments are ignored for cases), function_key null",
+    j.get("ok") is True and len(qs) == 5 and all("question for part" in q for q in qs) and sess.get("function_key") is None, f"{[q.split(chr(10))[-1] for q in qs]}; {sess.get('function_key')!r}")
+c, j = start({"preset_id": RECKITT, "function_key": "Bad-Key!"})
+c2, j2 = start({"preset_id": RECKITT, "function_key": "astronaut"})
+rec("D6", "function_key not valid / unknown department", "bad_input / ignored (ok, no department questions)",
+    j.get("code") == "bad_input" and j2.get("ok") is True and (j2.get("questions") or [""])[0] == FIXED[0], f"{j}; {(j2.get('questions') or [''])[0]}")
+c, j = start({**GOOD, "question_count": 3, "function_key": "marketing"})
+sess = state()["interview_sessions"][-1]
+rec("D7", "Any role + function_key", "ignored (departments are for company rounds): bank questions, function_key null",
+    j.get("ok") is True and all(BANK.get(q) for q in j.get("questions") or []) and sess.get("function_key") is None, f"{sess.get('function_key')!r}")
+
 # ---- 20: CORS
 c, _, h = req(N8N + "interview-questions", method="OPTIONS", headers={"Origin": "https://careercoach-pk.vercel.app", "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "authorization,content-type"})
 c2, _, h2 = req(N8N + "interview-questions", method="OPTIONS", headers={"Origin": "https://evil.example", "Access-Control-Request-Method": "POST"})
@@ -210,8 +244,8 @@ rec("21", "Full run: start 3 questions, answer all 3 with interview-grading", "e
     f"scores {[g.get('score') for g in grades]}, done {[g.get('done') for g in grades]}, session {sess['status']} {sess.get('overall_score')}")
 
 passed = sum(1 for r in results if r[3].startswith("✅"))
-with open(os.path.join(HERE, "results.md"), "w") as f:
-    f.write("# interview-questions: test results\n\nNative n8n nodes only (no Code nodes). Run in a real local n8n (2.49.8) with `cc-auth-and-limits` and `interview-grading` imported, against a fake Supabase "
+with open(os.path.join(HERE, "results.md"), "w", encoding="utf-8") as f:
+    f.write("# interview-questions: test results\n\nCode nodes for the checks and the picking. Run in a real local n8n (2.49.9) with `cc-auth-and-limits` and `interview-grading` imported, against a fake Supabase "
             "(`fake_supabase.py`). Questions checked against `docs/content/interview_question_bank.psv` (Wasit's 100-question bank) and, for company rounds, sample presets in the shape of `supabase/13_interview_presets.sql`. "
             f"Run on {time.strftime('%Y-%m-%d %H:%M')} PKT.\n\n**{passed} of {len(results)} passed.**\n\n")
     f.write("| # | Case | Expected | Result | What we saw |\n|---|---|---|---|---|\n")

@@ -341,5 +341,5 @@ for n in nodes:
     if n["type"] == "n8n-nodes-base.code":
         assert len(connections[n["name"]]["main"]) == 2, n["name"]
 assert "}}}}" not in json.dumps(wf)
-json.dump(wf, open(REPO + "/n8n/interview-questions.json", "w"), indent=2, ensure_ascii=False)
+json.dump(wf, open(REPO + "/n8n/interview-questions.json", "w", encoding="utf-8"), indent=2, ensure_ascii=False)
 print("written", len(nodes), "nodes, Code nodes:", sum(n["type"] == "n8n-nodes-base.code" for n in nodes))
