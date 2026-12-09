@@ -17,6 +17,7 @@
 //    is shown with Try again (there is no typing fallback: Eliza's decision, 9 Dec).
 // Reads: interview_sessions, interview_answers, interview_presets, applications, career_tracks.
 // Webhooks: interview-questions, interview-grading.
+import TipsSlideshow from '../../components/TipsSlideshow'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import { callWorkflow, type WorkflowFailure } from '../../lib/callWorkflow'
@@ -415,15 +416,7 @@ function Simulator() {
         {failure && <ErrorNotice failure={failure} onRetry={() => void start()} retrying={busy} onDismiss={() => setFailure(null)} />}
       </section>
       <aside className="tool-side stack-m">
-        <div className="card flat stack-s">
-          <b>Tips</b>
-          <ul className="small tool-steps">
-            <li>Find a quiet spot and allow the microphone when your browser asks.</li>
-            <li>The timer starts when Bara finishes reading the question. Ask him to repeat it if you need to.</li>
-            <li>Use STAR: Situation, Task, Action, Result.</li>
-            <li>Name real numbers and outcomes from your experience.</li>
-          </ul>
-        </div>
+        <TipsSlideshow />
         <PastSessions past={past} />
       </aside>
     </div>
