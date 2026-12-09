@@ -22,7 +22,7 @@ const MAIN = [
   { to: '/coach', label: 'Coach' },
 ]
 const MORE = [
-  { to: '/account', label: 'My account' },
+  { to: '/account', label: 'Account settings' },
   { to: '/interview', label: 'Interview practice' },
   { to: '/negotiate', label: 'Negotiation help' },
   { to: '/vent', label: 'Vent space' },
@@ -128,10 +128,10 @@ export default function PublicLayout() {
         {session && <div className="grow" />}
         {session ? (
           <>
-            {/* the student's capybara + name (the name hides on narrower screens); opens My account */}
-            <NavLink className="nav-user" to="/account" title={`My account · ${session.user.email ?? ''}`} aria-label={`My account, signed in as ${name}`}>
+            {/* the student's capybara + "Account settings" (the text hides on narrower screens); opens the account page */}
+            <NavLink className="nav-user" to="/account" title={`Account settings · ${session.user.email ?? ''}`} aria-label={`Account settings, signed in as ${name}`}>
               <span className="nav-avatar"><CapyAvatar avatar={avatarOf(session)} size={32} /></span>
-              <span className="nav-name">{name}</span>
+              <span className="nav-name">Account settings</span>
             </NavLink>
             <button className="btn sm" onClick={onSignOut}>Sign out</button>
           </>
