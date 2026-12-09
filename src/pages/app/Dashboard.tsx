@@ -144,21 +144,21 @@ export default function Dashboard() {
           )}
         </section>
 
-        {/* Tools: one index; each row opens its page */}
+        {/* Tools: a grid of tiles; each tile opens its page */}
         <section className="stack-m" aria-labelledby="tools-h">
           <h2 id="tools-h">Your tools</h2>
-          <ul className="tool-index card">
+          <ul className="tool-tiles">
             {COMING.map((c) => (
               <li key={c.title}>
                 {c.to ? (
-                  <Link to={c.to} className="tool-row">
+                  <Link to={c.to} className="tool-tile">
                     <Icon name={c.icon} />
                     <b>{c.title}</b>
                     <span className="small muted">{c.text}</span>
                     {c.premium && <span className="tool-tag">Premium</span>}
                   </Link>
                 ) : (
-                  <div className="tool-row" aria-disabled="true">
+                  <div className="tool-tile" aria-disabled="true">
                     <Icon name={c.icon} />
                     <b>{c.title}</b>
                     <span className="small muted">{c.text}</span>
