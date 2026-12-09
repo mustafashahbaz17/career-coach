@@ -24,6 +24,7 @@ import Matches from './pages/app/Matches'
 import Tracker from './pages/app/Tracker'
 import Admin from './pages/app/Admin'
 import Account from './pages/app/Account'
+import Settings from './pages/app/Settings'
 import CvStudio from './pages/app/CvStudio'
 import Interview from './pages/app/Interview'
 import Negotiate from './pages/app/Negotiate'
@@ -72,6 +73,7 @@ export default function App() {
         <Route path="/tracker" element={<RequireAuth><Tracker /></RequireAuth>} />
         <Route path="/admin" element={<RequireAuth><Admin /></RequireAuth>} />
         <Route path="/account" element={<RequireAuth><Account /></RequireAuth>} />
+        <Route path="/settings" element={<RequireAuth><Settings /></RequireAuth>} />
         <Route path="/cv" element={<RequireAuth><CvStudio /></RequireAuth>} />
         <Route path="/interview" element={<RequireAuth><Interview /></RequireAuth>} />
         <Route path="/negotiate" element={<RequireAuth><Negotiate /></RequireAuth>} />

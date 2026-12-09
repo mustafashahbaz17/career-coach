@@ -1,12 +1,13 @@
 // The frame around every page except sign-in/sign-up: top bar and footer.
 // Signed out: Pricing, Sign in, Get started free.
-// Signed in: the tool links (main five + a More menu), the student's capybara and name (opens My account) and a Sign out button.
+// Signed in: the tool links (main five + a More menu), the student's capybara + "My account", a gear icon (opens Settings) and a Sign out button.
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import Logo from './Logo'
 import { homeFor, useAuth } from '../auth/AuthProvider'
 import { displayName } from '../lib/displayName'
 import CapyAvatar from './avatars/CapyAvatar'
+import NavIcon from './NavIcon'
 import { avatarOf } from '../lib/avatar'
 import { useScrollProgress } from '../lib/useMotion'
 import CapyDance, { DANCE_EVENT } from './CapyDance'
@@ -22,7 +23,8 @@ const MAIN = [
   { to: '/coach', label: 'Coach' },
 ]
 const MORE = [
-  { to: '/account', label: 'Account settings' },
+  { to: '/account', label: 'My account' },
+  { to: '/settings', label: 'Settings' },
   { to: '/interview', label: 'Interview practice' },
   { to: '/negotiate', label: 'Negotiation help' },
   { to: '/look-check', label: 'Outfit & Photo Check' },
@@ -49,12 +51,12 @@ function AppLinks({ flat, isAdmin }: { flat?: boolean; isAdmin?: boolean }) {
   }, [open])
 
   if (flat) {
-    return <>{[...MAIN, ...more].map((l) => <NavLink key={l.to} className={cls} to={l.to} end={l.to === '/pricing'}>{l.label}</NavLink>)}</>
+    return <>{[...MAIN, ...more].map((l) => <NavLink key={l.to} className={cls} to={l.to} end={l.to === '/pricing'}><NavIcon name={l.to} />{l.label}</NavLink>)}</>
   }
   const moreActive = more.some((l) => pathname === l.to || (l.to !== '/pricing' && pathname.startsWith(l.to + '/')))
   return (
     <>
-      {MAIN.map((l) => <NavLink key={l.to} className={cls} to={l.to}>{l.label}</NavLink>)}
+      {MAIN.map((l) => <NavLink key={l.to} className={cls} to={l.to}><NavIcon name={l.to} />{l.label}</NavLink>)}
       <div className="nav-more" ref={menuRef}>
         <button type="button" className={`btn sm ${moreActive || open ? '' : 'ghost'}`} aria-expanded={open} aria-haspopup="true" onClick={() => setOpen((o) => !o)}>
           More <span aria-hidden="true">▾</span>
@@ -62,12 +64,58 @@ function AppLinks({ flat, isAdmin }: { flat?: boolean; isAdmin?: boolean }) {
         {open && (
           <div className="nav-more-menu" role="menu">
             {more.map((l) => (
-              <NavLink key={l.to} role="menuitem" className={({ isActive }) => `nav-more-item${isActive ? ' on' : ''}`} to={l.to} end={l.to === '/pricing'}>{l.label}</NavLink>
+              <NavLink key={l.to} role="menuitem" className={({ isActive }) => `nav-more-item${isActive ? ' on' : ''}`} to={l.to} end={l.to === '/pricing'}><NavIcon name={l.to} />{l.label}</NavLink>
             ))}
           </div>
         )}
       </div>
     </>
+  )
+}
+
+// The gear in the top bar: opens a dropdown like most websites. Each item goes to that section
+// of /settings (the page scrolls to it). Closes on outside click, Escape, or when the page changes.
+const SETTINGS_ITEMS = [
+  { to: '/settings#appearance', icon: 'appearance', label: 'Appearance' },
+  { to: '/settings#reminders', icon: 'reminders', label: 'Email reminders' },
+  { to: '/settings#email', icon: 'email', label: 'Change email' },
+  { to: '/settings#password', icon: 'password', label: 'Change password' },
+  { to: '/settings#delete', icon: 'delete', label: 'Delete account' },
+]
+function SettingsMenu({ onSignOut }: { onSignOut: () => void }) {
+  const { pathname, hash } = useLocation()
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => { setOpen(false) }, [pathname, hash])
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false) }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey) }
+  }, [open])
+  return (
+    <div className="nav-settings" ref={ref}>
+      <button type="button" className={`nav-gear${open || pathname === '/settings' ? ' on' : ''}`} aria-label="Settings" title="Settings"
+        aria-expanded={open} aria-haspopup="true" onClick={() => setOpen((o) => !o)}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3.2" />
+          <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
+        </svg>
+      </button>
+      {open && (
+        <div className="nav-more-menu nav-settings-menu" role="menu">
+          <span className="nav-menu-title">Settings</span>
+          {SETTINGS_ITEMS.map((i) => (
+            <Link key={i.to} role="menuitem" className={`nav-more-item${i.icon === 'delete' ? ' danger' : ''}`} to={i.to}><NavIcon name={i.icon} />{i.label}</Link>
+          ))}
+          <span className="nav-menu-rule" aria-hidden="true" />
+          <Link role="menuitem" className="nav-more-item" to="/settings"><NavIcon name="/settings" />All settings</Link>
+          <button type="button" role="menuitem" className="nav-more-item" onClick={onSignOut}><NavIcon name="signout" />Sign out</button>
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -129,11 +177,13 @@ export default function PublicLayout() {
         {session && <div className="grow" />}
         {session ? (
           <>
-            {/* the student's capybara + "Account settings" (the text hides on narrower screens); opens the account page */}
-            <NavLink className="nav-user" to="/account" title={`Account settings · ${session.user.email ?? ''}`} aria-label={`Account settings, signed in as ${name}`}>
+            {/* the student's capybara + "My account" (the text hides on narrower screens); opens the account page */}
+            <NavLink className="nav-user" to="/account" title={`My account · ${session.user.email ?? ''}`} aria-label={`My account, signed in as ${name}`}>
               <span className="nav-avatar"><CapyAvatar avatar={avatarOf(session)} size={32} /></span>
-              <span className="nav-name">Account settings</span>
+              <span className="nav-name">My account</span>
             </NavLink>
+            {/* gear icon: a small dropdown menu; each item opens that part of the Settings page */}
+            <SettingsMenu onSignOut={onSignOut} />
             <button className="btn sm" onClick={onSignOut}>Sign out</button>
           </>
         ) : (

@@ -1,0 +1,122 @@
+/* ============================================================================
+   CONTRAST (light mode only; dark mode is untouched).
+   One rule for every page, so nothing is plain white any more:
+   1. SMALL RECORDS (admin stat tiles, sign-ups chart, past sessions, CV versions) are dark
+      green slabs with cream text, the same as the tables.
+   1b. BIG CARDS (match cards, admin opportunity/review cards) are cream with a dark green
+      header band (title, company, chips, fit score), so a page of them is not a wall of green.
+   1c. TRACKER columns and HISTORY rows are light, with dark headers / a green edge.
+   2. WORKSPACES: things you read or type into (forms, the CV editor, chat, account,
+      side panels) stay light, but warm cream instead of stark white, with a thin green
+      outline and a solid green "base" under them so they stand up off the page.
+   Built from the site's own colours. Inside a dark slab the colour variables are swapped
+   (the same way the Premium plan card already does it), so text, chips and rules all stay readable.
+   ============================================================================ */
+[data-theme=light]{
+  --cx-slab:var(--dark-pop,#222B21);
+  --cx-slab-2:#2B3528;          /* boxes inside a dark slab */
+  --cx-cream:#FFFCF6;
+  --cx-base:#3A4534;
+  --cx-pop-light:0 0 0 1px rgba(58,69,52,.16),0 4px 0 var(--cx-base),0 14px 22px -14px rgba(42,42,42,.35);
+  --cx-pop-dark:0 0 0 1px rgba(0,0,0,.2),0 4px 0 #151B14,0 14px 22px -12px rgba(20,26,19,.5);
+}
+
+/* ---------- 1. small records: dark slabs ---------- */
+[data-theme=light] :is(
+  .admin-stat,
+  section.card:has(.admin-bars),
+  .iv-past-list > *,
+  .cv-versions > *
+){
+  background:var(--cx-slab)!important;border-color:transparent!important;color:#F1EBDF;
+  box-shadow:var(--cx-pop-dark)!important;
+  --ink:#F1EBDF;--head:#F1EBDF;--ink-2:#DDD8CB;--muted:#C2C2B0;
+  --rule:rgba(241,235,223,.14);--rule-strong:rgba(241,235,223,.32);
+  --paper-2:var(--cx-slab-2);--sheet:var(--cx-slab-2);--teal-d:#B9D1AF;--accent-deep:#FFB37A;
+}
+[data-theme=light] .admin-stat .chip{background:transparent;border-color:rgba(241,235,223,.3);color:#DDD8CB}
+[data-theme=light] .admin-stat b{color:#F1EBDF}
+[data-theme=light] section.card:has(.admin-bars) .bar{background:rgba(0,0,0,.35)!important}
+[data-theme=light] section.card:has(.admin-bars) .bar i{background:rgba(255,178,122,.5)!important}
+[data-theme=light] section.card:has(.admin-bars) .bar i.done{background:#FF8C2F!important}
+
+/* ---------- 1b. big cards: cream body + dark header band ---------- */
+[data-theme=light] :is(.card.match-card,.card.cand){
+  background:var(--cx-cream)!important;border-color:transparent!important;box-shadow:var(--cx-pop-light)!important;
+  padding:0 0 18px!important;overflow:hidden;
+}
+[data-theme=light] :is(.card.match-card,.card.cand) > *:not(:first-child){margin-left:18px!important;margin-right:18px!important}
+/* the header band: first row of the card */
+[data-theme=light] :is(.card.match-card,.card.cand) > :first-child{
+  background:var(--cx-slab);padding:16px 18px 14px;margin:0 0 4px;
+  border-bottom:3px solid #FF8C2F;
+  --ink:#F1EBDF;--head:#F1EBDF;--ink-2:#DDD8CB;--muted:#C2C2B0;color:#F1EBDF;
+}
+[data-theme=light] :is(.card.match-card,.card.cand) > :first-child h3{color:#F1EBDF}
+[data-theme=light] :is(.card.match-card,.card.cand) > :first-child .chip{background:transparent;border-color:rgba(241,235,223,.32);color:#DDD8CB}
+[data-theme=light] :is(.card.match-card,.card.cand) > :first-child .chip.mint{background:rgba(169,217,160,.16);border-color:rgba(169,217,160,.45);color:#CFE8C8}
+[data-theme=light] :is(.card.match-card,.card.cand) > :first-child .warn-chip{background:rgba(255,140,47,.16);border-color:rgba(255,140,47,.5);color:#FFC796}
+[data-theme=light] :is(.card.match-card,.card.cand) > :first-child :is(.urgent,.deadline,b){color:#FFB37A}
+[data-theme=light] .card.match-card .fit b{color:#F1EBDF}
+[data-theme=light] .card.match-card .fit-bar{background:rgba(241,235,223,.18)}
+[data-theme=light] .card.match-card .fit-bar i{background:#FF8C2F}
+/* inside the cream body: green "why" box, orange "missing" box */
+[data-theme=light] .card.match-card .match-why{background:#E6EFDF!important;box-shadow:inset 3px 0 0 #3F7A4A;color:#2A2A2A;border-radius:8px}
+[data-theme=light] .card.match-card .match-why b{color:#2F5E38}
+[data-theme=light] .card.match-card .match-miss{background:#FCEBDD!important;box-shadow:inset 3px 0 0 #E8742A;color:#2A2A2A;border-radius:8px}
+[data-theme=light] .card.match-card .match-miss b{color:#B4531A}
+[data-theme=light] .card.cand .cand-evidence{background:#F3ECDF;border-left-color:#FF8C2F;color:#2A2A2A}
+[data-theme=light] .card.cand input[type="checkbox"]{accent-color:#FF8C2F}
+
+/* ---------- 1c. tracker + history: light, with dark accents ---------- */
+[data-theme=light] .board-col{background:#EFE8DA!important;border:0!important;box-shadow:inset 0 0 0 1px rgba(58,69,52,.12)}
+[data-theme=light] .board-col header{background:var(--cx-slab);margin:-12px -12px 2px;padding:10px 12px;border-radius:16px 16px 0 0;border-bottom:3px solid #FF8C2F}
+[data-theme=light] .board-col header b{color:#F1EBDF}
+[data-theme=light] .board-col header .count{background:rgba(241,235,223,.14)!important;border:1px solid rgba(241,235,223,.35)!important;color:#F1EBDF!important}
+[data-theme=light] .board-col header .add-here{color:#F1EBDF!important;border-color:rgba(241,235,223,.35)!important;background:transparent!important}
+[data-theme=light] .board-col .tcard{background:var(--cx-cream);box-shadow:0 0 0 1px rgba(58,69,52,.12),0 3px 0 var(--cx-base)}
+[data-theme=light] .faq details{background:var(--cx-cream);border:0;border-radius:12px;padding:0 16px;box-shadow:inset 4px 0 0 var(--cx-slab),var(--cx-pop-light)}
+[data-theme=light] .faq details[open]{box-shadow:inset 4px 0 0 #FF8C2F,var(--cx-pop-light)}
+[data-theme=light] .faq details + details{margin-top:10px}
+
+/* ---------- 2. workspaces: warm cream, outlined, standing up ---------- */
+[data-theme=light] .card:not(.table-wrap):not(.closing-soon):not(.plan-card):not(.admin-stat):not(.cand):not(.match-card):not(:has(.admin-bars)){
+  background:var(--cx-cream);border-color:transparent;box-shadow:var(--cx-pop-light);
+}
+[data-theme=light] .card.tint:not(.match-card){background:#F6EFE2}
+
+/* small record lists in side panels (past interview sessions, CV versions): dark rows */
+[data-theme=light] :is(.iv-past-list,.cv-versions) > *{padding:10px 12px;border-radius:10px;margin:0 0 6px;box-shadow:0 2px 0 #151B14!important}
+[data-theme=light] :is(.iv-past-list,.cv-versions) a{color:#F1EBDF;text-decoration-color:#FF8C2F}
+
+/* ---------- top bar: gear dropdown, nav icons ---------- */
+.nav-settings{position:relative}
+.nav-gear{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border:0;border-radius:50%;background:transparent;cursor:pointer;color:var(--on-green,#F1EBDF);transition:background .15s}
+.nav-gear svg{transition:transform .3s}
+.nav-gear:hover,.nav-gear.on{background:rgba(241,235,223,.14)}
+.nav-gear:hover svg,.nav-gear[aria-expanded=true] svg{transform:rotate(45deg)}
+.nav-settings-menu{left:auto!important;right:0;min-width:230px}
+.nav-menu-title{padding:8px 12px 4px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#5F6F70)}
+.nav-menu-rule{height:1px;margin:6px 8px;background:var(--rule,rgba(58,69,52,.14))}
+.nav-more-item{display:flex;align-items:center;gap:10px}
+button.nav-more-item{border:0;background:transparent;font:inherit;font-weight:600;font-size:14.5px;text-align:left;cursor:pointer;width:100%}
+.nav-more-item .nav-ico{flex:none;color:var(--muted,#5F6F70)}
+.nav-more-item:hover .nav-ico{color:var(--ink,#2A2A2A)}
+.nav-more-item.danger,.nav-more-item.danger .nav-ico{color:#B3261E}
+.appnav nav a.btn{display:inline-flex;align-items:center;gap:6px}
+.appnav nav a.btn .nav-ico{flex:none;opacity:.85}
+.appnav nav a.btn[aria-current=page] .nav-ico{opacity:1;color:#FF8C2F}
+@media (max-width:1180px){.appnav nav.desk-only a.btn .nav-ico{display:none}}
+
+/* settings sections land below the sticky top bar when opened from the gear menu */
+#appearance,#reminders,#email,#password,#delete{scroll-margin-top:110px}
+
+/* no orange squiggle under the main page headings (all pages, both themes) */
+.page-head h1::after{content:none!important;display:none!important}
+
+/* ---------- Settings page ---------- */
+.danger-zone{box-shadow:inset 0 0 0 1px rgba(200,16,46,.28)!important}
+.btn.btn-danger{background:#B3261E;border-color:#B3261E;color:#fff}
+.btn.btn-danger:hover:not(:disabled){background:#8E1C16;border-color:#8E1C16}
+.mob-nav a.btn{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.mob-nav a.btn .nav-ico{flex:none}

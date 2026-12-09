@@ -1,15 +1,14 @@
-// /account — "My account": who you're signed in as, your details, password, plan and usage, reminders.
-// Reads: profiles (via useAuth), plan_limits, monthly_usage. Writes: profiles.full_name (students may edit it),
-// and Supabase Auth (email, password). The plan itself is changed on /pricing/upgrade, never here.
+// /account — "My account": your capybara picture, name, details, plan and usage.
+// Everything about how the site behaves or how you sign in (light/dark, reminders, email, password,
+// sign out, delete account) now lives on /settings (the gear icon in the top bar).
+// Reads: profiles (via useAuth), plan_limits, monthly_usage. Writes: profiles.full_name (students may edit it).
+// The plan itself is changed on /pricing/upgrade, never here.
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../auth/AuthProvider'
-import { friendlyAuthError, passwordProblem } from '../../auth/authErrors'
 import { displayName } from '../../lib/displayName'
 import AvatarDialog from '../../components/avatars/AvatarDialog'
-import EmailRemindersToggle from '../../components/EmailRemindersToggle'
-import ThemeToggle from '../../components/ThemeToggle'
 import BaraPeek from '../../components/mascot/BaraPeek'
 
 const PLAN_NAME: Record<string, string> = { free: 'Free', pro: 'Pro', premium: 'Premium' }
@@ -67,93 +66,6 @@ function NameCard() {
   )
 }
 
-function EmailCard() {
-  const { session } = useAuth()
-  const current = session?.user.email || ''
-  const [email, setEmail] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [msg, setMsg] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null)
-
-  async function change(e: FormEvent) {
-    e.preventDefault()
-    const next = email.trim().toLowerCase()
-    if (!/^\S+@\S+\.\S+$/.test(next)) return setMsg({ kind: 'err', text: 'That doesn’t look like a valid email address.' })
-    if (next === current.toLowerCase()) return setMsg({ kind: 'err', text: 'That’s already your email.' })
-    if (!supabase) return
-    setBusy(true); setMsg(null)
-    const { error } = await supabase.auth.updateUser({ email: next })
-    setBusy(false)
-    if (error) return setMsg({ kind: 'err', text: friendlyAuthError(error) })
-    setEmail('')
-    setMsg({ kind: 'ok', text: `We sent a confirmation link to ${next}. Your email changes once you open it. Until then you sign in with ${current}.` })
-  }
-
-  return (
-    <form className="card stack-m" onSubmit={change} noValidate>
-      <h2 style={{ fontSize: 20 }}>Email</h2>
-      <p>You sign in with <b>{current}</b>. Deadline reminders also go here.</p>
-      <label className="field">
-        <span className="label">New email (optional)</span>
-        <input className="inp" type="email" autoComplete="email" value={email} onChange={(e) => { setEmail(e.target.value); setMsg(null) }} />
-      </label>
-      {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
-      <div><button className="btn sm" disabled={busy || !email.trim()}>{busy ? <><span className="spinner" /> Sending…</> : 'Change email'}</button></div>
-    </form>
-  )
-}
-
-function PasswordCard() {
-  const { session } = useAuth()
-  const [current, setCurrent] = useState('')
-  const [next, setNext] = useState('')
-  const [again, setAgain] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [msg, setMsg] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null)
-
-  async function change(e: FormEvent) {
-    e.preventDefault()
-    setMsg(null)
-    const problem = passwordProblem(next)
-    if (!current) return setMsg({ kind: 'err', text: 'Enter your current password.' })
-    if (problem) return setMsg({ kind: 'err', text: problem })
-    if (next !== again) return setMsg({ kind: 'err', text: 'The two new passwords don’t match.' })
-    if (next === current) return setMsg({ kind: 'err', text: 'Your new password must be different from your old one.' })
-    if (!supabase || !session?.user.email) return
-    setBusy(true)
-    // Check the current password first, so someone at an unlocked laptop can't change it.
-    const check = await supabase.auth.signInWithPassword({ email: session.user.email, password: current })
-    if (check.error) {
-      setBusy(false)
-      return setMsg({ kind: 'err', text: 'Your current password isn’t right. If you forgot it, sign out and use “Forgot password”.' })
-    }
-    const { error } = await supabase.auth.updateUser({ password: next })
-    setBusy(false)
-    if (error) return setMsg({ kind: 'err', text: friendlyAuthError(error) })
-    setCurrent(''); setNext(''); setAgain('')
-    setMsg({ kind: 'ok', text: 'Password changed. Use the new one next time you sign in.' })
-  }
-
-  return (
-    <form className="card stack-m" onSubmit={change} noValidate>
-      <h2 style={{ fontSize: 20 }}>Password</h2>
-      <label className="field">
-        <span className="label">Current password</span>
-        <input className="inp" type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
-      </label>
-      <label className="field">
-        <span className="label">New password (8+ characters, letters and numbers)</span>
-        <input className="inp" type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} />
-      </label>
-      <label className="field">
-        <span className="label">New password again</span>
-        <input className="inp" type="password" autoComplete="new-password" value={again} onChange={(e) => setAgain(e.target.value)} />
-      </label>
-      {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
-      <div><button className="btn sm" disabled={busy || !current || !next || !again}>{busy ? <><span className="spinner" /> Saving…</> : 'Change password'}</button></div>
-    </form>
-  )
-}
-
 function PlanCard() {
   const { profile } = useAuth()
   const plan = ((profile?.plan as string | undefined) || 'free').toLowerCase()
@@ -206,16 +118,10 @@ function PlanCard() {
 }
 
 export default function Account() {
-  const { session, profile, signOut } = useAuth()
-  const navigate = useNavigate()
+  const { session, profile } = useAuth()
   const name = displayName(profile, session)
   const since = typeof profile?.created_at === 'string' ? new Date(profile.created_at).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) : ''
   const details = [profile?.university, profile?.degree, profile?.major, profile?.city].filter((x): x is string => typeof x === 'string' && x.trim() !== '')
-
-  async function onSignOut() {
-    await signOut()
-    navigate('/signin', { replace: true })
-  }
 
   return (
     <div className="wrap" style={{ paddingTop: 'clamp(16px,3vw,30px)' }}>
@@ -233,32 +139,18 @@ export default function Account() {
       <div className="acct-grid">
         <div className="stack-m">
           <PlanCard />
-          <section className="card stack-s" aria-label="Reminders">
-            <h2 style={{ fontSize: 20 }}>Reminders</h2>
-            <EmailRemindersToggle />
-          </section>
-          <section className="card stack-s" aria-label="Appearance">
-            <h2 style={{ fontSize: 20 }}>Appearance</h2>
-            <p className="small muted" style={{ margin: 0 }}>Switch between light and dark. The site opens in light mode until you choose dark.</p>
-            <div><ThemeToggle labelled /></div>
-          </section>
+        </div>
+        <div className="stack-m">
+          <NameCard />
           {details.length > 0 && (
             <section className="card stack-s" aria-label="Your details">
               <div className="row between"><h2 style={{ fontSize: 20 }}>Your details</h2><Link className="btn ghost sm" to="/onboarding">Update</Link></div>
               <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>{details.map((d) => <span key={d} className="chip">{d}</span>)}</div>
             </section>
           )}
-        </div>
-        <div className="stack-m">
-          <NameCard />
-          <EmailCard />
-          <PasswordCard />
-          <section className="card row between" aria-label="Sign out" style={{ flexWrap: 'wrap', gap: 10 }}>
-            <span className="small muted">Signed in on this device.</span>
-            <div className="row" style={{ gap: 8 }}>
-              {profile?.is_admin === true && <Link className="btn ghost sm" to="/admin">Admin</Link>}
-              <button className="btn sm" onClick={onSignOut}>Sign out</button>
-            </div>
+          <section className="card row between" aria-label="Settings" style={{ flexWrap: 'wrap', gap: 10 }}>
+            <span className="small muted">Light or dark mode, reminders, email, password and sign out are in Settings.</span>
+            <Link className="btn sm" to="/settings">Open settings</Link>
           </section>
         </div>
       </div>
