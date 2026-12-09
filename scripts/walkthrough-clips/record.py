@@ -402,17 +402,22 @@ async def main(only=None):
     global DB
     timings = {}
     async with async_playwright() as p:
-        b = await p.chromium.launch()
+        # fake microphone, so the voice interview clip can start (the real voice SDK is swapped for scripts/voice-test/fake_sdk.js)
+        b = await p.chromium.launch(args=["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"])
+        FAKE_SDK = open(os.path.join(HERE, "..", "voice-test", "fake_sdk.js")).read()
+        async def sdk(route, req):
+            await route.fulfill(status=200, headers={"content-type": "application/javascript"}, body=FAKE_SDK)
         for name, fn, signed_in in CLIPS:
             if only and name not in only: continue
             DB = fresh_db()
             if name == "hero": DB["applications"] = DB["applications"][:3]
-            ctx = await b.new_context(viewport={"width": 1280, "height": 800}, record_video_dir=os.path.join(HERE, "raw", name), record_video_size={"width": 1280, "height": 800})
+            ctx = await b.new_context(viewport={"width": 1280, "height": 800}, permissions=["microphone"], record_video_dir=os.path.join(HERE, "raw", name), record_video_size={"width": 1280, "height": 800})
             await ctx.add_init_script(OVERLAY)
             if signed_in:
                 await ctx.add_init_script(f"localStorage.setItem('sb-abcdefghijklmnop-auth-token', {json.dumps(json.dumps(SESSION))})")
             await ctx.route(SUPA + "/**", supa)
             await ctx.route("https://n8n.test/webhook/**", n8n)
+            await ctx.route("https://embed.zopyop.ai/**", sdk)
             t0 = time.monotonic()
             pg = await ctx.new_page(); errs = []
             pg.on("pageerror", lambda e: errs.append(str(e)))
