@@ -156,7 +156,7 @@ export default function TipsSlideshow({ tips = INTERVIEW_TIPS, label = 'Intervie
   const go = (n: number) => setI((n + TIPS.length) % TIPS.length)
 
   return (
-    <section className="card flat tips-show hand" aria-roledescription="carousel" aria-label={label}
+    <section className="card flat tips-show" aria-roledescription="carousel" aria-label={label}
       onMouseEnter={() => setInside(true)} onMouseLeave={() => setInside(false)}
       onFocus={() => setInside(true)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setInside(false) }}>
       <div className="tips-head">
