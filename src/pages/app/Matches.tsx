@@ -40,10 +40,17 @@ type Reply = { matches: Match[]; total_eligible?: number; more_on_paid_plan?: bo
 const COLUMNS = 'opportunity_id, rank, fit_score, why_you_qualify, what_you_are_missing, title, organisation, kind, city, remote, deadline, apply_url, verified, is_sample, ranked_at'
 const LOAD_FAILED = { code: 'load_failed', message: 'We couldn’t load your matches. Please try again.', retryable: true }
 const NOT_READY = 'Finish your profile and quiz first, then we can match you.'
-const KIND: Record<string, string> = {
-  internship: 'Internship', management_trainee: 'Management trainee', graduate_job: 'Graduate job',
-  scholarship: 'Scholarship', fellowship: 'Fellowship', competition: 'Competition', other: 'Opportunity',
+// Each card shows one of three simple types, worked out from the opportunity's kind.
+type MatchType = 'masters' | 'jobs' | 'other'
+const TYPE_LABEL: Record<MatchType, string> = { masters: 'Master’s', jobs: 'Job', other: 'Other' }
+function typeOf(kind: string | null): MatchType {
+  if (kind === 'scholarship' || kind === 'fellowship') return 'masters'
+  if (kind === 'internship' || kind === 'management_trainee' || kind === 'graduate_job') return 'jobs'
+  return 'other' // competition, other, or anything new
 }
+const FILTERS: { key: 'all' | MatchType; label: string }[] = [
+  { key: 'all', label: 'All' }, { key: 'masters', label: 'Master’s' }, { key: 'jobs', label: 'Jobs' }, { key: 'other', label: 'Other' },
+]
 
 // The AI may send a score out of 1 or out of 100; show it out of 100 either way.
 function score(n: number | null): number | null {
@@ -64,6 +71,7 @@ export default function Matches() {
   const [failure, setFailure] = useState<WorkflowFailure | null>(null)
   const [extra, setExtra] = useState<{ total?: number; more?: boolean }>({})
   const [saving, setSaving] = useState<string>('')
+  const [typeFilter, setTypeFilter] = useState<'all' | MatchType>('all')
   const [saveError, setSaveError] = useState<{ id: string; text: string } | null>(null)
 
   const load = useCallback(async () => {
@@ -123,6 +131,7 @@ export default function Matches() {
 
   const lastRun = matches.find((m) => m.ranked_at)?.ranked_at
   const neverRun = !loading && !loadFailed && matches.length === 0 && !refreshed
+  const visible = typeFilter === 'all' ? matches : matches.filter((m) => typeOf(m.kind) === typeFilter)
 
   return (
     <div className="wrap" style={{ paddingTop: 'clamp(16px,3vw,30px)', paddingBottom: 48 }}>
@@ -172,8 +181,23 @@ export default function Matches() {
               Showing {matches.length} of {extra.total} opportunit{extra.total === 1 ? 'y' : 'ies'} you’re eligible for.
             </p>
           )}
+          <div className="row" role="group" aria-label="Filter matches by type" style={{ gap: 8, flexWrap: 'wrap' }}>
+            {FILTERS.map((f) => (
+              <button
+                key={f.key} type="button" className={`chip filter-chip${typeFilter === f.key ? ' on' : ''}`}
+                aria-pressed={typeFilter === f.key} onClick={() => setTypeFilter(f.key)}
+              >{f.label}</button>
+            ))}
+          </div>
+          {visible.length === 0 && (
+            <div className="card flexcol" style={{ alignItems: 'center', textAlign: 'center', gap: 8 }} role="status">
+              <h3 style={{ margin: 0 }}>No {FILTERS.find((f) => f.key === typeFilter)?.label} in your matches</h3>
+              <p className="muted small" style={{ margin: 0 }}>None of your current matches are this type. Try another filter.</p>
+              <button type="button" className="btn sm" onClick={() => setTypeFilter('all')}>Show all matches</button>
+            </div>
+          )}
           <div className="match-list">
-            {matches.map((m) => (
+            {visible.map((m) => (
               <MatchCard
                 key={m.opportunity_id} m={m} inTracker={tracked.has(m.opportunity_id) || Boolean(m.in_tracker)}
                 saving={saving === m.opportunity_id} error={saveError?.id === m.opportunity_id ? saveError.text : ''}
@@ -214,7 +238,7 @@ function MatchCard({ m, inTracker, saving, error, onSave }: { m: Match; inTracke
       <div className="row between" style={{ alignItems: 'flex-start', gap: 12 }}>
         <div className="stack-s" style={{ gap: 4, minWidth: 0 }}>
           <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
-            {m.kind && <span className="chip line" style={{ fontSize: 11 }}>{KIND[m.kind] ?? m.kind}</span>}
+            <span className="chip line" style={{ fontSize: 11 }}>{TYPE_LABEL[typeOf(m.kind)]}</span>
             {m.is_sample && <span className="chip sample" style={{ fontSize: 11 }}>Sample</span>}
             {m.verified === false && <span className="chip line warn-chip" style={{ fontSize: 11 }}>Not yet verified</span>}
           </div>

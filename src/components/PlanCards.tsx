@@ -18,7 +18,7 @@ const RECOMMENDED: PlanKey = 'pro'
 // What each plan includes (not counted per month), in plan order
 const INCLUDED: { label: string; v: [string, string, string] }[] = [
   { label: 'Profile, interest quiz and career tracks', v: ['✓', '✓', '✓'] },
-  { label: 'Matches you’re eligible for', v: ['Top 5', 'All, with what you’re missing', 'All, with what you’re missing'] },
+  { label: 'Matches you’re eligible for', v: ['Top 7', 'All, with what you’re missing', 'All, with what you’re missing'] },
   { label: 'Application tracker', v: ['Up to 10', 'Unlimited', 'Unlimited'] },
   { label: 'Deadline reminder emails', v: ['✓', '✓', '✓'] },
   { label: 'Monday digest email', v: ['—', '✓', '✓'] },

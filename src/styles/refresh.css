@@ -333,3 +333,9 @@ body{background-image:var(--linen-tex);background-size:400px 400px;background-at
 .notfound h1{font-size:clamp(30px,4.4vw,48px)}
 .notfound p{max-width:46ch;margin:0}
 @media (prefers-reduced-motion:reduce){.capy-dance{animation:none;transform:none}.capy-dance-in{animation:none}}
+
+/* ---------- matches type filter ---------- */
+.filter-chip{cursor:pointer;font:inherit;font-size:13px;padding:6px 14px;border:1px solid var(--line,#d9d3c4);background:#fff;border-radius:999px;color:inherit}
+.filter-chip:hover{border-color:#3A4534}
+.filter-chip.on{background:#3A4534;color:#fff;border-color:#3A4534}
+.filter-chip:focus-visible{outline:2px solid #FF8C2F;outline-offset:2px}

@@ -38,7 +38,7 @@ const STEPS: Step[] = [
     id: 'matches', clip: 'matches', path: '/matches', title: 'Find what you’re eligible for',
     doIt: <>Open <b>Matches</b> and press <b>Find my matches</b>. Later, press <b>Refresh my matches</b> to check again.</>,
     see: <>Openings you qualify for, ranked, each with a fit score, <b>Why you qualify</b>, <b>What you’re missing</b> and the deadline. Press <b>Save to tracker</b> on the ones you want to apply for, or <b>Apply</b> to open the application page.</>,
-    note: <>Openings our team hasn’t checked by hand yet say <b>Not yet verified</b>. The Free plan shows your top 5.</>,
+    note: <>Openings our team hasn’t checked by hand yet say <b>Not yet verified</b>. The Free plan shows your top 7.</>,
     caption: `Finding matches and saving one to the tracker. ${SAMPLE}`,
   },
   {

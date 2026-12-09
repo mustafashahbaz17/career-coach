@@ -13,7 +13,7 @@ import BaraPose from '../../components/mascot/BaraPose'
 import BaraPeek from '../../components/mascot/BaraPeek'
 
 const PLANS = [
-  { key: 'free', name: 'Free', price: 0, line: 'Profile, quiz and career tracks, your top 5 matches, a tracker for up to 10 applications, and 2 CV reviews a month.' },
+  { key: 'free', name: 'Free', price: 0, line: 'Profile, quiz and career tracks, your top 7 matches, a tracker for up to 10 applications, and 2 CV reviews a month.' },
   { key: 'pro', name: 'Pro', price: 499, line: 'Every match plus what you’re missing, an unlimited tracker, 15 CV reviews a month and a Monday digest email.' },
   { key: 'premium', name: 'Premium', price: 999, line: 'Everything in Pro, plus the timed interview simulator and help negotiating your offer.' },
 ] as const
