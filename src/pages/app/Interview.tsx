@@ -33,7 +33,31 @@ import { useAllowance, allowanceText } from '../../lib/useAllowance'
 type Rubric = Record<string, number>
 type Summary = { overall_score: number; strengths: string[]; improve: string[]; next_steps: string[] }
 type StartReply = { session_id: string; questions: string[]; seconds_per_answer?: number }
-type Preset = { id: string; company: string; programme: string; round_label: string; question_count: number; seconds_per_answer: number; status: string; rubric?: string | null }
+type Preset = { id: string; company: string; programme: string; round: string; function_key: string; round_label: string; question_count: number; seconds_per_answer: number; status: string; rubric?: string | null }
+// Departments: a preset belongs to one function_key ('all' = the same round for every department).
+const DEPT_LABELS: Record<string, string> = {
+  all: 'General (not department-specific)',
+  marketing: 'Marketing / Brand',
+  sales: 'Sales / Customer Development',
+  finance: 'Finance',
+  supply_chain: 'Supply chain',
+  operations: 'Operations',
+  hr: 'HR',
+  people: 'HR',
+  tech: 'Technology',
+  rnd: 'R&D',
+}
+const deptLabel = (k: string) => DEPT_LABELS[k] ?? k.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase())
+// Rounds a student can pick for a company and department: that department's own rounds, plus the
+// general round for any round the department has no version of.
+function roundsFor(all: Preset[], company: string, dept: string): Preset[] {
+  const mine = all.filter((p) => p.company === company)
+  if (dept === 'all') return mine.filter((p) => p.function_key === 'all')
+  const own = mine.filter((p) => p.function_key === dept)
+  const covered = new Set(own.map((p) => p.round))
+  return [...own, ...mine.filter((p) => p.function_key === 'all' && !covered.has(p.round))]
+}
+
 type AnswerReply = { score: number; feedback: string; rubric_scores?: Rubric; band?: string; summary: Summary | null; done: boolean }
 type Past = { id: string; role_title: string | null; status: string; question_count: number; overall_score: number | null; summary: Summary | null; report: unknown; started_at: string }
 type PastAnswer = { question_index: number; question: string; answer_text: string | null; score: number | null; feedback: string | null }
@@ -73,6 +97,7 @@ function Simulator() {
   const [presets, setPresets] = useState<Preset[]>([])
   // setup
   const [company, setCompany] = useState('') // '' = Any role
+  const [dept, setDept] = useState('') // '' = not picked yet
   const [presetId, setPresetId] = useState('')
   const [fluency, setFluency] = useState(true)
   const [appId, setAppId] = useState('')
@@ -114,7 +139,7 @@ function Simulator() {
       supabase.from('career_tracks').select('key, name').order('name'),
       supabase.from('interview_sessions').select('id, role_title, status, question_count, overall_score, summary, report, started_at').order('started_at', { ascending: false }).limit(10),
       // No status filter: the database decides (students get live presets, admins also get drafts)
-      supabase.from('interview_presets').select('id, company, programme, round_label, question_count, seconds_per_answer, status, rubric').order('company').order('question_count'),
+      supabase.from('interview_presets').select('id, company, programme, round, function_key, round_label, question_count, seconds_per_answer, status, rubric').order('company').order('question_count'),
     ])
     if (a.data) setApps(a.data as typeof apps)
     if (t.data) setTracks(t.data as typeof tracks)
@@ -188,11 +213,15 @@ function Simulator() {
   }
 
   const preset = presets.find((p) => p.id === presetId) || null
+  const companyDepts = [...new Set(presets.filter((p) => p.company === company).map((p) => p.function_key))]
+    .sort((a, b) => (a === 'all' ? -1 : b === 'all' ? 1 : deptLabel(a).localeCompare(deptLabel(b))))
+  const effDept = companyDepts.length === 1 ? companyDepts[0] : companyDepts.includes(dept) ? dept : ''
+  const roundOptions = company && effDept ? roundsFor(presets, company, effDept) : []
 
   async function start() {
     const app = apps.find((a) => a.id === appId)
-    const roleTitle = preset ? `${preset.programme} at ${preset.company}` : app ? `${app.title} at ${app.organisation}` : role.trim()
-    if (company && !preset) { setSetupError('Pick a round for this company.'); return }
+    const roleTitle = preset ? `${preset.programme} at ${preset.company}${preset.function_key !== 'all' ? ` (${deptLabel(preset.function_key)})` : ''}` : app ? `${app.title} at ${app.organisation}` : role.trim()
+    if (company && !preset) { setSetupError(companyDepts.length > 1 && !effDept ? 'Pick a department and a round for this company.' : 'Pick a round for this company.'); return }
     if (!roleTitle) { setSetupError('Pick an application or type the role you’re practising for.'); return }
     setSetupError(''); setFailure(null); setMicProblem(null); setBusy(true); setLastCall('start')
     // Microphone and voice service first: nothing is created (or counted) if they aren't ready
@@ -334,7 +363,7 @@ function Simulator() {
         <h3 style={{ margin: 0 }}>Set up your interview</h3>
         {!canSpeak && <p className="small" role="alert" style={{ margin: 0 }}>{VOICE_PROBLEMS.unavailable}</p>}
         <label className="field"><span className="label">Company</span>
-          <select className="inp" value={company} onChange={(e) => { setCompany(e.target.value); setPresetId(''); setSetupError('') }}>
+          <select className="inp" value={company} onChange={(e) => { setCompany(e.target.value); setDept(''); setPresetId(''); setSetupError('') }}>
             <option value="">Any role (you choose the role)</option>
             {[
               ['Company interviews', presets.filter((p) => p.rubric !== 'case')],
@@ -348,22 +377,33 @@ function Simulator() {
         </label>
         {company ? (
           <>
-            <label className="field"><span className="label">Round</span>
-              <select className="inp" value={presetId} onChange={(e) => { setPresetId(e.target.value); setSetupError('') }}>
-                <option value="">Pick a round</option>
-                {presets.filter((p) => p.company === company).map((p) => (
-                  <option key={p.id} value={p.id}>{p.round_label}{p.status !== 'live' ? ' (draft, admins only)' : ''}</option>
-                ))}
-              </select>
-            </label>
+            {companyDepts.length > 1 && (
+              <label className="field"><span className="label">Department you are applying to</span>
+                <select className="inp" value={effDept} onChange={(e) => { setDept(e.target.value); setPresetId(''); setSetupError('') }}>
+                  <option value="">Pick a department</option>
+                  {companyDepts.map((k) => <option key={k} value={k}>{deptLabel(k)}</option>)}
+                </select>
+                <span className="small muted">Rounds can differ by department, so pick yours. Not sure? Choose General.</span>
+              </label>
+            )}
+            {effDept && (
+              <label className="field"><span className="label">Round</span>
+                <select className="inp" value={presetId} onChange={(e) => { setPresetId(e.target.value); setSetupError('') }}>
+                  <option value="">Pick a round</option>
+                  {roundOptions.map((p) => (
+                    <option key={p.id} value={p.id}>{p.round_label}{p.status !== 'live' ? ' (draft, admins only)' : ''}</option>
+                  ))}
+                </select>
+              </label>
+            )}
             {preset && (preset.rubric === 'case' ? (
               <p className="small muted" style={{ margin: 0 }}>
-                {preset.programme}. One business case in {preset.question_count} parts, up to {Math.round(preset.seconds_per_answer / 60 * 10) / 10} minutes each.
+                {preset.programme}{preset.function_key !== 'all' ? `, ${deptLabel(preset.function_key)}` : ''}. One business case in {preset.question_count} parts, up to {Math.round(preset.seconds_per_answer / 60 * 10) / 10} minutes each.
                 Bara reads the facts and figures for each part first, so keep a pen and paper ready. On the first part, take a moment to plan your structure before you start.
               </p>
             ) : (
               <p className="small muted" style={{ margin: 0 }}>
-                {preset.programme}. {preset.question_count} questions, {Math.round(preset.seconds_per_answer / 60 * 10) / 10} minutes per answer, as in this round.
+                {preset.programme}{preset.function_key !== 'all' ? `, ${deptLabel(preset.function_key)}` : ''}. {preset.question_count} questions, {Math.round(preset.seconds_per_answer / 60 * 10) / 10} minutes per answer, as in this round.
               </p>
             ))}
           </>
