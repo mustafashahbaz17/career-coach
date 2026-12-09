@@ -186,7 +186,7 @@ export default function Landing() {
       <section className="wrap ed-sec ed-close ed-band" aria-labelledby="close-h">
         <div>
           <h2 id="close-h">Create a free account</h2>
-          <p>Free covers your profile, career tracks, your top 5 matches, a tracker for 10 applications and 2 CV reviews a month.</p>
+          <p>Free covers your profile, career tracks, your top 7 matches, a tracker for 10 applications and 2 CV reviews a month.</p>
           <div className="ed-actions">
             <Link className="btn pri" to="/signup">Get started free</Link>
             <Link to="/walkthrough">See how it works</Link>
