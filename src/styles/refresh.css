@@ -239,3 +239,13 @@ main:has(> .ed),main:has(> div > .ed){padding-bottom:0}
 .acct-bar{height:8px;border-radius:5px;background:#E4E1D4;overflow:hidden}
 .acct-bar>span{display:block;height:100%;background:var(--green);border-radius:5px}
 @media (max-width:520px){.acct-use{grid-template-columns:1fr 60px}.acct-bar{grid-column:1/-1;order:3}}
+
+/* ---- Negotiation page: salary benchmarks ---- */
+.sal-list{list-style:none;margin:0;padding:0;display:grid;gap:0;max-width:none;width:100%}
+.sal-row{max-width:none;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1.3fr);gap:6px 18px;padding:14px 0;border-top:1px solid var(--line,#E4E1D4);align-items:start}
+.sal-who,.sal-fig,.sal-meta{display:flex;flex-direction:column;gap:4px;min-width:0}
+.sal-fig .chip,.sal-meta .chip{align-self:flex-start;white-space:normal;line-height:1.3}
+.sal-meta a{overflow-wrap:anywhere}
+.sal-city{max-width:240px}
+.sal-empty{padding:14px 0 14px 14px;border-left:3px solid var(--accent)}
+@media (max-width:760px){.sal-row{grid-template-columns:1fr}}
