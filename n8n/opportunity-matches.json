@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## opportunity-matches\nKeeps only the opportunities this student is **eligible** for (database rules, no AI), then the course model **ranks** the best ones with *why you qualify* and *what you're missing*. Saves the list to `opportunity_matches`, logs `ai_runs`, replies to the website. Free: top 5. Pro/Premium: top 8.\n\n**After import:**\n1. **Auth check** → choose `cc-auth-and-limits` from the list.\n2. **Course model** → `CC Model`. **Get eligible** and **Save matches** → `CC Supabase service`.\n3. Needs `supabase/07_matches_and_emails.sql` to have been run.\n4. Settings → Error workflow → `cc-error-handler` (once it exists).",
+        "content": "## opportunity-matches\nKeeps only the opportunities this student is **eligible** for (database rules, no AI), then the course model **ranks** the best ones with *why you qualify* and *what you're missing*. Saves the list to `opportunity_matches`, logs `ai_runs`, replies to the website. Free: top 7. Pro/Premium: top 10.\n\n**After import:**\n1. **Auth check** → choose `cc-auth-and-limits` from the list.\n2. **Course model** → `CC Model`. **Get eligible** and **Save matches** → `CC Supabase service`.\n3. Needs `supabase/07_matches_and_emails.sql` to have been run.\n4. Settings → Error workflow → `cc-error-handler` (once it exists).",
         "height": 300,
         "width": 640,
         "color": 4
@@ -67,7 +67,7 @@
             {
               "id": "78ae085e-7fcf-40b0-a304-20981a2191eb",
               "name": "max_candidates",
-              "value": 15,
+              "value": 25,
               "type": "number"
             },
             {
@@ -505,49 +505,19 @@
     },
     {
       "parameters": {
-        "text": "={{ $('Build prompt').first().json.text }}",
-        "schemaType": "manual",
-        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"matches\": {\n      \"type\": \"array\",\n      \"description\": \"Exactly the number of opportunities asked for, best fit first\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"candidate\": {\n            \"type\": \"integer\",\n            \"description\": \"The opportunity's number from the list\"\n          },\n          \"fit_score\": {\n            \"type\": \"integer\",\n            \"description\": \"0 to 100\"\n          },\n          \"why_you_qualify\": {\n            \"type\": \"string\",\n            \"description\": \"1-2 sentences, at most 35 words, specific to this student\"\n          },\n          \"what_you_are_missing\": {\n            \"type\": \"string\",\n            \"description\": \"One concrete gap, at most 20 words, or empty\"\n          }\n        },\n        \"required\": [\n          \"candidate\",\n          \"fit_score\",\n          \"why_you_qualify\",\n          \"what_you_are_missing\"\n        ]\n      }\n    }\n  },\n  \"required\": [\n    \"matches\"\n  ]\n}",
-        "options": {
-          "systemPromptTemplate": "={{ $('AI settings').first().json.system_prompt }}"
-        }
+        "jsCode": "// Reads the model's JSON reply and passes its token counts on, so they can be logged.\nconst r = $input.first().json;\nconst msg = (r.output || []).find(o => o.type === 'message') || (r.output || [])[0] || {};\nconst text = ((msg.content || []).find(c => c.type === 'output_text') || (msg.content || [])[0] || {}).text || '';\nconst start = text.indexOf('{'), end = text.lastIndexOf('}');\nif (start < 0 || end <= start) throw new Error('The model did not reply with JSON');\nlet output;\ntry { output = JSON.parse(text.slice(start, end + 1)); } catch (e) { throw new Error('The model reply was not valid JSON'); }\nreturn [{ json: { output, usage: { input_tokens: Number(r.usage?.input_tokens) || 0, output_tokens: Number(r.usage?.output_tokens) || 0 } } }];"
       },
       "id": "933f3964-0c39-4b2c-a3c8-2352065ef763",
       "name": "AI rank",
       "notesInFlow": true,
-      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
-      "typeVersion": 1,
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
       "position": [
-        4752,
+        4872,
         2224
       ],
       "onError": "continueErrorOutput",
-      "notes": "Course model ranks the opportunities with why you qualify and what you're missing"
-    },
-    {
-      "parameters": {
-        "model": "={{ $('AI settings').first().json.model_name }}",
-        "options": {
-          "timeout": 25000,
-          "maxRetries": 0
-        }
-      },
-      "id": "0faca442-f078-4424-95a8-49ea064a0a0e",
-      "name": "Course model",
-      "notesInFlow": true,
-      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
-      "typeVersion": 1.1,
-      "position": [
-        4896,
-        2544
-      ],
-      "credentials": {
-        "openAiApi": {
-          "id": "9xpaFr3wMlKqHVLu",
-          "name": "CC Model"
-        }
-      },
-      "notes": "The course model via CC Model; name comes from AI settings"
+      "notes": "Reads the JSON reply and its tokens; invalid JSON goes to the error output"
     },
     {
       "parameters": {
@@ -613,24 +583,19 @@
     },
     {
       "parameters": {
-        "text": "={{ $('Build prompt').first().json.text }}",
-        "schemaType": "manual",
-        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"matches\": {\n      \"type\": \"array\",\n      \"description\": \"Exactly the number of opportunities asked for, best fit first\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"candidate\": {\n            \"type\": \"integer\",\n            \"description\": \"The opportunity's number from the list\"\n          },\n          \"fit_score\": {\n            \"type\": \"integer\",\n            \"description\": \"0 to 100\"\n          },\n          \"why_you_qualify\": {\n            \"type\": \"string\",\n            \"description\": \"1-2 sentences, at most 35 words, specific to this student\"\n          },\n          \"what_you_are_missing\": {\n            \"type\": \"string\",\n            \"description\": \"One concrete gap, at most 20 words, or empty\"\n          }\n        },\n        \"required\": [\n          \"candidate\",\n          \"fit_score\",\n          \"why_you_qualify\",\n          \"what_you_are_missing\"\n        ]\n      }\n    }\n  },\n  \"required\": [\n    \"matches\"\n  ]\n}",
-        "options": {
-          "systemPromptTemplate": "={{ $('AI settings').first().json.system_prompt }}"
-        }
+        "jsCode": "// Reads the model's JSON reply and passes its token counts on, so they can be logged.\nconst r = $input.first().json;\nconst msg = (r.output || []).find(o => o.type === 'message') || (r.output || [])[0] || {};\nconst text = ((msg.content || []).find(c => c.type === 'output_text') || (msg.content || [])[0] || {}).text || '';\nconst start = text.indexOf('{'), end = text.lastIndexOf('}');\nif (start < 0 || end <= start) throw new Error('The model did not reply with JSON');\nlet output;\ntry { output = JSON.parse(text.slice(start, end + 1)); } catch (e) { throw new Error('The model reply was not valid JSON'); }\nreturn [{ json: { output, usage: { input_tokens: Number(r.usage?.input_tokens) || 0, output_tokens: Number(r.usage?.output_tokens) || 0 } } }];"
       },
       "id": "e3934b50-7227-4a38-a5fe-509727c6a07a",
       "name": "AI rank (retry)",
       "notesInFlow": true,
-      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
-      "typeVersion": 1,
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
       "position": [
-        5200,
+        5320,
         2416
       ],
       "onError": "continueErrorOutput",
-      "notes": "Second and last attempt if the first failed or was invalid"
+      "notes": "Reads the JSON reply and its tokens; invalid JSON goes to the error output"
     },
     {
       "parameters": {
@@ -786,6 +751,22 @@
             {
               "fieldId": "status",
               "fieldValue": "success"
+            },
+            {
+              "fieldId": "input_tokens",
+              "fieldValue": "={{ ['Ask the model', 'Ask the model (retry)'].reduce((t, n) => t + (($(n).isExecuted && Number($(n).first().json.usage?.input_tokens)) || 0), 0) || null }}"
+            },
+            {
+              "fieldId": "output_tokens",
+              "fieldValue": "={{ ['Ask the model', 'Ask the model (retry)'].reduce((t, n) => t + (($(n).isExecuted && Number($(n).first().json.usage?.output_tokens)) || 0), 0) || null }}"
+            },
+            {
+              "fieldId": "cost_usd",
+              "fieldValue": "={{ (['Ask the model', 'Ask the model (retry)'].reduce((t, n) => t + (($(n).isExecuted && Number($(n).first().json.usage?.input_tokens)) || 0), 0)) ? Number(((['Ask the model', 'Ask the model (retry)'].reduce((t, n) => t + (($(n).isExecuted && Number($(n).first().json.usage?.input_tokens)) || 0), 0) * 0.15 + ['Ask the model', 'Ask the model (retry)'].reduce((t, n) => t + (($(n).isExecuted && Number($(n).first().json.usage?.output_tokens)) || 0), 0) * 0.6) / 1e6).toFixed(6)) : null }}"
+            },
+            {
+              "fieldId": "cost_pkr",
+              "fieldValue": "={{ (['Ask the model', 'Ask the model (retry)'].reduce((t, n) => t + (($(n).isExecuted && Number($(n).first().json.usage?.input_tokens)) || 0), 0)) ? Number(((['Ask the model', 'Ask the model (retry)'].reduce((t, n) => t + (($(n).isExecuted && Number($(n).first().json.usage?.input_tokens)) || 0), 0) * 0.15 + ['Ask the model', 'Ask the model (retry)'].reduce((t, n) => t + (($(n).isExecuted && Number($(n).first().json.usage?.output_tokens)) || 0), 0) * 0.6) / 1e6 * 280).toFixed(2)) : null }}"
             }
           ]
         }
@@ -900,6 +881,22 @@
             {
               "fieldId": "error_message",
               "fieldValue": "={{ $json.error_message }}"
+            },
+            {
+              "fieldId": "input_tokens",
+              "fieldValue": "={{ ['Ask the model', 'Ask the model (retry)'].reduce((t, n) => t + (($(n).isExecuted && Number($(n).first().json.usage?.input_tokens)) || 0), 0) || null }}"
+            },
+            {
+              "fieldId": "output_tokens",
+              "fieldValue": "={{ ['Ask the model', 'Ask the model (retry)'].reduce((t, n) => t + (($(n).isExecuted && Number($(n).first().json.usage?.output_tokens)) || 0), 0) || null }}"
+            },
+            {
+              "fieldId": "cost_usd",
+              "fieldValue": "={{ (['Ask the model', 'Ask the model (retry)'].reduce((t, n) => t + (($(n).isExecuted && Number($(n).first().json.usage?.input_tokens)) || 0), 0)) ? Number(((['Ask the model', 'Ask the model (retry)'].reduce((t, n) => t + (($(n).isExecuted && Number($(n).first().json.usage?.input_tokens)) || 0), 0) * 0.15 + ['Ask the model', 'Ask the model (retry)'].reduce((t, n) => t + (($(n).isExecuted && Number($(n).first().json.usage?.output_tokens)) || 0), 0) * 0.6) / 1e6).toFixed(6)) : null }}"
+            },
+            {
+              "fieldId": "cost_pkr",
+              "fieldValue": "={{ (['Ask the model', 'Ask the model (retry)'].reduce((t, n) => t + (($(n).isExecuted && Number($(n).first().json.usage?.input_tokens)) || 0), 0)) ? Number(((['Ask the model', 'Ask the model (retry)'].reduce((t, n) => t + (($(n).isExecuted && Number($(n).first().json.usage?.input_tokens)) || 0), 0) * 0.15 + ['Ask the model', 'Ask the model (retry)'].reduce((t, n) => t + (($(n).isExecuted && Number($(n).first().json.usage?.output_tokens)) || 0), 0) * 0.6) / 1e6 * 280).toFixed(2)) : null }}"
             }
           ]
         }
@@ -952,7 +949,7 @@
             {
               "id": "a8f45005-868c-4e44-a7ff-fd11e04db4de",
               "name": "pick_count",
-              "value": "={{ Math.min($('Auth check').first(0).json.plan === 'free' ? 5 : 8, $('Get eligible').all().filter(i => i.json.id).slice(0, $('AI settings').first().json.max_candidates).length) }}",
+              "value": "={{ Math.min($('Auth check').first(0).json.plan === 'free' ? 7 : 10, $('Get eligible').all().filter(i => i.json.id).slice(0, $('AI settings').first().json.max_candidates).length) }}",
               "type": "number"
             }
           ]
@@ -969,6 +966,88 @@
         2224
       ],
       "notes": "Works out how many opportunities to ask the AI to pick, so the message can say the number"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "qwen36-35b-a3b",
+          "mode": "list",
+          "cachedResultName": "QWEN36-35B-A3B"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "={{ $('Build prompt').first().json.text }}"
+            }
+          ]
+        },
+        "simplify": false,
+        "builtInTools": {},
+        "options": {
+          "instructions": "={{ $('AI settings').first().json.system_prompt }}\n\nReply with one JSON object only, no other text, that matches this JSON schema:\n{\n  \"type\": \"object\",\n  \"properties\": {\n    \"matches\": {\n      \"type\": \"array\",\n      \"description\": \"Exactly the number of opportunities asked for, best fit first\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"candidate\": {\n            \"type\": \"integer\",\n            \"description\": \"The opportunity's number from the list\"\n          },\n          \"fit_score\": {\n            \"type\": \"integer\",\n            \"description\": \"0 to 100\"\n          },\n          \"why_you_qualify\": {\n            \"type\": \"string\",\n            \"description\": \"1-2 sentences, at most 35 words, specific to this student\"\n          },\n          \"what_you_are_missing\": {\n            \"type\": \"string\",\n            \"description\": \"One concrete gap, at most 20 words, or empty\"\n          }\n        },\n        \"required\": [\n          \"candidate\",\n          \"fit_score\",\n          \"why_you_qualify\",\n          \"what_you_are_missing\"\n        ]\n      }\n    }\n  },\n  \"required\": [\n    \"matches\"\n  ]\n}",
+          "maxTokens": 3000,
+          "temperature": 0.2
+        }
+      },
+      "id": "8277944f-94c8-46ab-8835-0f9a887b338c",
+      "name": "Ask the model",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        4632,
+        2384
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "9xpaFr3wMlKqHVLu",
+          "name": "CC Model"
+        }
+      },
+      "onError": "continueErrorOutput",
+      "notesInFlow": true,
+      "notes": "Course model; Simplify Output off, so token counts come back"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "qwen36-35b-a3b",
+          "mode": "list",
+          "cachedResultName": "QWEN36-35B-A3B"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "={{ $('Build prompt').first().json.text }}"
+            }
+          ]
+        },
+        "simplify": false,
+        "builtInTools": {},
+        "options": {
+          "instructions": "={{ $('AI settings').first().json.system_prompt }}\n\nReply with one JSON object only, no other text, that matches this JSON schema:\n{\n  \"type\": \"object\",\n  \"properties\": {\n    \"matches\": {\n      \"type\": \"array\",\n      \"description\": \"Exactly the number of opportunities asked for, best fit first\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"candidate\": {\n            \"type\": \"integer\",\n            \"description\": \"The opportunity's number from the list\"\n          },\n          \"fit_score\": {\n            \"type\": \"integer\",\n            \"description\": \"0 to 100\"\n          },\n          \"why_you_qualify\": {\n            \"type\": \"string\",\n            \"description\": \"1-2 sentences, at most 35 words, specific to this student\"\n          },\n          \"what_you_are_missing\": {\n            \"type\": \"string\",\n            \"description\": \"One concrete gap, at most 20 words, or empty\"\n          }\n        },\n        \"required\": [\n          \"candidate\",\n          \"fit_score\",\n          \"why_you_qualify\",\n          \"what_you_are_missing\"\n        ]\n      }\n    }\n  },\n  \"required\": [\n    \"matches\"\n  ]\n}",
+          "maxTokens": 3000,
+          "temperature": 0.2
+        }
+      },
+      "id": "b318846c-d1bb-4965-92a5-6d212bfe4d65",
+      "name": "Ask the model (retry)",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        5080,
+        2576
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "9xpaFr3wMlKqHVLu",
+          "name": "CC Model"
+        }
+      },
+      "onError": "continueErrorOutput",
+      "notesInFlow": true,
+      "notes": "Course model; Simplify Output off, so token counts come back"
     }
   ],
   "pinData": {},
@@ -1147,7 +1226,7 @@
       "main": [
         [
           {
-            "node": "AI rank",
+            "node": "Ask the model",
             "type": "main",
             "index": 0
           }
@@ -1165,7 +1244,7 @@
         ],
         [
           {
-            "node": "AI rank (retry)",
+            "node": "Ask the model (retry)",
             "type": "main",
             "index": 0
           }
@@ -1183,7 +1262,7 @@
         ],
         [
           {
-            "node": "AI rank (retry)",
+            "node": "Ask the model (retry)",
             "type": "main",
             "index": 0
           }
@@ -1288,27 +1367,47 @@
         ]
       ]
     },
-    "Course model": {
-      "ai_languageModel": [
-        [
-          {
-            "node": "AI rank",
-            "type": "ai_languageModel",
-            "index": 0
-          },
-          {
-            "node": "AI rank (retry)",
-            "type": "ai_languageModel",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Count candidates": {
       "main": [
         [
           {
             "node": "Build prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask the model": {
+      "main": [
+        [
+          {
+            "node": "AI rank",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ask the model (retry)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask the model (retry)": {
+      "main": [
+        [
+          {
+            "node": "AI rank (retry)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Failure details",
             "type": "main",
             "index": 0
           }
