@@ -42,6 +42,24 @@ Started from the 8 Dec version (no Code nodes, feedback quotes the student). Sti
 The reply to the page is unchanged: `{ok, score, feedback, rubric_scores, band, summary, done}`. The page reads
 the report from `interview_sessions.report` after the last answer.
 
+### Consulting case parts (`15_consulting_case_presets.sql`)
+
+When the session's preset has `rubric = case`:
+- **Scoring:** answers are scored on the **case rubric**: structure, maths, business_sense and synthesis, 1 to 5
+  each. The total out of 20 becomes the score out of 10, as today. `rubric_scores` uses those four keys.
+- **Grader notes:**
+  - The workflow finds the part being answered: the preset question whose text, and exhibit, are in the question
+    sent.
+  - It reads that part's notes from `interview_preset_question_notes` with the service key (students can't read
+    them) and gives them to the raters.
+  - The raters judge against the notes and are told never to quote or reveal them. Only that part's notes are
+    sent.
+- **Behaviours for the report** come from the rubric itself, not a separate rating. A combined score of 4 to 5 is
+  strong, 3 is some, and 1 to 2 is not shown. They are saved in `framework_scores` with the preset's names
+  (Structure, Maths, Business sense, Synthesis).
+- **In the report,** each answer's question is shown without its exhibit.
+- Tests K1 to K4.
+
 ### The report (`interview_sessions.report`, version 1)
 
 ```json
@@ -167,7 +185,7 @@ Run on a **real n8n (2.49.8)** with the workflow imported as-is, against a fake 
 copy is `supabase_url` and the two credentials pointing at the fakes; `cc-auth-and-limits` was the repo copy
 with its Check token URL pointed at the fake. Re-run on 8 Dec after the Code nodes were replaced.
 
-**30 / 30 passed** (9 Dec, with the 3-rater version).
+**34 / 34 passed** (9 Dec, with the 3-rater version and consulting cases).
 
 | # | Case | Expected | Result | What we saw |
 |---|---|---|---|---|
@@ -201,6 +219,10 @@ with its Check token URL pointed at the fake. Re-run on 8 Dec after the Code nod
 | R4 | Many fillers (um, uh): fluency off vs on | Off: no reminder anywhere, fillers only recorded in delivery. On: one constructive reminder added to the feedback (never a count) | ✅ Pass | off: ' think, uh,". Next time add a specific result with a number.'; on: '...number. Try pausing for a second instead of saying “umm” while you think. A short pause sounds more confident.'; fillers recorded 6 |
 | R5 | Raters are told not to judge fillers or pace | System prompt says never comment on filler words, pauses, pace or accent | ✅ Pass | rule 10 of the system prompt |
 | R6 | No seconds_taken sent | Graded; words per minute and within time are null (not Infinity) | ✅ Pass | delivery {'words': 18, 'seconds_used': None, 'wpm': None, 'within_time': None, 'seconds_per_answer': 120, 'fillers': 0, 'fillers_per_100_words': 0, 'disagreement': False, 'raters': 3} |
+| K1 | Case part (McKinsey, rubric case) | Scored on structure, maths, business_sense, synthesis (median per key, score out of 10 = median of raters 6.5, 6.0, 7.0); the part's grader notes (only this part's) are in the prompt | ✅ Pass | rubric {'structure': 4, 'maths': 3, 'business_sense': 3, 'synthesis': 2}, score 6.5; notes for this part only: True |
+| K2 | Case behaviours come from the rubric (no separate rating) | framework_scores: structure strong (median 4), maths some (3), business_sense some (3), synthesis not shown (2) | ✅ Pass | {'structure': 'strong', 'maths': 'some', 'business_sense': 'some', 'synthesis': 'not_shown'} |
+| K3 | Grader notes never reach the student | The feedback sent back doesn't contain the notes | ✅ Pass | You were clear when you said "One percent of two million". Next time add a specific result with a number. |
+| K4 | Report after the last case part | Behaviours are the 4 case criteria with their names; each answer's question is shown without the exhibit | ✅ Pass | behaviours [('Structure', 'strong'), ('Maths', 'some'), ('Business sense', 'some'), ('Synthesis', 'not_shown')]; Q1 shown as 'Will SunPak make a profit in year one, and how much?' |
 
 Bugs found and fixed during testing:
 - If the first AI call failed outright, the retry's prompt referred to a step that hadn't run, so the retry

@@ -2,6 +2,16 @@
 
 ## What changed on 9 Dec (re-import this file): Eliza's brief "Voice interview changes"
 
+**Consulting case presets** (`15_consulting_case_presets.sql`, McKinsey, BCG, Bain, Deloitte, PwC, EY, KPMG):
+when the preset's `rubric` is `case`, the workflow picks **one** `case_key` from the preset's bank, preferring a
+case the student hasn't had, and returns that case's parts in `position` order. Each part comes back as
+`"<exhibit>\n\n<question>"`. Bara reads all of it, so the facts and figures come first, and the page shows the
+exhibit as a paragraph above the question. `question_count` is the number of parts and the time per part is the
+preset's (240 s). Tests C1 and C2.
+
+Also fixed (found while testing cases): when a student had several recent answers, the preset steps ran once per
+answer and the questions came back repeated. They now run once per request.
+
 Started from the published version: native nodes only, and the guessed track is saved. Then:
 1. **Limit check first, on `interview-voice`** (plan_limits: Free 0, Pro 0, Premium 5). The check runs in
    cc-auth-and-limits before anything else. At the limit, the reply is `limit_reached` and no session is created.
@@ -121,7 +131,7 @@ The webhook allows both site addresses, as usual.
 ## Test results
 
 Run in a real local n8n (2.49.8), with the repo's `cc-auth-and-limits` and `interview-grading` imported, against a fake
-Supabase. Full table: `n8n/tests/interview-questions/results.md` (**24 of 24 passed**, and again on 3 more runs because picking is random; re-run 24 of 24 on 8 Dec after the track_key fix; **32 of 32 on 9 Dec** with the voice limit and company rounds, cases 4 to 4c and P1 to P8).
+Supabase. Full table: `n8n/tests/interview-questions/results.md` (**24 of 24 passed**, and again on 3 more runs because picking is random; re-run 24 of 24 on 8 Dec after the track_key fix; **32 of 32 on 9 Dec** with the voice limit and company rounds, cases 4 to 4c and P1 to P8; **34 of 34** with consulting cases C1 and C2).
 
 Deploy guide §5 list:
 

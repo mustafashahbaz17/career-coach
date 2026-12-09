@@ -5,7 +5,8 @@ import json, time, urllib.request
 N8N = "http://127.0.0.1:5678/webhook/interview-grading"
 MOCK = "http://127.0.0.1:8099"
 PREM, FREE, PREM2 = "11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222", "33333333-3333-4333-8333-333333333333"
-S1, S2, S3, S4, S5, S6, S7, S8 = ["aaaaaaaa-0000-4000-8000-00000000000%d" % i for i in range(1, 9)]
+S1, S2, S3, S4, S5, S6, S7, S8, S9 = ["aaaaaaaa-0000-4000-8000-00000000000%d" % i for i in range(1, 10)]
+MCK = "bbbbbbbb-0000-4000-8000-000000000004"
 RECKITT = "bbbbbbbb-0000-4000-8000-000000000001"
 
 def req(url, data=None, method=None, headers=None):
@@ -26,7 +27,8 @@ def seed():
     req(MOCK + "/_reset", {})
     sess = lambda i, u, n, role, **kw: {"id": i, "user_id": u, "role_title": role, "status": "in_progress", "question_count": n, "seconds_per_answer": 120, "summary": None, "overall_score": None, "preset_id": None, "fluency_feedback": True, **kw}
     setm(interview_sessions=[sess(S1, PREM, 3, "Sample Marketing MT"), sess(S2, PREM2, 2, "Sample Finance MT"), sess(S3, PREM, 2, "Sample Ops MT"), sess(S4, PREM, 3, "Sample Audit Associate"), sess(S5, PREM, 3, "Sample Events Coordinator"),
-                             sess(S6, PREM, 2, "Management Trainee (RMT) at Reckitt", preset_id=RECKITT), sess(S7, PREM, 2, "Sample Analyst", fluency_feedback=False), sess(S8, PREM, 2, "Sample Analyst")],
+                             sess(S6, PREM, 2, "Management Trainee (RMT) at Reckitt", preset_id=RECKITT), sess(S7, PREM, 2, "Sample Analyst", fluency_feedback=False), sess(S8, PREM, 2, "Sample Analyst"),
+                             sess(S9, PREM, 2, "Business Analyst at McKinsey", preset_id=MCK, seconds_per_answer=240)],
          profiles=[{"id": PREM, "plan": "premium", "gender": "female", "nationality": "pakistani", "birth_year": 2003, "full_name": "Sample Student"},
                    {"id": FREE, "plan": "free"}, {"id": PREM2, "plan": "premium"}])
 
@@ -198,6 +200,22 @@ c, r = call({"action": "answer", "session_id": S8, "question_index": 1, "questio
 row = [a for a in state()["interview_answers"] if a["session_id"] == S8 and a["question_index"] == 1][0]
 rec("R6", "No seconds_taken sent", "Graded; words per minute and within time are null (not Infinity)", r.get("ok") is True and row["delivery"]["wpm"] is None and row["delivery"]["within_time"] is None and row["seconds_taken"] is None,
     f"delivery {row['delivery']}")
+
+# ---- Consulting case parts (15_consulting_case_presets.sql)
+CASE_Q = "SunPak targets 2 million households and expects to sell to 1 percent of them in year one.\n\nWill SunPak make a profit in year one, and how much?"
+c, r = call(ans(S9, 0, CASE_Q, "One percent of two million is twenty thousand packages, so revenue is eighteen billion and profit about one point one billion.", 150))
+st = state(); row = [a for a in st["interview_answers"] if a["session_id"] == S9][0]; cp = (st.get("_case_prompts") or [""])[-1]
+rec("K1", "Case part (McKinsey, rubric case)", "Scored on structure, maths, business_sense, synthesis (median per key, score out of 10 = median of raters 6.5, 6.0, 7.0); the part's grader notes (only this part's) are in the prompt",
+    r.get("ok") is True and set(r["rubric_scores"]) == {"structure", "maths", "business_sense", "synthesis"} and r["score"] == 6.5 and "SECRET-NOTES" in cp and "OTHER-PART-NOTES" not in cp and "Use the case rubric" in cp,
+    f"rubric {r.get('rubric_scores')}, score {r.get('score')}; notes for this part only: {'SECRET-NOTES' in cp and 'OTHER-PART-NOTES' not in cp}")
+rec("K2", "Case behaviours come from the rubric (no separate rating)", "framework_scores: structure strong (median 4), maths some (3), business_sense some (3), synthesis not shown (2)",
+    row["framework_scores"] == {"structure": "strong", "maths": "some", "business_sense": "some", "synthesis": "not_shown"}, f"{row['framework_scores']}")
+rec("K3", "Grader notes never reach the student", "The feedback sent back doesn't contain the notes", "SECRET-NOTES" not in r.get("feedback", "") and "18 billion" not in r.get("feedback", ""), r.get("feedback", "")[:120])
+c, r = call(ans(S9, 1, "Our client, SunPak, installs solar panels for businesses in Lahore.\n\nWhat would you want to look at?", "I would look at the market, the customers, competitors and whether SunPak can deliver.", 200))
+s9 = next(x for x in state()["interview_sessions"] if x["id"] == S9); rep = s9.get("report") or {}
+rec("K4", "Report after the last case part", "Behaviours are the 4 case criteria with their names; each answer's question is shown without the exhibit",
+    [b["name"] for b in rep.get("behaviours", [])] == ["Structure", "Maths", "Business sense", "Synthesis"] and rep["answers"][0]["question"] == "Will SunPak make a profit in year one, and how much?",
+    f"behaviours {[(b['name'], b['rating']) for b in rep.get('behaviours', [])]}; Q1 shown as '{rep['answers'][0]['question'] if rep.get('answers') else ''}'")
 
 passed = sum(1 for x in results if x[3].startswith("✅"))
 with open("results.md", "w") as f:

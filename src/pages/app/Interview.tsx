@@ -32,7 +32,7 @@ import { useAllowance, allowanceText } from '../../lib/useAllowance'
 type Rubric = Record<string, number>
 type Summary = { overall_score: number; strengths: string[]; improve: string[]; next_steps: string[] }
 type StartReply = { session_id: string; questions: string[]; seconds_per_answer?: number }
-type Preset = { id: string; company: string; programme: string; round_label: string; question_count: number; seconds_per_answer: number; status: string }
+type Preset = { id: string; company: string; programme: string; round_label: string; question_count: number; seconds_per_answer: number; status: string; rubric?: string | null }
 type AnswerReply = { score: number; feedback: string; rubric_scores?: Rubric; band?: string; summary: Summary | null; done: boolean }
 type Past = { id: string; role_title: string | null; status: string; question_count: number; overall_score: number | null; summary: Summary | null; report: unknown; started_at: string }
 type PastAnswer = { question_index: number; question: string; answer_text: string | null; score: number | null; feedback: string | null }
@@ -52,7 +52,7 @@ export default function Interview() {
       </div>
       <PremiumGate what="Interview practice" points={[
         'Practise out loud: Bara reads each question and listens to your answer',
-        'Company rounds (Unilever, Reckitt, P&G, Nestlé, BAT) or any role you choose',
+        'Company rounds (Unilever, Reckitt, P&G, Nestlé, BAT), consulting case interviews, or any role',
         'Feedback on every answer from three AI raters, plus your pace and timing',
         'A report at the end that you can download as a PDF',
       ]}>
@@ -113,7 +113,7 @@ function Simulator() {
       supabase.from('career_tracks').select('key, name').order('name'),
       supabase.from('interview_sessions').select('id, role_title, status, question_count, overall_score, summary, report, started_at').order('started_at', { ascending: false }).limit(10),
       // No status filter: the database decides (students get live presets, admins also get drafts)
-      supabase.from('interview_presets').select('id, company, programme, round_label, question_count, seconds_per_answer, status').order('company').order('question_count'),
+      supabase.from('interview_presets').select('id, company, programme, round_label, question_count, seconds_per_answer, status, rubric').order('company').order('question_count'),
     ])
     if (a.data) setApps(a.data as typeof apps)
     if (t.data) setTracks(t.data as typeof tracks)
@@ -290,11 +290,11 @@ function Simulator() {
       <div className="stack-m">
         <section className="card stack-m iv-run" aria-live="polite">
           <div className="row between" style={{ flexWrap: 'wrap', gap: 8 }}>
-            <span className="small muted">Question {q.index + 1} of {total}</span>
+            <span className="small muted">{preset?.rubric === 'case' ? 'Part' : 'Question'} {q.index + 1} of {total}</span>
             <span className={`iv-timer num${urgent ? ' urgent' : ''}`} role="timer" aria-label={`${left} seconds left`}>{result ? 'Done' : review ? 'Stopped' : mm}</span>
           </div>
           <div className="iv-progress" aria-hidden="true"><i style={{ width: `${(100 * (q.index + (result ? 1 : 0))) / total}%` }} /></div>
-          <h3 className="iv-q">{q.text}</h3>
+          <QuestionText text={q.text} />
           {!result ? (
             <VoiceAnswer
               voice={voice} review={review} busy={busy} answer={answer} setAnswer={setAnswer}
@@ -335,7 +335,14 @@ function Simulator() {
         <label className="field"><span className="label">Company</span>
           <select className="inp" value={company} onChange={(e) => { setCompany(e.target.value); setPresetId(''); setSetupError('') }}>
             <option value="">Any role (you choose the role)</option>
-            {[...new Set(presets.map((p) => p.company))].map((c) => <option key={c} value={c}>{c}</option>)}
+            {[
+              ['Company interviews', presets.filter((p) => p.rubric !== 'case')],
+              ['Consulting: case interviews', presets.filter((p) => p.rubric === 'case')],
+            ].map(([label, list]) => (list as Preset[]).length > 0 && (
+              <optgroup key={label as string} label={label as string}>
+                {[...new Set((list as Preset[]).map((p) => p.company))].map((c) => <option key={c} value={c}>{c}</option>)}
+              </optgroup>
+            ))}
           </select>
         </label>
         {company ? (
@@ -348,11 +355,16 @@ function Simulator() {
                 ))}
               </select>
             </label>
-            {preset && (
+            {preset && (preset.rubric === 'case' ? (
+              <p className="small muted" style={{ margin: 0 }}>
+                {preset.programme}. One business case in {preset.question_count} parts, up to {Math.round(preset.seconds_per_answer / 60 * 10) / 10} minutes each.
+                Bara reads the facts and figures for each part first, so keep a pen and paper ready. On the first part, take a moment to plan your structure before you start.
+              </p>
+            ) : (
               <p className="small muted" style={{ margin: 0 }}>
                 {preset.programme}. {preset.question_count} questions, {Math.round(preset.seconds_per_answer / 60 * 10) / 10} minutes per answer, as in this round.
               </p>
-            )}
+            ))}
           </>
         ) : (
           <>
@@ -414,6 +426,18 @@ function Simulator() {
         </div>
         <PastSessions past={past} />
       </aside>
+    </div>
+  )
+}
+
+// A case part arrives as "<exhibit>\n\n<question>": the facts are shown as a paragraph, the question as the heading
+function QuestionText({ text }: { text: string }) {
+  const parts = text.split('\n\n')
+  const question = parts.pop() || text
+  return (
+    <div className="stack-s">
+      {parts.length > 0 && <p className="iv-exhibit">{parts.join('\n\n')}</p>}
+      <h3 className="iv-q">{question}</h3>
     </div>
   )
 }

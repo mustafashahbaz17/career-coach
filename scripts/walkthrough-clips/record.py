@@ -57,6 +57,7 @@ PRESETS = [
     {"id": "p-reckitt-video", "company": "Reckitt", "programme": "Management Trainee (RMT)", "round_label": "Video interview", "question_count": 3, "seconds_per_answer": 120, "status": "live"},
     {"id": "p-reckitt-final", "company": "Reckitt", "programme": "Management Trainee (RMT)", "round_label": "Final interview", "question_count": 5, "seconds_per_answer": 180, "status": "live"},
     {"id": "p-unilever-video", "company": "Unilever", "programme": "Future Leaders Programme (UFLP)", "round_label": "Digital interview", "question_count": 4, "seconds_per_answer": 120, "status": "draft"},
+    {"id": "p-mckinsey-case", "company": "McKinsey", "programme": "Business Analyst", "round_label": "Case interview", "question_count": 5, "seconds_per_answer": 240, "status": "live", "rubric": "case"},
 ]
 SAMPLE_REPORT = {
     "version": 1, "band": "Nearly there", "overall_score": 7.5,
@@ -196,6 +197,11 @@ async def n8n(route, req):
         DB["interview_sessions"] = [x for x in DB.setdefault("interview_sessions", []) if x.get("id") != "sess-demo"] + [{
             "id": "sess-demo", "user_id": UID, "role_title": b.get("role_title"), "status": "in_progress", "question_count": 3, "overall_score": None,
             "summary": None, "report": None, "preset_id": b.get("preset_id"), "fluency_feedback": b.get("fluency_feedback", True), "started_at": "2026-12-09T09:00:00Z"}]
+        if b.get("preset_id") == "p-mckinsey-case":  # a case: each part is "<exhibit>\n\n<question>"
+            return await ok({"seconds_per_answer": 240, "session_id": "sess-demo", "questions": [
+                "Our client, SunPak, is a Lahore company that installs solar panels for businesses. It is thinking about a home solar package.\n\nWhat would you want to look at to decide whether SunPak should launch this package?",
+                "SunPak surveyed 1,000 households. 40 percent are interested.\n\nWhat does this survey tell you?",
+                "SunPak targets 2 million households and expects to sell to 1 percent of them.\n\nWill SunPak make a profit in year one?"]})
         return await ok({"seconds_per_answer": b.get("seconds_per_answer"), "session_id": "sess-demo", "questions": ["Tell me about a campaign or event you organised.", "Why do you want to work in brand management?", "Describe a time you had to meet a tight deadline."]})
     if path == "interview-grading":
         if b.get("action") == "abandon": return await ok({})

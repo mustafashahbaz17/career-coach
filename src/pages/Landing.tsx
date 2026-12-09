@@ -34,7 +34,7 @@ const FEATURES: Feature[] = [
   },
   {
     id: 'interview', title: 'Voice interview practice', premium: true,
-    text: 'Pick a company round (Unilever, Reckitt, P&G, Nestlé or BAT) or any role. Bara reads each question aloud and you answer out loud, then check the words before they’re scored. Three AI raters score each answer, and the feedback quotes your own words. At the end you get a report on each behaviour the company looks for, your pace and timing, which you can download as a PDF.',
+    text: 'Pick a company round (Unilever, Reckitt, P&G, Nestlé or BAT), a consulting case interview (McKinsey, BCG, Bain, Deloitte, PwC, EY or KPMG) or any role. Bara reads each question aloud and you answer out loud, then check the words before they’re scored. Three AI raters score each answer, and the feedback quotes your own words. At the end you get a report on each behaviour the company looks for, your pace and timing, which you can download as a PDF.',
   },
   {
     id: 'coach', title: 'Coach chat',

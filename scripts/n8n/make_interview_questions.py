@@ -209,22 +209,34 @@ GENERAL_BANK = json.dumps([b["q"] for b in BANK if b["track"] == "general"], ens
 RECENT = "$('Recent questions').all().map(i => i.json.question).filter(Boolean)"
 PQ = "$('Get preset questions').all().map(i => i.json).filter(q => q && q.text)"
 UNSEEN_FIRST = ".sort(() => Math.random() - 0.5).sort((a, b) => (" + RECENT + ".includes(a) ? 1 : 0) - (" + RECENT + ".includes(b) ? 1 : 0))"
+# Consulting case presets (15_consulting_case_presets.sql): one case, all its parts in order, exhibit read first
+IS_CASE = "(" + GP + ".rubric === 'case')"
+CK = "$('Pick case').first().json.case_key"
+PARTS = PQ + ".filter(q => q.case_key && q.case_key === " + CK + ").sort((a, b) => a.position - b.position)"
+# What Bara reads and the page shows: the exhibit, a blank line, then the question
+PART_TEXT = ".map(q => q.exhibit ? q.exhibit + '\\n\\n' + q.text : q.text)"
 nodes += [
     if_node("Has preset?", "={{ !!" + CI + ".preset_id }}", "true", [2176, 420]),
     http("Get preset", [2400, 300], "GET", "interview_presets", query=[("id", "=eq.{{ " + CI + ".preset_id }}"),
-         ("select", "id,company,programme,round_label,question_count,seconds_per_answer,status")], always=True, note="The company round (service key: drafts too)"),
+         ("select", "id,company,programme,round_label,question_count,seconds_per_answer,status,rubric")], always=True, note="The company round (service key: drafts too)"),
     http("Get preset questions", [2624, 300], "GET", "interview_preset_questions", query=[("preset_id", "=eq.{{ " + CI + ".preset_id }}"),
-         ("select", "text,position,fixed"), ("order", "position.asc")], always=True, note="Its questions"),
+         ("select", "text,position,fixed,case_key,exhibit"), ("order", "position.asc")], always=True, note="Its questions (case parts have case_key and exhibit)"),
     http("Get admin", [2848, 300], "GET", "profiles", query=[("id", "=eq.{{ " + UID + " }}"), ("select", "is_admin")], always=True, note="Drafts are for admins only"),
     if_node("Preset ok?", "={{ !!" + GP + " && (" + GP + ".status === 'live' || $('Get admin').all().some(i => i.json?.is_admin === true)) }}", "true", [3072, 300]),
+    # A case preset: choose ONE case from its bank, preferring one the student hasn't had (none of its parts seen)
+    set_node("Pick case", [3184, 300], [
+        ("case_key", "={{ " + IS_CASE + " ? [...new Set(" + PQ + ".filter(q => q.case_key).map(q => q.case_key))].sort(() => Math.random() - 0.5)"
+         ".sort((a, b) => (" + PQ + ".some(q => q.case_key === a && " + RECENT + ".some(r => r.includes(q.text))) ? 1 : 0) - (" + PQ + ".some(q => q.case_key === b && " + RECENT + ".some(r => r.includes(q.text))) ? 1 : 0))[0] || null : null }}", "string"),
+    ], executeOnce=True),
     set_node("Preset session", [3296, 300], [
         ("role_title", "={{ (" + CI + ".role_title || (" + GP + ".programme + ' at ' + " + GP + ".company)).slice(0, 200) }}", "string"),
         ("track_key", "={{ null }}", "string"),
-        ("question_count", "={{ " + GP + ".question_count }}", "number"),
+        ("question_count", "={{ " + IS_CASE + " ? " + PARTS + ".length : " + GP + ".question_count }}", "number"),
         ("seconds_per_answer", "={{ " + GP + ".seconds_per_answer }}", "number"),
         ("preset_id", "={{ " + GP + ".id }}", "string"),
+        ("case_key", "={{ " + CK + " }}", "string"),
         # Fixed questions in position order, then the preset's others (unseen first), then general bank questions
-        ("questions", "={{ [...new Set([\n"
+        ("questions", "={{ " + IS_CASE + " ? " + PARTS + PART_TEXT + " : [...new Set([\n"
          "  ..." + PQ + ".filter(q => q.fixed).sort((a, b) => a.position - b.position).map(q => q.text),\n"
          "  ..." + PQ + ".filter(q => !q.fixed).map(q => q.text)" + UNSEEN_FIRST + ",\n"
          "  ..." + GENERAL_BANK + UNSEEN_FIRST + "\n"
@@ -244,7 +256,7 @@ nodes += [
         ("questions", "={{ $json.chosen.map(c => c.q) }}", "array"),
     ]),
     node("Session ready", "n8n-nodes-base.noOp", 1, [5424, 560], {}),
-    if_node("Picked ok?", "={{ $json.questions.length === $json.question_count && new Set($json.questions).size === $json.questions.length }}", "true", [5536, 720]),
+    if_node("Picked ok?", "={{ $json.questions.length > 0 && $json.questions.length === $json.question_count && new Set($json.questions).size === $json.questions.length }}", "true", [5536, 720]),
     http("Create session", [5648, 720], "POST", "interview_sessions", prefer="return=representation",
          body="={{ JSON.stringify({ user_id: " + UID + ", role_title: " + SR + ".role_title || null, track_key: " + SR + ".track_key || null, application_id: " + SR + ".preset_id ? null : " + CI + ".application_id, question_count: " + SR + ".question_count, seconds_per_answer: " + SR + ".seconds_per_answer, preset_id: " + SR + ".preset_id || null, fluency_feedback: " + CI + ".fluency_feedback, status: 'in_progress' }) }}",
          note="One session row, in_progress (preset_id, fluency_feedback)"),
@@ -272,7 +284,7 @@ connections = {
     "Recent questions": C("Has preset?", "Failure details"),
     "Has preset?": C("Get preset", "Prepare"),
     "Get preset": C("Get preset questions", "Failure details"), "Get preset questions": C("Get admin", "Failure details"),
-    "Get admin": C("Preset ok?", "Failure details"), "Preset ok?": C("Preset session", "Log bad_input"),
+    "Get admin": C("Preset ok?", "Failure details"), "Preset ok?": C("Pick case", "Log bad_input"), "Pick case": C("Preset session"),
     "Preset session": C("Session ready"), "Prepare": C("Question bank"), "Question bank": C("Split Out"),
     "Split Out": C("Tag"), "Tag": C(["Track pool", "General pool"]),
     "Combine": C("Any-role session"), "Any-role session": C("Session ready"), "Session ready": C("Picked ok?"), "Picked ok?": C("Create session", "Failure details"),
@@ -300,7 +312,8 @@ NOTES = {"Settings": "Supabase URL; model name for ai_runs", "Auth inputs": "Tok
          "Track pool": "The student's track (general when there's no track; Combine then takes 0)", "General pool": "The 20 general questions",
          "Both pools": "Track picks + general picks side by side", "Combine": "n from each pool, ordered by type",
          "Picked ok?": "Exactly question_count, no repeats?", "Has preset?": "A company round, or Any role?",
-         "Preset ok?": "Found, and live (or the student is an admin)?", "Preset session": "Fixed first, then the preset's others, then general bank",
+         "Preset ok?": "Found, and live (or the student is an admin)?", "Preset session": "Case: that case's parts in order. Otherwise fixed first, then the preset's others, then general bank",
+         "Pick case": "Case presets: one case, unseen first",
          "Any-role session": "The bank picks, as before", "Session ready": "Either way: what the session gets", "Failure details": "What went wrong, with the user id",
          "Reply 401": "not_signed_in", "Reply limit_reached": "Not Premium or used up", "Reply bad_input": "Bad request or not their application",
          "Reply ok": "session_id + questions", "Reply ai_unavailable": "Try again later"}
@@ -313,6 +326,11 @@ for pool in ["track", "general"]:
 for n in nodes:
     if n["type"] != "n8n-nodes-base.stickyNote" and "notes" not in n:
         n["notes"] = NOTES.get(n["name"], ""); n["notesInFlow"] = True
+
+# The preset branch runs once per request, however many recent answers came back from Recent questions
+for n in nodes:
+    if n["name"] in ("Has preset?", "Get preset", "Get preset questions", "Get admin", "Preset ok?"):
+        n["executeOnce"] = True
 
 wf = {"name": NAME, "nodes": nodes, "pinData": {}, "connections": connections, "active": False,
       "settings": {"executionOrder": "v1", "binaryMode": "separate", "timezone": "Asia/Karachi", "callerPolicy": "workflowsFromSameOwner"},

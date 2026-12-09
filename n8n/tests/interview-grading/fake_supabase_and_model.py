@@ -16,7 +16,19 @@ def fresh():
         "monthly_usage": [],
         "interview_sessions": [], "interview_answers": [], "ai_runs": [],
         # A company round in the shape of supabase/13_interview_presets.sql (framework of 3 behaviours)
-        "interview_presets": [{"id": "bbbbbbbb-0000-4000-8000-000000000001", "company": "Reckitt", "programme": "Management Trainee (RMT)", "round_label": "Video interview",
+        # A consulting case part (15_consulting_case_presets.sql) and its grader notes
+        "interview_preset_questions": [
+            {"id": "cccccccc-0000-4000-8000-000000000001", "preset_id": "bbbbbbbb-0000-4000-8000-000000000004", "case_key": "solar_packages", "position": 3,
+             "exhibit": "SunPak targets 2 million households and expects to sell to 1 percent of them in year one.", "text": "Will SunPak make a profit in year one, and how much?"},
+            {"id": "cccccccc-0000-4000-8000-000000000002", "preset_id": "bbbbbbbb-0000-4000-8000-000000000004", "case_key": "solar_packages", "position": 1,
+             "exhibit": "Our client, SunPak, installs solar panels for businesses in Lahore.", "text": "What would you want to look at?"}],
+        "interview_preset_question_notes": [
+            {"question_id": "cccccccc-0000-4000-8000-000000000001", "notes": "SECRET-NOTES: 20,000 packages, revenue Rs 18 billion, profit Rs 1.1 billion."},
+            {"question_id": "cccccccc-0000-4000-8000-000000000002", "notes": "OTHER-PART-NOTES: market, customer, competitors."}],
+        "interview_presets": [{"id": "bbbbbbbb-0000-4000-8000-000000000004", "company": "McKinsey", "programme": "Business Analyst", "round_label": "Case interview", "rubric": "case",
+                               "framework": [{"key": "structure", "name": "Structure", "meaning": "Breaks the problem into parts."}, {"key": "maths", "name": "Maths", "meaning": "Gets the numbers right."},
+                                             {"key": "business_sense", "name": "Business sense", "meaning": "Practical points."}, {"key": "synthesis", "name": "Synthesis", "meaning": "Answer first."}]},
+                              {"id": "bbbbbbbb-0000-4000-8000-000000000001", "company": "Reckitt", "programme": "Management Trainee (RMT)", "round_label": "Video interview",
                                "framework": [{"key": "own", "name": "Own", "meaning": "Make decisions."}, {"key": "care", "name": "Care", "meaning": "Listen and include."},
                                              {"key": "deliver", "name": "Deliver", "meaning": "Move at pace."}]}],
         "_prompts": [], "_model_mode": "ok", "_attempts": {},
@@ -66,6 +78,12 @@ def model_reply(body):
            "feedback": ("No answer was given. Next time start with one sentence about the situation." if empty else
                         f"You were clear when you said \"{quote}\". Next time add a specific result with a number."),
            "summary": {"headline": "Clear answers with real examples; add results to reach Ready.", "strengths": ["Clear and polite answers"], "improve": ["Add measurable results"], "next_steps": ["Practise two STAR stories"]} if last else None}
+    if "This is a CASE INTERVIEW part" in text:  # the case rubric: structure, maths, business_sense, synthesis
+        for k in ("relevance", "evidence", "communication"): out.pop(k)
+        sc = [(4, 4, 3, 2), (4, 3, 3, 2), (5, 2, 4, 3)][r3]
+        out.update({k: (1 if empty else v) for k, v in zip(("structure", "maths", "business_sense", "synthesis"), sc)})
+        out["framework"] = {}
+        DB.setdefault("_case_prompts", []).append(text)
     if mode == "garbage": return "I'm sorry, I can't grade this."
     if mode == "noquote":  # like the live model on 8 Dec: a quote is returned, but the feedback doesn't use it
         out["feedback"] = "You gave a clear answer with a specific result. Next time explain the actions you took in more detail."

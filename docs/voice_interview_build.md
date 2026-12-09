@@ -19,6 +19,15 @@ and `n8n/interview-grading.json`, with their guides.
    - **Round:** with a preset, the question count and time per answer are the preset's ("4 questions, 2 minutes
      per answer, as in this round"), so the 3/5/8 and minute buttons are hidden.
    - **"Any role"** works as before: role or tracker application, optional track, 3/5/8 questions, 1/2/3 minutes.
+   - **Consulting case interviews** (McKinsey, BCG, Bain, Deloitte, PwC, EY, KPMG) have their own group in the
+     company list, and the round is "Case interview".
+     - The setup explains: one business case in 5 parts, up to 4 minutes each, facts read first, pen and paper
+       ready, and take a moment to plan on the first part.
+     - In the interview, each part shows its facts and figures as a paragraph above the question, labelled
+       "Part 1 of 5".
+     - *"More room on the first part":* I read this as the 240 s per part plus the advice to plan first, not
+       extra seconds only on part 1, so every part keeps the same timing for words-per-minute and "within time".
+       Say if you want extra time on part 1.
    - **Fluency reminders** switch, on by default.
 3. **Before anything is created,** the site checks the microphone and loads the voice service. If either fails,
    the student sees the exact reason with **Try again**, and no session is created or counted. The reasons:
@@ -47,8 +56,9 @@ and `n8n/interview-grading.json`, with their guides.
 
 ## Tests
 
-- **Website** (`scripts/voice-test/test_voice.py`, built site + fake backend + stand-in voice SDK): **32 / 32**.
+- **Website** (`scripts/voice-test/test_voice.py`, built site + fake backend + stand-in voice SDK): **35 / 35**.
   - a full Reckitt round by voice;
+  - consulting cases: their own picker group, case wording, facts shown above the question and sent to Bara;
   - the picker, with drafts marked;
   - preset format hides the controls;
   - start sends `preset_id` and `fluency_feedback`;
@@ -65,9 +75,9 @@ and `n8n/interview-grading.json`, with their guides.
   - Free plan sees the gate;
   - reduced motion;
   - phone width.
-- **interview-questions** in a real local n8n: **32 / 32** (see its guide).
-- **interview-grading** in a real local n8n: **30 / 30** (see its guide), including R3b: the report has exactly the
-  keys the website's PDF reads.
+- **interview-questions** in a real local n8n: **34 / 34** (see its guide), including consulting cases.
+- **interview-grading** in a real local n8n: **34 / 34** (see its guide), including R3b: the report has exactly the
+  keys the website's PDF reads, and K1 to K4 for consulting cases (case rubric, grader notes never shown).
 - **Not tested live yet:**
   - **Real speech coming back as text.** In Mustafa's live try (9 Dec), the call connected and reached
     "Listening" in his Chrome. His own attempt hit the microphone error, most likely the site's microphone

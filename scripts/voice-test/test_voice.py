@@ -63,7 +63,7 @@ async def main():
         check("No Typing option anywhere", await p.locator("text=Typing").count() == 0)
         check("SDK not loaded before Start", not await p.evaluate("!!window.VoiceAgentSDK"))
         opts = await p.locator("label:has-text('Company') select option").all_inner_texts()
-        check("Company picker: Any role first, then each company once", opts[0].startswith("Any role") and opts[1:] == ["Reckitt", "Unilever"], opts)
+        check("Company picker: Any role first, then each company once", opts[0].startswith("Any role") and opts[1:] == ["Reckitt", "Unilever", "McKinsey"], opts)
         await p.locator("label:has-text('Company') select").select_option("Unilever")
         rounds = await p.locator("label:has-text('Round') select option").all_inner_texts()
         check("Draft presets are marked for admins", any("draft" in r for r in rounds), rounds)
@@ -123,6 +123,21 @@ async def main():
         await p.wait_for_selector("text=Past sessions")
         check("Past sessions offer the report download", await p.locator(".cv-versions button:has-text('Download report (PDF)')").count() == 1)
         check("No page errors", not errs, errs)
+        await ctx.close()
+
+        # 1b. Consulting case interview: its own group in the picker, case wording, the facts shown above the question
+        ctx, p, errs = await page_for(b)
+        groups = await p.locator("label:has-text('Company') select optgroup").evaluate_all("gs => gs.map(g => g.label + ': ' + [...g.children].map(o => o.textContent).join(', '))")
+        check("Picker: company rounds and consulting cases in separate groups", groups == ["Company interviews: Reckitt, Unilever", "Consulting: case interviews: McKinsey"], groups)
+        await pick_preset(p, "McKinsey", "p-mckinsey-case")
+        info = await p.inner_text("text=One business case")
+        check("Case preset: explains the parts, 4 minutes each, facts read first, plan on part 1", "5 parts" in info and "4 minutes each" in info and "take a moment to plan" in info, info)
+        await p.click("button:has-text('Start interview')")
+        await p.wait_for_selector(".iv-exhibit", timeout=5000)
+        ex, qh = await p.inner_text(".iv-exhibit"), await p.inner_text("h3.iv-q")
+        calls = await p.evaluate("window.__voice.calls")
+        await p.screenshot(path=f"{OUT}/1b-case.png")
+        check("Case part: facts shown as a paragraph, the question as the heading; Bara gets both to read", ex.startswith("Our client, SunPak") and qh.startswith("What would you want to look at") and calls[0]["vars"]["question"].startswith("Our client, SunPak") and calls[0]["vars"]["question"].endswith("launch this package?"), f"{ex[:40]} | {qh[:40]}")
         await ctx.close()
 
         # 2. Fluency switched off: sent as false; no fluency tip on the page or in the PDF

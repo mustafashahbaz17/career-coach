@@ -167,6 +167,20 @@ rec("P5", "Draft preset, admin account", "ok (admins test drafts), Unilever's fi
 c, j = start({"preset_id": "bbbbbbbb-0000-4000-8000-00000000dead"})
 c2, j2 = start({"preset_id": "not-a-uuid"})
 rec("P6", "Unknown preset id / preset_id not a uuid", "bad_input both times, no session", j.get("code") == "bad_input" and j2.get("code") == "bad_input", f"{j}; {j2}")
+# ---- C1-C2: consulting case presets (15_consulting_case_presets.sql)
+MCK = "bbbbbbbb-0000-4000-8000-000000000004"
+reset()
+c, j = start({"preset_id": MCK})
+qs = j.get("questions") or []
+sess = state()["interview_sessions"][-1] if state()["interview_sessions"] else {}
+case = "SunPak solar" if qs and qs[0].startswith("SunPak") else "Metro bus"
+want = [f"{case} case, part {i}: the facts and figures for this part.\n\n{case} question for part {i}?" for i in range(1, 6)]
+rec("C1", "McKinsey case interview (rubric case, 2 cases in the bank)", "ok; ONE case's 5 parts in position order, each with its exhibit read first; session 5 x 240 s", j.get("ok") is True and qs == want and j.get("seconds_per_answer") == 240 and sess.get("question_count") == 5,
+    f"case {case}: {[q.split(chr(10))[-1] for q in qs]}; {sess.get('question_count')} parts x {j.get('seconds_per_answer')} s")
+setm(interview_answers=[{"id": f"y{i}", "session_id": "s-old", "user_id": PREM, "question_index": i - 1, "question": want[i - 1], "created_at": "2026-12-01T10:00:00"} for i in range(1, 6)])
+outs = [start({"preset_id": MCK})[1] for _ in range(3)]
+other = [(o.get("questions") or [""])[0] for o in outs]
+rec("C2", f"Same preset after doing the {case} case", "the other case comes next (3 starts)", all(o and not o.startswith(case) for o in other), f"{[o.split(',')[0] for o in other]}")
 reset()
 c, j = start({**GOOD, "question_count": 3})
 sess = state()["interview_sessions"][-1]
