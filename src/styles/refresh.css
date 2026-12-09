@@ -364,3 +364,6 @@ body{background-image:var(--linen-tex);background-size:400px 400px;background-at
 .plan-card.plan-premium:not(.rec) li{border-color:var(--dark-pop-line)}
 .plan-card.plan-premium:not(.rec) .btn:not(.pri){background:transparent;color:#F1EBDF;border-color:rgba(241,235,223,.5)}
 .filter-chip.on,button.chip[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--dark-pop)!important;border-color:var(--dark-pop)!important}
+
+/* tips slideshow: a plain solid dark green border instead of the hand-drawn outline */
+.tips-show{border:2px solid var(--dark-pop)!important}
