@@ -34,8 +34,8 @@ const FEATURES: Feature[] = [
     shot: SHOT('cv', 'CV studio: suggested rewordings of a sample CV for one role, each with Accept, Edit and Reject'),
   },
   {
-    id: 'interview', title: 'Timed interview practice', premium: true,
-    text: 'Choose 3, 5 or 8 questions and 1, 2 or 3 minutes per answer. Questions come from a bank of 100 written for entry-level roles in Pakistan and are matched to your career track. Each answer is scored out of 10 on structure, relevance, evidence and communication, and the feedback quotes your own words.',
+    id: 'interview', title: 'Voice interview practice', premium: true,
+    text: 'Pick a company round (Unilever, Reckitt, P&G, Nestlé or BAT), a consulting case interview (McKinsey, BCG, Bain, Deloitte, PwC, EY or KPMG) or any role. Bara reads each question aloud and you answer out loud, then check the words before they’re scored. Three AI raters score each answer, and the feedback quotes your own words. At the end you get a report on each behaviour the company looks for, your pace and timing, which you can download as a PDF.',
   },
   {
     id: 'coach', title: 'Coach chat',

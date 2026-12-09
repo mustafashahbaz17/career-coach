@@ -15,6 +15,22 @@ def fresh():
                         {"plan": "premium", "feature": "interview-session", "monthly_limit": 10}],
         "monthly_usage": [],
         "interview_sessions": [], "interview_answers": [], "ai_runs": [],
+        # A company round in the shape of supabase/13_interview_presets.sql (framework of 3 behaviours)
+        # A consulting case part (15_consulting_case_presets.sql) and its grader notes
+        "interview_preset_questions": [
+            {"id": "cccccccc-0000-4000-8000-000000000001", "preset_id": "bbbbbbbb-0000-4000-8000-000000000004", "case_key": "solar_packages", "position": 3,
+             "exhibit": "SunPak targets 2 million households and expects to sell to 1 percent of them in year one.", "text": "Will SunPak make a profit in year one, and how much?"},
+            {"id": "cccccccc-0000-4000-8000-000000000002", "preset_id": "bbbbbbbb-0000-4000-8000-000000000004", "case_key": "solar_packages", "position": 1,
+             "exhibit": "Our client, SunPak, installs solar panels for businesses in Lahore.", "text": "What would you want to look at?"}],
+        "interview_preset_question_notes": [
+            {"question_id": "cccccccc-0000-4000-8000-000000000001", "notes": "SECRET-NOTES: 20,000 packages, revenue Rs 18 billion, profit Rs 1.1 billion."},
+            {"question_id": "cccccccc-0000-4000-8000-000000000002", "notes": "OTHER-PART-NOTES: market, customer, competitors."}],
+        "interview_presets": [{"id": "bbbbbbbb-0000-4000-8000-000000000004", "company": "McKinsey", "programme": "Business Analyst", "round_label": "Case interview", "rubric": "case",
+                               "framework": [{"key": "structure", "name": "Structure", "meaning": "Breaks the problem into parts."}, {"key": "maths", "name": "Maths", "meaning": "Gets the numbers right."},
+                                             {"key": "business_sense", "name": "Business sense", "meaning": "Practical points."}, {"key": "synthesis", "name": "Synthesis", "meaning": "Answer first."}]},
+                              {"id": "bbbbbbbb-0000-4000-8000-000000000001", "company": "Reckitt", "programme": "Management Trainee (RMT)", "round_label": "Video interview",
+                               "framework": [{"key": "own", "name": "Own", "meaning": "Make decisions."}, {"key": "care", "name": "Care", "meaning": "Listen and include."},
+                                             {"key": "deliver", "name": "Deliver", "meaning": "Move at pace."}]}],
         "_prompts": [], "_model_mode": "ok", "_attempts": {},
     }
 DB = fresh()
@@ -37,6 +53,9 @@ def model_reply(body):
     if mode == "down": return None
     if mode == "down_once":
         DB["_model_mode"] = "ok"; return None
+    rm = re.search(r"You are rater (\d) of 3", text)
+    rater = int(rm.group(1)) if rm else 1
+    r3 = (rater - 1) % 3  # raters 4-6 (the retry round) behave like 1-3
     ans = re.search(r"-----\n(.*?)\n-----", text, re.S)
     answer = ans.group(1).strip() if ans else ""
     empty = answer == "(no answer was given)"
@@ -46,11 +65,25 @@ def model_reply(body):
     if "INVENT" in answer and not retry:  # first attempt makes something up; the check must catch it
         quote = "I managed a team of fifty engineers at Google"
     last = "This is the LAST question" in text
-    out = {"structure": 1 if empty else 4, "relevance": 1 if empty else (1 if "OFFTOPIC" in answer else 4), "evidence": 1 if empty else 3,
-           "communication": 1 if empty else 4, "quote": quote,
+    # Raters differ on purpose: 7.5 / 8.0 / 7.0 out of 10 for a normal answer (median 7.5)
+    st, ev = [(4, 3), (4, 4), (3, 3)][r3]
+    if "DISAGREE" in answer and r3 == 2: st, ev = 1, 1
+    one = empty or ("DISAGREE" in answer and r3 == 2)
+    keys = re.findall(r"^- (\w+) \(", text, re.M)
+    votes = [["strong", "some", "strong"], ["strong", "not_shown", "some"], ["some", "not_shown", "not_shown"]][r3]
+    out = {"structure": 1 if one else st, "relevance": 1 if one else (1 if "OFFTOPIC" in answer else 4), "evidence": 1 if one else ev,
+           "communication": 1 if one else 4, "quote": quote,
+           "tip": "End with a number that shows the result.",
+           "framework": {k: ("not_shown" if empty else votes[i % 3]) for i, k in enumerate(keys)},
            "feedback": ("No answer was given. Next time start with one sentence about the situation." if empty else
                         f"You were clear when you said \"{quote}\". Next time add a specific result with a number."),
-           "summary": {"strengths": ["Clear and polite answers"], "improve": ["Add measurable results"], "next_steps": ["Practise two STAR stories"]} if last else None}
+           "summary": {"headline": "Clear answers with real examples; add results to reach Ready.", "strengths": ["Clear and polite answers"], "improve": ["Add measurable results"], "next_steps": ["Practise two STAR stories"]} if last else None}
+    if "This is a CASE INTERVIEW part" in text:  # the case rubric: structure, maths, business_sense, synthesis
+        for k in ("relevance", "evidence", "communication"): out.pop(k)
+        sc = [(4, 4, 3, 2), (4, 3, 3, 2), (5, 2, 4, 3)][r3]
+        out.update({k: (1 if empty else v) for k, v in zip(("structure", "maths", "business_sense", "synthesis"), sc)})
+        out["framework"] = {}
+        DB.setdefault("_case_prompts", []).append(text)
     if mode == "garbage": return "I'm sorry, I can't grade this."
     if mode == "noquote":  # like the live model on 8 Dec: a quote is returned, but the feedback doesn't use it
         out["feedback"] = "You gave a clear answer with a specific result. Next time explain the actions you took in more detail."

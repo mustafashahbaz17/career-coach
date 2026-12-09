@@ -47,17 +47,18 @@ c, j = start(GOOD, token="nope")
 rec("2", "Bad token", "401 not_signed_in", c == 401 and j.get("code") == "not_signed_in", f"{c} {j}")
 c, j = start(GOOD, token="tok-free")
 lr = [r for r in runs() if r["status"] == "limit_reached"]
-rec("3", "Free plan", "limit_reached, limit 0, logged limit_reached", j.get("code") == "limit_reached" and j.get("limit") == 0 and len(lr) == 1 and lr[0]["workflow"] == "interview-session" and not state()["interview_sessions"],
+rec("3", "Free plan", "limit_reached, limit 0, logged limit_reached", j.get("code") == "limit_reached" and j.get("limit") == 0 and len(lr) == 1 and lr[0]["workflow"] == "interview-voice" and not state()["interview_sessions"],
     f"{j}; ai_runs limit_reached rows: {len(lr)}; sessions: {len(state()['interview_sessions'])}")
-setm(monthly_usage=[{"user_id": PREM, "feature": "interview-session", "runs": 30}])
+setm(monthly_usage=[{"user_id": PREM, "feature": "interview-voice", "runs": 5}])
 c, j = start(GOOD)
-rec("4", "Premium, 30 of 30 sessions used (limit read from plan_limits)", "limit_reached, used 30, limit 30", j.get("code") == "limit_reached" and j.get("used") == 30 and j.get("limit") == 30, f"{j}")
-setm(monthly_usage=[{"user_id": PREM, "feature": "interview-session", "runs": 29}])
+rec("4", "Premium, 5 of 5 voice interviews used (limit read from plan_limits, interview-voice)", "limit_reached, used 5, limit 5, no session created", j.get("code") == "limit_reached" and j.get("used") == 5 and j.get("limit") == 5 and not state()["interview_sessions"], f"{j}; sessions {len(state()['interview_sessions'])}")
+setm(monthly_usage=[{"user_id": PREM, "feature": "interview-voice", "runs": 4}, {"user_id": PREM, "feature": "interview-session", "runs": 30}])
 c, j = start(GOOD)
-rec("4b", "Premium, 29 of 30 used", "allowed (ok), so no fixed limit of 10", j.get("ok") is True, f"{c} ok={j.get('ok')}")
-setm(plan_limits=[{"plan": "premium", "feature": "interview-session", "monthly_limit": 5}], monthly_usage=[{"user_id": PREM, "feature": "interview-session", "runs": 5}])
+rec("4b", "Premium, 4 of 5 voice used (and 30 old typed sessions)", "allowed: only interview-voice counts", j.get("ok") is True, f"{c} ok={j.get('ok')}")
+setm(plan_limits=[{"plan": "premium", "feature": "interview-voice", "monthly_limit": 10}], monthly_usage=[{"user_id": PREM, "feature": "interview-voice", "runs": 9}])
 c, j = start(GOOD)
-rec("4c", "plan_limits changed to 5 for Premium, 5 used", "limit_reached, limit 5 (follows the table)", j.get("code") == "limit_reached" and j.get("limit") == 5, f"{j}")
+c2, j2 = (setm(monthly_usage=[{"user_id": PREM, "feature": "interview-voice", "runs": 10}]), start(GOOD))[1]
+rec("4c", "plan_limits changed to 10 for Premium: 9 used, then 10 used", "allowed, then limit_reached with limit 10 (follows the table)", j.get("ok") is True and j2.get("code") == "limit_reached" and j2.get("limit") == 10, f"{j.get('ok')}; {j2}")
 
 # ---- 5: happy path
 reset()
@@ -73,7 +74,7 @@ ok = (c == 200 and j.get("ok") is True and len(qs) == 5 and all(meta) and len(se
 rec("5", "Premium, marketing, 5 questions", "ok, session_id, 5 bank questions (3 marketing + 2 general), types in order; session row in_progress", ok,
     f"{c}; ids {[m[0] for m in meta if m]}; session {sess.get('status')}, track {sess.get('track_key')}; {secs:.1f}s")
 succ = [r for r in s["ai_runs"] if r["status"] == "success"]
-rec("6", "Allowance row", "one ai_runs success, workflow interview-session, 0 tokens", len(succ) == 1 and succ[0]["workflow"] == "interview-session" and succ[0]["input_tokens"] == 0 and succ[0].get("user_id") == PREM,
+rec("6", "Allowance row", "one ai_runs success, workflow interview-voice, 0 tokens", len(succ) == 1 and succ[0]["workflow"] == "interview-voice" and succ[0]["input_tokens"] == 0 and succ[0].get("user_id") == PREM,
     f"{[(r['workflow'], r['status'], r.get('model'), r.get('input_tokens')) for r in s['ai_runs']]}")
 
 # ---- 7-13: bad input
@@ -136,6 +137,57 @@ s = state()
 rec("19", "Database refuses the session insert", "ai_unavailable (retryable), logged failed, nothing counted", j == {"ok": False, "code": "ai_unavailable", "retryable": True}
     and [r["status"] for r in s["ai_runs"]] == ["failed"] and s["ai_runs"][0].get("user_id") == PREM, f"{j}; {[(r['status'], (r.get('error_message') or '')[:50]) for r in s['ai_runs']]}")
 
+# ---- P1-P6: company presets (9 Dec)
+RECKITT, UNILEVER, NESTLE = "bbbbbbbb-0000-4000-8000-000000000001", "bbbbbbbb-0000-4000-8000-000000000002", "bbbbbbbb-0000-4000-8000-000000000003"
+FIXED = ["Why Reckitt, and why this function?", "Walk me through one Reckitt brand you would like to work on."]
+reset()
+c, j = start({"role_title": "", "preset_id": RECKITT, "fluency_feedback": False, "question_count": None, "seconds_per_answer": None})
+qs = j.get("questions") or []
+sess = (state()["interview_sessions"] or [{}])[-1]
+rec("P1", "Reckitt video interview (live preset, 4 questions)", "ok; the 2 fixed questions first in position order, then 2 of the preset's other questions; session has preset_id, the preset's 4 x 120 s, fluency off, role from the preset",
+    j.get("ok") is True and qs[:2] == FIXED and len(qs) == 4 and all(not BANK.get(q) for q in qs) and j.get("seconds_per_answer") == 120
+    and sess.get("preset_id") == RECKITT and sess.get("question_count") == 4 and sess.get("seconds_per_answer") == 120 and sess.get("fluency_feedback") is False
+    and sess.get("role_title") == "Management Trainee (RMT) at Reckitt" and sess.get("track_key") is None,
+    f"questions {qs}; session preset {sess.get('preset_id')}, {sess.get('question_count')} x {sess.get('seconds_per_answer')}s, fluency {sess.get('fluency_feedback')}")
+c, j = start({"role_title": "", "preset_id": NESTLE})
+qs = j.get("questions") or []
+from_bank = [q for q in qs if BANK.get(q)]
+rec("P2", "Nestlé final (needs 6, the preset has only 2)", "the 2 preset questions first, then 4 general questions from the bank (no model), no repeats",
+    j.get("ok") is True and qs[0] == "Why Nestlé, and why the LEAD programme?" and len(qs) == 6 and len(set(qs)) == 6 and len(from_bank) == 4 and all(BANK[q][1] == "general" for q in from_bank),
+    f"{len(qs)} questions; from the bank: {[BANK[q][0] for q in from_bank]}")
+setm(interview_answers=[{"id": "x1", "session_id": "s-old", "user_id": PREM, "question_index": 0, "question": "Tell me about a time you spotted an opportunity that others had missed.", "created_at": "2026-12-01T10:00:00"}])
+picked = [((start({"preset_id": RECKITT})[1].get("questions")) or []) for _ in range(4)]
+rec("P3", "Reckitt again after answering one of its questions", "4 starts: the seen question never comes back while unseen ones remain", all("Tell me about a time you spotted an opportunity that others had missed." not in p for p in picked), f"{[p[2:] for p in picked]}")
+before = len(runs())
+c, j = start({"preset_id": UNILEVER})
+new = runs()[before:]
+rec("P4", "Draft preset (Unilever), student is not an admin", "bad_input, logged refused, no session", j.get("code") == "bad_input" and [r["status"] for r in new] == ["refused"] and "draft" in (new[0].get("error_message") or ""), f"{j}; {[(r['status'], r.get('error_message')) for r in new]}")
+c, j = start({"preset_id": UNILEVER}, token="tok-premium2")
+rec("P5", "Draft preset, admin account", "ok (admins test drafts), Unilever's fixed question first, 150 s", j.get("ok") is True and (j.get("questions") or [""])[0].startswith("Why do you want to join the Unilever") and j.get("seconds_per_answer") == 150, f"{j.get('ok')} {(j.get('questions') or [''])[0]} {j.get('seconds_per_answer')}")
+c, j = start({"preset_id": "bbbbbbbb-0000-4000-8000-00000000dead"})
+c2, j2 = start({"preset_id": "not-a-uuid"})
+rec("P6", "Unknown preset id / preset_id not a uuid", "bad_input both times, no session", j.get("code") == "bad_input" and j2.get("code") == "bad_input", f"{j}; {j2}")
+# ---- C1-C2: consulting case presets (15_consulting_case_presets.sql)
+MCK = "bbbbbbbb-0000-4000-8000-000000000004"
+reset()
+c, j = start({"preset_id": MCK})
+qs = j.get("questions") or []
+sess = state()["interview_sessions"][-1] if state()["interview_sessions"] else {}
+case = "SunPak solar" if qs and qs[0].startswith("SunPak") else "Metro bus"
+want = [f"{case} case, part {i}: the facts and figures for this part.\n\n{case} question for part {i}?" for i in range(1, 6)]
+rec("C1", "McKinsey case interview (rubric case, 2 cases in the bank)", "ok; ONE case's 5 parts in position order, each with its exhibit read first; session 5 x 240 s", j.get("ok") is True and qs == want and j.get("seconds_per_answer") == 240 and sess.get("question_count") == 5,
+    f"case {case}: {[q.split(chr(10))[-1] for q in qs]}; {sess.get('question_count')} parts x {j.get('seconds_per_answer')} s")
+setm(interview_answers=[{"id": f"y{i}", "session_id": "s-old", "user_id": PREM, "question_index": i - 1, "question": want[i - 1], "created_at": "2026-12-01T10:00:00"} for i in range(1, 6)])
+outs = [start({"preset_id": MCK})[1] for _ in range(3)]
+other = [(o.get("questions") or [""])[0] for o in outs]
+rec("C2", f"Same preset after doing the {case} case", "the other case comes next (3 starts)", all(o and not o.startswith(case) for o in other), f"{[o.split(',')[0] for o in other]}")
+reset()
+c, j = start({**GOOD, "question_count": 3})
+sess = state()["interview_sessions"][-1]
+rec("P7", "Any role (no preset_id), fluency not sent", "works as before: bank questions, preset_id null, fluency_feedback true by default", j.get("ok") is True and all(BANK.get(q) for q in j.get("questions") or []) and sess.get("preset_id") is None and sess.get("fluency_feedback") is True and j.get("seconds_per_answer") == 120, f"preset {sess.get('preset_id')}, fluency {sess.get('fluency_feedback')}")
+c, j = start({**GOOD, "fluency_feedback": "yes"})
+rec("P8", "fluency_feedback not true/false", "bad_input", j.get("code") == "bad_input", f"{j}")
+
 # ---- 20: CORS
 c, _, h = req(N8N + "interview-questions", method="OPTIONS", headers={"Origin": "https://careercoach-pk.vercel.app", "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "authorization,content-type"})
 c2, _, h2 = req(N8N + "interview-questions", method="OPTIONS", headers={"Origin": "https://evil.example", "Access-Control-Request-Method": "POST"})
@@ -160,7 +212,7 @@ rec("21", "Full run: start 3 questions, answer all 3 with interview-grading", "e
 passed = sum(1 for r in results if r[3].startswith("✅"))
 with open(os.path.join(HERE, "results.md"), "w") as f:
     f.write("# interview-questions: test results\n\nNative n8n nodes only (no Code nodes). Run in a real local n8n (2.49.8) with `cc-auth-and-limits` and `interview-grading` imported, against a fake Supabase "
-            "(`fake_supabase.py`). Questions checked against `docs/content/interview_question_bank.psv` (Wasit's 100-question bank). "
+            "(`fake_supabase.py`). Questions checked against `docs/content/interview_question_bank.psv` (Wasit's 100-question bank) and, for company rounds, sample presets in the shape of `supabase/13_interview_presets.sql`. "
             f"Run on {time.strftime('%Y-%m-%d %H:%M')} PKT.\n\n**{passed} of {len(results)} passed.**\n\n")
     f.write("| # | Case | Expected | Result | What we saw |\n|---|---|---|---|---|\n")
     for r in results: f.write("| " + " | ".join(str(x).replace("|", "/").replace("\n", " ") for x in r) + " |\n")

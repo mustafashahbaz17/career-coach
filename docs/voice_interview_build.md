@@ -1,79 +1,116 @@
-# Interview practice by voice: what was built (8 Dec)
+# Voice interview practice: what was built
 
-Built from Muntaha's `voice_interview_spec.md`. Website only: **no workflow changes**. Questions still come from
-`interview-questions` and every answer still goes to `interview-grading` in the same shape as a typed answer.
+**Updated 9 Dec** for Eliza's brief "Voice interview changes" (voice only, company rounds, 3 raters, report and PDF).
+The first version (8 Dec: Typing or Speaking, one call per question) is replaced by this.
 
-## How it works
+Branch: `interview-presets-web` (pushed, **not merged**). The two workflows are in `n8n/interview-questions.json`
+and `n8n/interview-grading.json`, with their guides.
 
-1. On **/interview**, the setup has **Answer by: Typing / Speaking** (Typing is the default). The choice holds for
-   the whole session.
-2. Speaking, for each question:
-   - The site loads the voice SDK (only now, never on other pages) and starts **one call** for that question with
-     `variableValues: { question, question_number, total_questions, role_title }`.
-   - The question is also on screen, and the usual timer runs.
-   - The student's words appear as they speak (`message` events with `role: 'user'`; unfinished words shown in grey).
-   - **Done answering** stops the call. The text goes into an editable box ("Fix any names or numbers"), then
-     **Submit answer** sends it to `interview-grading` with `seconds_taken` measured at **Done answering**.
-   - If the time runs out mid-answer, the call stops and what was heard is sent (like a typed answer when time's up).
-   - Nothing said → `answer_text: null`.
-3. Mic blocked or any SDK error → "We couldn't use your microphone. You can type your answer instead." That
-   question carries on by typing (timer unchanged); the next question tries voice again.
-4. Leaving the page or ending the session stops any call (`pagehide` and unmount), including a call that is
-   still connecting (tested). Note: the spec mentions "the existing abandon call" when leaving the page, but the
-   page has never abandoned on leave (only **End session** does). So leaving stops the voice call and the session
-   stays `in_progress`, exactly as it does for typed answers today.
+## What the student sees (website)
 
-**Bara the interviewer** (`src/components/mascot/BaraInterviewer.tsx`): our own capybara in a charcoal suit and an
-orange tie at a desk with his clipboard. Pure SVG + CSS.
-- Speaking (between `speech-start` and `speech-end`): the mouth opens with `agent.getAudioBands().level`
-  (read every animation frame) and his head bobs.
-- Listening: a slow nod and a blink every few seconds.
-- Idle: still, clipboard up.
-
-`getAudioBands()` measures the agent's audio, not the microphone, and the mouth only moves while the agent is
-speaking, so the student's voice never moves it. With reduced motion there's no bob or nod.
-
-## What the SDK sends (read from `voice-agent-sdk.js` itself, 8 Dec)
-
-- **Events:** `call-start`, `call-end {durationSec, reason}`, `speech-start` / `speech-end` (from the agent's
-  `lk.agent.state`), `message {type: 'transcript', role, text, final}`, `error {code, message}`, `mic-change`.
-- **Roles:** `role` is `'user'` when the speaker is the embed participant (`embed_user_…`), otherwise
-  `'assistant'`. So the student's speech does come back as `message` events, **if the agent's speech-to-text sends
-  them**. That part is the one we still need to see live (below).
-- **Other:** the SDK runs on LiveKit (WebRTC). The `call-start` event exists, but the site doesn't wait for it,
-  as the spec asked.
+1. **Interview practice is Premium only and voice only.**
+   - Free and Pro see the Premium gate with the Upgrade button.
+   - Premium sees "x of 5 voice interviews left this month". The number is read from `plan_limits`
+     (`interview-voice`), the same source the workflow checks.
+2. **Setup.**
+   - **Company:** "Any role", or each company that has presets. The list comes from `interview_presets`. The
+     database decides what each student sees: students get live presets, and admins also get drafts, marked
+     "(draft, admins only)".
+   - **Round:** with a preset, the question count and time per answer are the preset's ("4 questions, 2 minutes
+     per answer, as in this round"), so the 3/5/8 and minute buttons are hidden.
+   - **"Any role"** works as before: role or tracker application, optional track, 3/5/8 questions, 1/2/3 minutes.
+   - **Consulting case interviews** (McKinsey, BCG, Bain, Deloitte, PwC, EY, KPMG) have their own group in the
+     company list, and the round is "Case interview".
+     - The setup explains: one business case in 5 parts, up to 4 minutes each, facts read first, pen and paper
+       ready, and take a moment to plan on the first part.
+     - In the interview, each part shows its facts and figures as a paragraph above the question, labelled
+       "Part 1 of 5".
+     - *"More room on the first part":* I read this as the 240 s per part plus the advice to plan first, not
+       extra seconds only on part 1, so every part keeps the same timing for words-per-minute and "within time".
+       Say if you want extra time on part 1.
+   - **Fluency reminders** switch, on by default.
+3. **Before anything is created,** the site checks the microphone and loads the voice service. If either fails,
+   the student sees the exact reason with **Try again**, and no session is created or counted. The reasons:
+   - microphone blocked (with how to allow it);
+   - no microphone;
+   - microphone in use by another app;
+   - voice service didn't load;
+   - call couldn't start;
+   - browser not supported.
+4. **Each question is one voice call.**
+   - Bara reads the question; it's also on screen.
+   - **The timer and `seconds_taken` start when Bara finishes reading** (his first `speech-end`), so long
+     questions don't eat into the answer time. If he never starts speaking, the clock starts 8 s after the call
+     goes live. If he starts but no `speech-end` arrives, it starts 45 s later at most.
+   - The student's words appear as they speak. They click **Done answering**, check and correct the text, then
+     click **Submit answer**.
+   - If time runs out, what was heard is sent. Saying nothing sends `answer_text: null`.
+   - If the call fails mid-question, the reason is shown with **Try again**, which re-asks the same question.
+     There is no typing fallback (Eliza's decision).
+5. **At the end,** the report is shown: band, score, headline, each company behaviour, delivery, the fluency tip
+   (only if the switch was on), what went well, what to work on and next steps.
+   - **Download report (PDF)** builds the PDF in the browser from `interview_sessions.report`.
+   - Past sessions with a report also have the download button.
+6. **Copy updated** on the landing page, pricing (row "Voice interview practice", reading `interview-voice`),
+   dashboard, walkthrough and privacy page. The Typing line is gone from privacy, so Wasit should check it.
 
 ## Tests
 
-- **Local** (`scripts/voice-test/`): the built site, a fake backend and a stand-in SDK with the same events.
-  **17 / 17 passed:**
-  - full 3-question interview by voice;
-  - edited text is what gets graded;
-  - silence sends null;
-  - one call per question;
-  - mouth moves only while speaking;
-  - mic denied falls back to typing;
-  - time running out sends what was heard;
+- **Website** (`scripts/voice-test/test_voice.py`, built site + fake backend + stand-in voice SDK): **35 / 35**.
+  - a full Reckitt round by voice;
+  - consulting cases: their own picker group, case wording, facts shown above the question and sent to Bara;
+  - the picker, with drafts marked;
+  - preset format hides the controls;
+  - start sends `preset_id` and `fluency_feedback`;
+  - the timer waits while Bara reads, including a 10 s question;
+  - `seconds_taken` excludes reading;
+  - edited text is graded, silence sends null;
+  - report on the page and in the PDF (checked with pdftotext);
+  - fluency off: no tip on the page or in the PDF;
+  - mic blocked: reason shown, no session created;
+  - call failure: Try again works;
+  - time-up;
+  - ending while connecting leaves no call running;
+  - Any role;
+  - Free plan sees the gate;
   - reduced motion;
-  - ending the session while a call is still connecting hangs it up (Bara never speaks);
-  - plain Typing unchanged (submit, and time running out);
-  - no page errors;
   - phone width.
-- **Grading changes** (same day): `interview-grading` 23 / 23, `interview-questions` 24 / 24 (see their guides). The live 8 Dec run on Mustafa's Premium account graded all 3 answers and showed the summary..
-- **Not tested live yet: real speech coming back as text.** Our test machine can't reach `embed.zopyop.ai`, and no
-  one has spoken into a live call yet. To check (2 minutes), on the live site with a Premium account:
-  1. Choose Speaking, then start a 3-question interview.
-  2. Answer out loud.
-  3. Your words should appear under Bara while you talk.
-  4. Click Done answering, then Submit answer.
+- **interview-questions** in a real local n8n: **34 / 34** (see its guide), including consulting cases.
+- **interview-grading** in a real local n8n: **34 / 34** (see its guide), including R3b: the report has exactly the
+  keys the website's PDF reads, and K1 to K4 for consulting cases (case rubric, grader notes never shown).
+- **Not tested live yet:**
+  - **Real speech coming back as text.** In Mustafa's live try (9 Dec), the call connected and reached
+    "Listening" in his Chrome. His own attempt hit the microphone error, most likely the site's microphone
+    permission. Nobody has spoken an answer on live yet.
+  - **The preview deployment can't test voice:** the token is Production-only, and preview addresses aren't
+    allowed by the voice platform. So voice is tested after the merge, or on `localhost:5173`.
 
-## Needed before it shows on the live site
+## Release order (nothing goes live until all of these are done)
 
-- **Vercel → Settings → Environment Variables:** add `VITE_VOICE_EMBED_TOKEN` (the embed token from Muntaha's
-  spec; it's public by design), then redeploy. Without it, the Speaking option stays hidden, so the site is safe
-  to deploy before this.
-- The **Privacy page** has a new short section, "Practising interviews by voice"
-  (`docs/content/privacy_page.md`). Wasit: please check the wording.
-- **Answered by Muntaha (9 Dec):** the voice platform keeps a transcript of every call in its call logs and
-  saves call recordings in its own storage by default; it doesn't say how long it keeps them. The privacy page
-  now says so.
+1. **Muntaha:** re-import both workflows over the published ones (same paths and error handler) and publish.
+   Until then the live engine still counts the old `interview-session` limit (30).
+2. **Eliza:** set the presets to live once the framework wording is final. Until then students see only
+   "Any role", while the landing page and the Premium gate name the five companies. So don't merge before this.
+3. **Mustafa:** re-record the walkthrough clip for interview practice. `record.py` has the new voice steps; it
+   needs the fake SDK route and fake-microphone flags from `test_voice.py`.
+4. **Then:** merge `interview-presets-web` into main. Mustafa does one full company-round interview by voice on
+   live with a Premium account and downloads the PDF (the brief's "done when").
+
+## Open points
+
+- **Limit:** the brief says both 10 and 5. `plan_limits` has `interview-voice` = Premium 5, and everything reads
+  that table, so changing the number there is enough.
+- **Band thresholds:** Ready ≥ 7.5, Nearly there ≥ 5.5, else Needs practice. This is a proposal; please confirm.
+- **Extra questions when a preset is short:** they come from our question bank's general questions, not the
+  model, so every question asked is one the team wrote. Say if you want the model instead.
+- **Fluency reminders may never fire on live** if the voice platform's speech-to-text removes "um" and "uh" from
+  transcripts, as many do by default. Check one real transcript first.
+- **Privacy:** the voice provider records calls and keeps transcripts (Muntaha, 9 Dec). The privacy page says so.
+
+## Shared contracts: draft wording for Eliza (not edited by me)
+
+- **interview-questions request:** adds optional `preset_id` (uuid) and `fluency_feedback` (boolean, default
+  true). With `preset_id`, the count and time come from the preset.
+- **interview-questions reply:** adds `seconds_per_answer` (the session's time per answer, for the timer).
+- **interview-grading request and reply:** unchanged. After the last answer, the report is in
+  `interview_sessions.report` (shape in `n8n/interview-grading.md`).

@@ -52,12 +52,34 @@ MATCHES = [
         "Your Excel skills and economics major meet the analyst requirements.", "A finance internship or a numbers-heavy project would strengthen it."),
 ]
 
+# Sample presets (the real ones are in supabase/13_interview_presets.sql; RLS decides which a student sees)
+PRESETS = [
+    {"id": "p-reckitt-video", "company": "Reckitt", "programme": "Management Trainee (RMT)", "round_label": "Video interview", "question_count": 3, "seconds_per_answer": 120, "status": "live"},
+    {"id": "p-reckitt-final", "company": "Reckitt", "programme": "Management Trainee (RMT)", "round_label": "Final interview", "question_count": 5, "seconds_per_answer": 180, "status": "live"},
+    {"id": "p-unilever-video", "company": "Unilever", "programme": "Future Leaders Programme (UFLP)", "round_label": "Digital interview", "question_count": 4, "seconds_per_answer": 120, "status": "draft"},
+    {"id": "p-mckinsey-case", "company": "McKinsey", "programme": "Business Analyst", "round_label": "Case interview", "question_count": 5, "seconds_per_answer": 240, "status": "live", "rubric": "case"},
+]
+SAMPLE_REPORT = {
+    "version": 1, "band": "Nearly there", "overall_score": 7.5,
+    "headline": "Clear, honest answers with real examples. Finishing each story with its result would lift you to Ready.",
+    "role_title": "Management Trainee (RMT) at Reckitt", "company": "Reckitt", "programme": "Management Trainee (RMT)", "round_label": "Video interview",
+    "behaviours": [{"key": "own", "name": "Own", "rating": "strong"}, {"key": "create", "name": "Create", "rating": "some"},
+                   {"key": "care", "name": "Care", "rating": "some"}, {"key": "deliver", "name": "Deliver", "rating": "not_shown"}],
+    "delivery": {"avg_wpm": 138, "on_time": 3, "answers": 3, "note": "A steady, easy-to-follow pace, and every answer finished in time."},
+    "fluency_tip": "Try pausing for a second instead of saying “umm” while you think. A short pause sounds more confident.",
+    "strengths": ["Real examples from your society work", "Answers that stay on the question"],
+    "improve": ["End each story with a number or a result", "Show how you delivered under pressure (Reckitt's Deliver)"],
+    "next_steps": ["Write two STAR stories that end with a result", "Practise the final round next"],
+    "answers": [{"question_index": 0, "question": "Tell me about a campaign or event you organised.", "score": 7.5, "tip": "Say how many people came."},
+                {"question_index": 1, "question": "Why do you want to work in brand management?", "score": 8.0, "tip": "Name one Reckitt brand."},
+                {"question_index": 2, "question": "Describe a time you had to meet a tight deadline.", "score": 7.0, "tip": "Say what you dropped to make the deadline."}],
+}
 def fresh_db():
     return {
         "profiles": [copy.deepcopy(PROFILE_DONE)],
         "plan_limits": [{"plan": p, "feature": f, "monthly_limit": n} for p, f, n in [
-            ("free", "cv-review", 2), ("free", "coach-message", 10), ("free", "opportunity-matches", 4), ("free", "interview-session", 0), ("free", "negotiation-draft", 0),
-            ("premium", "cv-review", 30), ("premium", "coach-message", 200), ("premium", "interview-session", 10), ("premium", "negotiation-draft", 10),
+            ("free", "cv-review", 2), ("free", "coach-message", 10), ("free", "opportunity-matches", 4), ("free", "interview-session", 0), ("free", "interview-voice", 0), ("free", "negotiation-draft", 0),
+            ("premium", "cv-review", 30), ("premium", "coach-message", 200), ("premium", "interview-session", 10), ("premium", "interview-voice", 5), ("premium", "negotiation-draft", 10),
             ("pro", "cv-review", 15), ("free", "onboard-tracks", 3), ("free", "cv-import", 2), ("free", "vent-message", 30)]],
         "monthly_usage": [],
         "career_tracks": TRACKS, "quiz_questions": QUESTIONS,
@@ -72,7 +94,7 @@ def fresh_db():
         ],
         "cv_versions": [{"id": "cv1", "user_id": UID, "label": "Base CV", "application_id": None, "parent_id": None, "created_at": "2026-11-25T00:00:00Z", "content_text":
             "AYESHA KHAN\nLahore · ayesha.sample@example.com\n\nEDUCATION\nBSc Economics, LUMS (2023–2027) · CGPA 3.42\n\nEXPERIENCE\nMarketing lead, University business society (2025–present)\n• Helped with social media for society events\n• Made posters for the annual business conference\n\nSKILLS\nExcel, Canva, public speaking"}],
-        "cv_suggestions": [], "interview_sessions": [], "interview_answers": [], "vent_messages": [], "coach_messages": [],
+        "cv_suggestions": [], "interview_sessions": [], "interview_answers": [], "interview_presets": copy.deepcopy(PRESETS), "vent_messages": [], "coach_messages": [],
     }
 DB = fresh_db()
 AI_DELAY = 1.6
@@ -99,6 +121,8 @@ def flt(rows, q):
             out.sort(key=lambda r: (r.get(col) is None, r.get(col) if r.get(col) is not None else ""), reverse="desc" in rest)
     if "limit" in q: out = out[: int(q["limit"][0])]
     return out
+
+STARTS = []  # bodies sent to interview-questions, for tests
 
 async def supa(route, req):
     if req.method == "OPTIONS": return await route.fulfill(status=204, headers=CORS)
@@ -169,10 +193,25 @@ async def n8n(route, req):
                                  {"role": "assistant", "content": reply, "suggestions": ["How do I prepare for an assessment centre?", "What salary should I expect?"], "created_at": "2026-11-30T09:00:01Z"}]
         return await ok({"reply": reply, "suggestions": ["How do I prepare for an assessment centre?", "What salary should I expect?"]})
     if path == "interview-questions":
-        return await ok({"session_id": "sess-demo", "questions": ["Tell me about a campaign or event you organised.", "Why do you want to work in brand management?", "Describe a time you had to meet a tight deadline."]})
+        STARTS.append(b)
+        DB["interview_sessions"] = [x for x in DB.setdefault("interview_sessions", []) if x.get("id") != "sess-demo"] + [{
+            "id": "sess-demo", "user_id": UID, "role_title": b.get("role_title"), "status": "in_progress", "question_count": 3, "overall_score": None,
+            "summary": None, "report": None, "preset_id": b.get("preset_id"), "fluency_feedback": b.get("fluency_feedback", True), "started_at": "2026-12-09T09:00:00Z"}]
+        if b.get("preset_id") == "p-mckinsey-case":  # a case: each part is "<exhibit>\n\n<question>"
+            return await ok({"seconds_per_answer": 240, "session_id": "sess-demo", "questions": [
+                "Our client, SunPak, is a Lahore company that installs solar panels for businesses. It is thinking about a home solar package.\n\nWhat would you want to look at to decide whether SunPak should launch this package?",
+                "SunPak surveyed 1,000 households. 40 percent are interested.\n\nWhat does this survey tell you?",
+                "SunPak targets 2 million households and expects to sell to 1 percent of them.\n\nWill SunPak make a profit in year one?"]})
+        return await ok({"seconds_per_answer": b.get("seconds_per_answer"), "session_id": "sess-demo", "questions": ["Tell me about a campaign or event you organised.", "Why do you want to work in brand management?", "Describe a time you had to meet a tight deadline."]})
     if path == "interview-grading":
         if b.get("action") == "abandon": return await ok({})
         i = b["question_index"]; last = i == 2
+        if last:
+            for x in DB.get("interview_sessions", []):
+                if x.get("id") == "sess-demo":
+                    rep = copy.deepcopy(SAMPLE_REPORT)
+                    if not x.get("fluency_feedback", True): rep["fluency_tip"] = None
+                    x.update({"status": "completed", "overall_score": 7.5, "report": rep})
         return await ok({"score": [7.5, 8.0, 7.0][i], "feedback": "You gave a clear example when you said you \"ran the society's spring campaign\". Next time finish with the result: how many people came, or what changed because of it.",
             "rubric_scores": {"structure": 4, "relevance": 4, "evidence": 3, "communication": 4}, "band": "average", "done": last,
             "summary": {"overall_score": 7.5, "strengths": ["Clear, polite answers", "Good real examples"], "improve": ["End with a measurable result"], "next_steps": ["Write two STAR stories with numbers"]} if last else None})
@@ -313,10 +352,11 @@ async def clip_coach(r):
 async def clip_interview(r):
     DB["profiles"][0]["plan"] = "premium"
     await r.p.goto(SITE + "/interview"); await r.wait(1200)
-    await r.type("input[placeholder='e.g. Finance Management Trainee']", "Brand Management Trainee")
-    await r.click(".seg button:has-text('3')", 300)
-    await r.click("button:has-text('Start interview')", 2600)
-    await r.type("#iv-answer", "Last spring I ran the society's spring campaign. We had two weeks, so I split the work between design and outreach and posted daily.", delay=16)
+    # Voice: needs the stand-in voice SDK (scripts/voice-test/fake_sdk.js) routed in and a fake microphone
+    await r.p.select_option("select:near(:text('Company'))", "Reckitt"); await r.wait(400)
+    await r.p.select_option("select:near(:text('Round'))", "p-reckitt-video"); await r.wait(600)
+    await r.click("button:has-text('Start interview')", 4200)
+    await r.click("button:has-text('Done answering')", 1400)
     await r.click("button:has-text('Submit answer')", 3000)
     await r.scroll(260); await r.wait(1600)
 

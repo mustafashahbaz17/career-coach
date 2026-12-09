@@ -173,3 +173,14 @@ h4{letter-spacing:-.006em}
 .iv-heard{min-height:96px;padding:12px 14px;border:1px solid var(--rule);border-radius:var(--r,8px);background:var(--sheet,#fff);color:var(--ink);line-height:1.55}
 .iv-heard .interim{color:var(--muted)}
 .iv-heard .empty{color:var(--muted)}
+
+/* Interview practice: mic problems, the end report */
+.iv-mic-problem{padding:10px 12px;border-left:3px solid var(--accent);background:#FFF4EA;border-radius:0 var(--r-s,6px) var(--r-s,6px) 0;color:var(--ink)}
+.iv-behaviours{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.iv-behaviours li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.iv-rating{font-weight:700}
+.iv-rating.strong{color:var(--green)}
+.iv-rating.some{color:var(--ink)}
+.iv-rating.not_shown{color:var(--muted)}
+.iv-past-list>li{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.iv-exhibit{margin:0;padding:12px 14px;background:var(--paper-2,#E9E3D6);border-radius:var(--r-s,6px);font-size:15px;line-height:1.6;white-space:pre-line;max-width:72ch}
