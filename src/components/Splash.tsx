@@ -77,7 +77,7 @@ export default function Splash({ onDone, onArrive }: { onDone: () => void; onArr
 
   // Focus the main button, lock page scroll, Escape = skip, keep Tab inside the splash.
   useEffect(() => {
-    doorRef.current?.focus({ preventScroll: true })
+    rootRef.current?.focus({ preventScroll: true }) // on the dialog itself (no ring); Tab then reaches the door
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     const onKey = (e: KeyboardEvent) => {
@@ -95,7 +95,7 @@ export default function Splash({ onDone, onArrive }: { onDone: () => void; onArr
   }, [enter])
 
   return (
-    <div ref={rootRef} className={`splash ${leaving ? 'is-leaving' : ''}`} role="dialog" aria-modal="true" aria-labelledby="splash-title">
+    <div ref={rootRef} tabIndex={-1} className={`splash ${leaving ? 'is-leaving' : ''}`} role="dialog" aria-modal="true" aria-labelledby="splash-title">
       {/* soft drifting orange and mint circles (decorative) */}
       <div className="splash-particles" aria-hidden="true">
         {Array.from({ length: 9 }, (_, i) => <span key={i} className={`p p${i + 1}`} />)}

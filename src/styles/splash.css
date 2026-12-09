@@ -160,7 +160,7 @@
 .site-arrive{animation:site-arrive .6s cubic-bezier(.2,.7,.2,1) both}
 @keyframes site-arrive{from{transform:scale(1.07);opacity:.5}to{transform:none;opacity:1}}
 @media (max-width:700px){
-  .door-scene{--h:min(28vh,235px);gap:5vw}
+  .door-scene{--h:min(26vh,215px);gap:4vw}
   .door-scene .bara{width:auto;height:var(--h);max-height:none}
 }
 @media (prefers-reduced-motion:reduce){.door-knob{box-shadow:0 0 0 3px rgba(20,35,31,.25)}}
@@ -180,3 +180,5 @@
 @keyframes hint-bob{50%{transform:translateY(-5px) rotate(-3deg)}}
 .door-scene{margin-bottom:56px}
 @media (prefers-reduced-motion:reduce){.door-hint{opacity:1;transform:rotate(-3deg)}.door-hint path{stroke-dashoffset:0}.splash-stage.is-zooming{transform:none}.site-arrive{animation:none}}
+@media (max-width:700px){.door-hint{margin-left:-76px}}
+.splash:focus{outline:none}
