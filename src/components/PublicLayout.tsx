@@ -9,6 +9,7 @@ import { displayName } from '../lib/displayName'
 import CapyAvatar from './avatars/CapyAvatar'
 import { avatarOf } from '../lib/avatar'
 import { useScrollProgress } from '../lib/useMotion'
+import CapyDance, { DANCE_EVENT } from './CapyDance'
 
 // Links for signed-in students. The current page is highlighted.
 // Desktop: the five main tools, then a "More" menu for the rest. Phones (flat): every link in one
@@ -95,6 +96,14 @@ export default function PublicLayout() {
   useScrollProgress() // writes how far down the page you are into --scroll-p, which the orange bar at the top uses
   useScrollToHash() // opening /walkthrough#cv or /#features from another page lands on that section
 
+  // Three quick clicks on the logo: a little surprise (CapyDance)
+  const logoClicks = useRef<number[]>([])
+  function onLogoClick() {
+    const now = Date.now()
+    logoClicks.current = [...logoClicks.current.filter((t) => now - t < 900), now]
+    if (logoClicks.current.length >= 3) { logoClicks.current = []; window.dispatchEvent(new Event(DANCE_EVENT)) }
+  }
+
   async function onSignOut() {
     await signOut()
     navigate('/signin', { replace: true })
@@ -103,10 +112,11 @@ export default function PublicLayout() {
   return (
     <>
       <div className="scroll-bar" aria-hidden="true" />
+      <CapyDance />
       {/* shared by .hand outlines: a gentle wobble */}
       <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" focusable="false"><filter id="wobble"><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="2" seed="4" /><feDisplacementMap in="SourceGraphic" scale="4" /></filter></svg>
       <header className={`pubnav${session ? ' appnav' : ''}`}>
-        <Link className="brand" to={session ? homeFor(profile) : '/'} style={{ padding: 0 }}>
+        <Link className="brand" to={session ? homeFor(profile) : '/'} style={{ padding: 0 }} onClick={onLogoClick}>
           <Logo />
           <span className={session ? 'desk-only' : ''}>Career Coach</span>
         </Link>

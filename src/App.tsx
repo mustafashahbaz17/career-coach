@@ -1,12 +1,12 @@
 // The list of pages (routes). Each URL path shows one page component.
 // Pages wrapped in <RequireAuth> are private: signed-out visitors are sent to /signin.
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import Splash, { shouldShowSplash } from './components/Splash'
 import PublicLayout from './components/PublicLayout'
 import RequireAuth from './auth/RequireAuth'
 import Landing from './pages/Landing'
-import Placeholder from './pages/Placeholder'
+import NotFound from './pages/NotFound'
 import Privacy from './pages/Privacy'
 import Walkthrough from './pages/Walkthrough'
 import Pricing from './pages/Pricing'
@@ -33,6 +33,15 @@ export default function App() {
   // Welcome splash with Coach Capy: decided once, when the site first loads (first visit this browser session).
   const { pathname } = useLocation()
   const [splash, setSplash] = useState(() => shouldShowSplash(pathname))
+  // While the tab is in the background, the title invites you back; it returns to normal when you do.
+  useEffect(() => {
+    let title = document.title
+    const on = () => {
+      if (document.hidden) { title = document.title; document.title = 'Come back soon! – Coach Capy' } else document.title = title
+    }
+    document.addEventListener('visibilitychange', on)
+    return () => document.removeEventListener('visibilitychange', on)
+  }, [])
 
   return (
     <>
@@ -69,7 +78,7 @@ export default function App() {
         <Route path="/pricing/upgrade" element={<RequireAuth><Upgrade /></RequireAuth>} />
         <Route path="/system-check" element={<RequireAuth><SystemCheck /></RequireAuth>} />
 
-        <Route path="*" element={<Placeholder title="Page not found" text="We couldn't find that page." bara="oops" />} />
+        <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
     </div>

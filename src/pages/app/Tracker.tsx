@@ -18,6 +18,7 @@ import DaysLeft from '../../components/DaysLeft'
 import { addApplication, FREE_TRACKER_LIMIT, TRACKER_FULL } from '../../lib/tracker'
 import VentDock from '../../components/VentDock'
 import Doodle from '../../components/Doodle'
+import { confetti } from '../../lib/confetti'
 import BaraPeek from '../../components/mascot/BaraPeek'
 
 const STATUSES = [
@@ -97,6 +98,7 @@ export default function Tracker() {
     const changes: Partial<App> = { status }
     if (status === 'applied' && !app.applied_on) changes.applied_on = todayPk()
     void patch(app.id, changes)
+    if (status === 'offer') confetti(document.activeElement) // an offer is worth a little celebration
   }
 
   async function remove(id: string) {

@@ -319,3 +319,17 @@ body{background-image:var(--linen-tex);background-size:400px 400px;background-at
 .hand::after{content:"";position:absolute;inset:-1px;border:2px solid rgba(58,69,52,.5);border-radius:inherit;filter:url(#wobble);pointer-events:none}
 
 @media (prefers-reduced-motion:reduce){.mark::before,.page-head h1::after{clip-path:none;animation:none}.doodle path{stroke-dashoffset:0;animation:none}}
+
+
+/* ---------- little surprises: confetti, the logo dance, the 404 page ---------- */
+.confetti-layer{position:fixed;inset:0;z-index:300;pointer-events:none;overflow:hidden}
+.confetti-bit{position:absolute;border-radius:2px;opacity:0;animation:confetti-fly 1.9s cubic-bezier(.2,.7,.4,1) forwards}
+@keyframes confetti-fly{0%{opacity:1;transform:translate(0,0) rotate(0)}35%{opacity:1;transform:translate(var(--dx),var(--dy)) rotate(calc(var(--rot) * .5))}100%{opacity:0;transform:translate(calc(var(--dx) * 1.15),calc(var(--dy) + var(--fall))) rotate(var(--rot))}}
+.capy-dance{position:fixed;left:50%;bottom:0;margin-left:-85px;z-index:250;pointer-events:none;animation:dance-up 3.4s ease-in-out forwards}
+.capy-dance-in{transform-origin:50% 100%;animation:dance-wiggle .5s ease-in-out .5s 5 alternate}
+@keyframes dance-up{0%{transform:translateY(105%)}12%{transform:translateY(8%)}18%,84%{transform:none}100%{transform:translateY(105%)}}
+@keyframes dance-wiggle{from{transform:rotate(-9deg) translateY(0)}to{transform:rotate(9deg) translateY(-14px)}}
+.notfound{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding-block:clamp(40px,8vw,90px)}
+.notfound h1{font-size:clamp(30px,4.4vw,48px)}
+.notfound p{max-width:46ch;margin:0}
+@media (prefers-reduced-motion:reduce){.capy-dance{animation:none;transform:none}.capy-dance-in{animation:none}}
