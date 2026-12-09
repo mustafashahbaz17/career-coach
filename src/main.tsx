@@ -15,6 +15,7 @@ import './styles/marketing.css'
 import './styles/polish.css'
 import './styles/green.css'
 import './styles/refresh.css'
+import './styles/dark.css'
 import App from './App'
 import { AuthProvider } from './auth/AuthProvider'
 

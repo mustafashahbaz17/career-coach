@@ -4,6 +4,12 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script>
+      // Set the theme before the page paints, so there is no flash. Always light unless the visitor chose dark with the navbar button.
+      try {
+        document.documentElement.setAttribute('data-theme', localStorage.getItem('cc-theme') === 'dark' ? 'dark' : 'light');
+      } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Check which management trainee programmes, internships and scholarships you qualify for, track their deadlines in Pakistan time, tailor your CV for each role and practise timed interviews. For university students in Pakistan." />
     <title>Career Coach: eligibility checks, deadline tracker and CV help for students in Pakistan</title>
