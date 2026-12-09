@@ -6,6 +6,8 @@
 //  - label a figure "average" when figure_type = 'average' ("median" for 'median'; for 'unknown' say the source didn't specify)
 //  - show "May be out of date" when is_old is true
 //  - a track with no rows (Founder) shows "No benchmark for this track", never an empty list
+//  - the main figure is never under PKR 40,000 a month: supabase/19 hides those rows in the view, and the
+//    filter below does the same in case 19 hasn't been run yet. A range's low end may be lower.
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../auth/AuthProvider'
@@ -31,6 +33,12 @@ type Row = {
 }
 type Track = { key: string; name: string }
 
+const MIN_MONTHLY_PKR = 40000 // keep in step with supabase/19_salary_entry_floor.sql
+// Main figure = median/average, else the top of the range, else the only figure given.
+const atOrAboveFloor = (r: Row) => {
+  const main = r.monthly_median_pkr ?? r.monthly_high_pkr ?? r.monthly_low_pkr
+  return main !== null && main >= MIN_MONTHLY_PKR
+}
 const LOAD_FAILED = { code: 'load_failed', message: 'We couldn’t load the salary figures. Please try again.', retryable: true }
 const CITY_ORDER = ['Pakistan', 'Karachi', 'Lahore', 'Islamabad']
 const cityLabel = (c: string) => (c === 'Pakistan' ? 'All Pakistan' : c)
@@ -69,7 +77,7 @@ export default function SalaryBenchmarks() {
     if (b.error || t.error) { console.error('Salary benchmarks load failed', b.error || t.error); setFailed(true); setLoading(false); return }
     // Which track is theirs is only a nicety: if those two reads fail we just start on another track.
     const top = ((ir.data?.[0]?.tracks || []) as { track_key: string }[])[0]?.track_key || (qs.data?.[0] as { track_key: string } | undefined)?.track_key || null
-    setRows((b.data || []) as Row[])
+    setRows(((b.data || []) as Row[]).filter(atOrAboveFloor))
     setTracks((t.data || []) as Track[])
     setMine(top)
     setLoading(false)
