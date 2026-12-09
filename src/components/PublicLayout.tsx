@@ -1,11 +1,13 @@
 // The frame around every page except sign-in/sign-up: top bar and footer.
 // Signed out: Pricing, Sign in, Get started free.
-// Signed in: the tool links (main five + a More menu), the student's name (opens My account) and a Sign out button.
+// Signed in: the tool links (main five + a More menu), the student's capybara and name (opens My account) and a Sign out button.
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import Logo from './Logo'
 import { homeFor, useAuth } from '../auth/AuthProvider'
-import { displayName, initialOf } from '../lib/displayName'
+import { displayName } from '../lib/displayName'
+import CapyAvatar from './avatars/CapyAvatar'
+import { avatarOf } from '../lib/avatar'
 
 // Links for signed-in students. The current page is highlighted.
 // Desktop: the five main tools, then a "More" menu for the rest. Phones (flat): every link in one
@@ -111,8 +113,9 @@ export default function PublicLayout() {
         {session && <div className="grow" />}
         {session ? (
           <>
-            <NavLink className="nav-user desk-only" to="/account" title={`My account · ${session.user.email ?? ''}`} aria-label={`My account, signed in as ${name}`}>
-              <span className="nav-avatar" aria-hidden="true">{initialOf(name)}</span>
+            {/* the student's capybara + name (the name hides on narrower screens); opens My account */}
+            <NavLink className="nav-user" to="/account" title={`My account · ${session.user.email ?? ''}`} aria-label={`My account, signed in as ${name}`}>
+              <span className="nav-avatar"><CapyAvatar avatar={avatarOf(session)} size={32} /></span>
               <span className="nav-name">{name}</span>
             </NavLink>
             <button className="btn sm" onClick={onSignOut}>Sign out</button>
@@ -138,7 +141,6 @@ export default function PublicLayout() {
       {session && (
         <div className="mob-only blk appnav-mob" style={{ padding: '8px 10px 0' }}>
           <nav className="row mob-nav" style={{ gap: 4 }} aria-label="Main"><AppLinks flat isAdmin={profile?.is_admin === true} /></nav>
-          <div className="small muted" style={{ padding: '4px 6px 0' }}>Signed in as <Link to="/account"><b>{name}</b></Link></div>
         </div>
       )}
 

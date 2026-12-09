@@ -1,0 +1,34 @@
+/* Capybara profile pictures: the badge, the picker grid and the change dialog. Uses the site tokens. */
+.capy-av{display:block;flex:none;border-radius:50%}
+
+/* picker */
+.capy-pick{border:0;margin:6px 0 0;padding:0;min-width:0}
+.capy-pick legend{padding:0;margin-bottom:6px}
+.capy-pick-hint{margin:-2px 0 10px}
+.capy-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.capy-opt{position:relative;display:grid;place-items:center;cursor:pointer;border-radius:50%}
+.capy-opt input{position:absolute;opacity:0;width:1px;height:1px}
+.capy-opt .capy-av{width:100%;max-width:64px;height:auto;aspect-ratio:1;box-shadow:0 0 0 1px var(--rule-strong);transition:transform var(--t) var(--ease),box-shadow var(--t) var(--ease)}
+.capy-opt:hover .capy-av{transform:translateY(-2px)}
+.capy-opt input:checked ~ .capy-av{box-shadow:0 0 0 3px var(--accent)}
+.capy-opt input:focus-visible ~ .capy-av{box-shadow:0 0 0 3px var(--accent),0 0 0 6px var(--focus-ring,rgba(4,120,87,.2));outline:2px solid var(--focus);outline-offset:3px}
+.capy-tick{position:absolute;right:max(0px,calc(50% - 34px));bottom:0;width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:none;place-items:center;border:2px solid var(--sheet)}
+.capy-opt input:checked ~ .capy-tick{display:grid}
+.capy-chosen{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:var(--fs-small)}
+@media (max-width:380px){.capy-grid{gap:8px}}
+
+/* "Change picture" button: the avatar with a small tag */
+.capy-change{position:relative;padding:0;border:0;background:none;cursor:pointer;border-radius:50%;flex:none}
+.capy-change .capy-av{box-shadow:0 0 0 1px var(--rule-strong)}
+.capy-change-tag{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);background:var(--sheet);border:1px solid var(--rule-strong);border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:700;color:var(--ink)}
+.capy-change:hover .capy-change-tag{border-color:var(--ink)}
+.capy-change:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+
+/* the dialog */
+.capy-dialog{width:min(520px,94vw);border:1px solid var(--rule);border-radius:var(--r-l);padding:22px;background:var(--sheet);color:var(--ink);box-shadow:var(--sh-float)}
+.capy-dialog::backdrop{background:rgba(42,42,42,.4)}
+@media (max-width:620px){.capy-dialog{width:calc(100vw - 24px);max-width:calc(100vw - 24px);padding:18px}}
+
+/* dashboard profile card on phones: picture and Edit details on one line, the details below */
+@media (max-width:620px){.profile-sum{order:3;flex-basis:100%}.profile-sum ~ .dash-reminders{order:4}}
+
