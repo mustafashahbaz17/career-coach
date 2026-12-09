@@ -95,7 +95,7 @@ export default function PublicLayout() {
 
   return (
     <>
-      <header className="pubnav">
+      <header className={`pubnav${session ? ' appnav' : ''}`}>
         <Link className="brand" to={session ? homeFor(profile) : '/'} style={{ padding: 0 }}>
           <Logo />
           <span className={session ? 'desk-only' : ''}>Career Coach</span>
@@ -130,7 +130,7 @@ export default function PublicLayout() {
         )}
       </header>
       {session && (
-        <div className="mob-only blk" style={{ padding: '8px 10px 0' }}>
+        <div className="mob-only blk appnav-mob" style={{ padding: '8px 10px 0' }}>
           <nav className="row mob-nav" style={{ gap: 4 }} aria-label="Main"><AppLinks flat isAdmin={profile?.is_admin === true} /></nav>
           <div className="small muted" style={{ padding: '4px 6px 0' }}>Signed in as <b>{session.user.email}</b></div>
         </div>

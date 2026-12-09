@@ -19,7 +19,7 @@ export function HelplineList({ withEmergency }: { withEmergency?: boolean }) {
       {list.map((h) => (
         <li key={h.name}>
           <a href={`tel:${h.dial}`}><b>{h.number}</b></a> <span>{h.name}</span>
-          <span className="small muted"> · {h.note}</span>
+          <span className="small muted helpline-note">{h.note}</span>
         </li>
       ))}
     </ul>

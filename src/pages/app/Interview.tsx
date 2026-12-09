@@ -372,7 +372,7 @@ function Simulator() {
               <label className="field"><span className="label">Practise for an application on your tracker</span>
                 <select className="inp" value={appId} onChange={(e) => { setAppId(e.target.value); setSetupError('') }}>
                   <option value="">Something else (type it below)</option>
-                  {apps.map((a) => <option key={a.id} value={a.id}>{a.title}, {a.organisation}</option>)}
+                  {apps.map((a) => <option key={a.id} value={a.id}>{a.title} at {a.organisation}</option>)}
                 </select>
               </label>
             )}
@@ -552,7 +552,7 @@ function PastSessions({ past }: { past: Past[] }) {
               {p.role_title || 'Interview'}
             </button>
             <span className="small muted">
-              {new Date(p.started_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}, {p.status === 'completed' && p.overall_score !== null ? `${Number(p.overall_score).toFixed(1)} / 10` : p.status === 'abandoned' ? 'ended early' : 'not finished'}
+              {new Date(p.started_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}: {p.status === 'completed' && p.overall_score !== null ? `${Number(p.overall_score).toFixed(1)} / 10` : p.status === 'abandoned' ? 'ended early' : 'not finished'}
             </span>
             {isReport(p.report) && (
               <button type="button" className="btn sm" style={{ alignSelf: 'flex-start' }} onClick={() => void downloadReportPdf(p.report as InterviewReport, new Date(p.started_at))}>Download report (PDF)</button>

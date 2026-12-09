@@ -89,7 +89,7 @@ export default function History() {
                 <span className="row" style={{ gap: 10 }}>
                   <span className="chip teal">{it.kind === 'tracks' ? 'Career tracks' : 'LinkedIn import'}</span>
                   {it.kind === 'tracks' ? (
-                    <span className="small">{it.tracks.slice(0, 3).map((t) => names[t.track_key] || t.track_key).join(' · ') || 'Report'}</span>
+                    <span className="small">{it.tracks.slice(0, 3).map((t) => names[t.track_key] || t.track_key).join(', ') || 'Report'}</span>
                   ) : (
                     <span className={`chip ${IMPORT_STATUS[it.status]?.[1] || 'line'}`}>{IMPORT_STATUS[it.status]?.[0] || it.status}</span>
                   )}
@@ -108,7 +108,7 @@ export default function History() {
 function TracksDetail({ it, names }: { it: Extract<Item, { kind: 'tracks' }>; names: Record<string, string> }) {
   return (
     <div className="stack-s" style={{ paddingBottom: 16 }}>
-      {it.confidence !== null && <span className="small muted num">Confidence {Math.round(Number(it.confidence) * 100)}%{it.needs_followup ? ' · we asked a couple of follow-up questions' : ''}</span>}
+      {it.confidence !== null && <span className="small muted num">Confidence {Math.round(Number(it.confidence) * 100)}%{it.needs_followup ? '. We asked a couple of follow-up questions.' : ''}</span>}
       <ol className="small" style={{ margin: 0, paddingLeft: 20 }}>
         {it.tracks.slice(0, 3).map((t) => (
           <li key={t.track_key} style={{ margin: '6px 0' }}>

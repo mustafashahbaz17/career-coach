@@ -13,7 +13,8 @@ import { useAuth } from '../../auth/AuthProvider'
 import ErrorNotice from '../../components/ErrorNotice'
 import EmailRemindersToggle from '../../components/EmailRemindersToggle'
 import BaraPose from '../../components/mascot/BaraPose'
-import { deadlineText, normaliseUrl, todayPk } from '../../lib/deadlines'
+import { normaliseUrl, todayPk } from '../../lib/deadlines'
+import DaysLeft from '../../components/DaysLeft'
 import { addApplication, FREE_TRACKER_LIMIT, TRACKER_FULL } from '../../lib/tracker'
 import VentDock from '../../components/VentDock'
 
@@ -161,7 +162,7 @@ export default function Tracker() {
       <div className="row between" style={{ flexWrap: 'wrap', gap: 10, marginBottom: 14 }}>
         <span className="small muted">
           {isFree ? `${apps.length} of ${FREE_TRACKER_LIMIT} cards on the Free plan` : `${apps.length} card${apps.length === 1 ? '' : 's'}`}
-          {' · '}<Link to="/matches">Find more in your matches</Link>
+          {'. '}<Link to="/matches">Find more in your matches</Link>
         </span>
         <button type="button" className="btn pri sm" onClick={() => openForm('saved')} disabled={full || loading || loadFailed}>+ Add an application</button>
       </div>
@@ -262,13 +263,12 @@ function TrackerCard(props: {
   onAskDelete: () => void; onCancelDelete: () => void; onDelete: () => void
 }) {
   const { app: a } = props
-  const d = deadlineText(a.deadline)
   const remindNote = !a.deadline ? 'Add a deadline to get reminders'
     : a.status !== 'saved' ? 'Reminders only go out while a card is in Saved'
     : !props.emailOn ? 'Email reminders are off for your account'
     : a.remind ? 'Emails 3 days and 1 day before' : ''
   return (
-    <article className={`tcard${props.dragging ? ' dragging' : ''}`} draggable onDragStart={props.onDragStart} onDragEnd={props.onDragEnd}>
+    <article className={`tcard pinned${props.dragging ? ' dragging' : ''}`} draggable onDragStart={props.onDragStart} onDragEnd={props.onDragEnd}>
       <div className="tcard-top">
         <b className="tcard-title">{a.title}</b>
         {!props.confirming && (
@@ -278,7 +278,7 @@ function TrackerCard(props: {
         )}
       </div>
       <span className="small muted">{a.organisation}</span>
-      <span className={`small tcard-due${d.urgent && a.status === 'saved' ? ' urgent' : ''}`}>{d.text}</span>
+      <DaysLeft deadline={a.deadline} size="s" muted={a.status !== 'saved' && a.status !== 'applied'} />
       {a.apply_url && <a className="small" href={a.apply_url} target="_blank" rel="noopener noreferrer">Open link ↗<span className="sr-only"> for {a.title}</span></a>}
 
       <div className="tcard-foot">

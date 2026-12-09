@@ -12,7 +12,7 @@ import { callWorkflow, type WorkflowFailure } from '../../lib/callWorkflow'
 import { useAuth } from '../../auth/AuthProvider'
 import ErrorNotice from '../../components/ErrorNotice'
 import BaraPose from '../../components/mascot/BaraPose'
-import { deadlineText } from '../../lib/deadlines'
+import DaysLeft from '../../components/DaysLeft'
 import { addApplication, TRACKER_FULL } from '../../lib/tracker'
 import VentDock from '../../components/VentDock'
 
@@ -205,9 +205,8 @@ function MatchFailure({ failure, onRetry, retrying, onDismiss }: { failure: Work
 }
 
 function MatchCard({ m, inTracker, saving, error, onSave }: { m: Match; inTracker: boolean; saving: boolean; error: string; onSave: () => void }) {
-  const d = deadlineText(m.deadline)
   const s = score(m.fit_score)
-  const where = [m.city, m.remote ? 'Remote' : null].filter(Boolean).join(' · ')
+  const where = [m.city, m.remote ? 'Remote' : null].filter(Boolean).join(', ')
   return (
     <article className="card match-card stack-s">
       <div className="row between" style={{ alignItems: 'flex-start', gap: 12 }}>
@@ -218,7 +217,7 @@ function MatchCard({ m, inTracker, saving, error, onSave }: { m: Match; inTracke
             {m.verified === false && <span className="chip line warn-chip" style={{ fontSize: 11 }}>Not yet verified</span>}
           </div>
           <h3 style={{ margin: 0, overflowWrap: 'anywhere' }}>{m.title}</h3>
-          <span className="muted">{m.organisation}{where ? ` · ${where}` : ''}</span>
+          <span className="muted">{m.organisation}{where ? `, ${where}` : ''}</span>
         </div>
         {s !== null && (
           <div className="fit" aria-label={`Fit score ${s} out of 100`}>
@@ -228,7 +227,7 @@ function MatchCard({ m, inTracker, saving, error, onSave }: { m: Match; inTracke
         )}
       </div>
 
-      <span className={`small${d.urgent ? ' urgent' : ''}`} style={d.urgent ? { color: 'var(--coral-d)', fontWeight: 700 } : undefined}>{d.text}</span>
+      <DaysLeft deadline={m.deadline} size="m" />
 
       {m.why_you_qualify && (
         <div className="match-why">

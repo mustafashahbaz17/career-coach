@@ -25,8 +25,8 @@ export function deadlineText(deadline: string | null | undefined): { text: strin
   if (n === null || !deadline) return { text: 'No deadline listed', urgent: false, past: false }
   if (n < 0) return { text: `Closed ${formatDate(deadline)}`, urgent: false, past: true }
   if (n === 0) return { text: 'Closes today', urgent: true, past: false }
-  if (n === 1) return { text: `Closes tomorrow · ${formatDate(deadline)}`, urgent: true, past: false }
-  return { text: `Closes ${formatDate(deadline)} · ${n} days left`, urgent: n <= 3, past: false }
+  if (n === 1) return { text: `Closes tomorrow, ${formatDate(deadline)}`, urgent: true, past: false }
+  return { text: `Closes ${formatDate(deadline)}, ${n} days left`, urgent: n <= 3, past: false }
 }
 
 // Links students paste: accept "example.com/jobs" as well as full https links

@@ -1,0 +1,162 @@
+/* Design refresh (9 Dec, for review): professional, a little playful, and specific to recruitment season.
+   - Type: Bricolage Grotesque for headings (friendly, slightly quirky), Atkinson Hyperlegible for text (very
+     readable). Both bundled with the site.
+   - Signature: days left to a deadline as a big number (DaysLeft.tsx), orange inside a week.
+   - Status as rubber stamps; tracker cards pinned to the board; the Closing soon panel in green.
+   - Ivory with a quiet paper texture; white panels stay plain.
+   - Corners by hierarchy: panels 12, cards 8, labels 4. Flat panels; only things that float have a shadow. */
+
+:root{
+  --serif:"Bricolage Grotesque Variable","Bricolage Grotesque",system-ui,sans-serif;
+  --sans:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --soon:#C85F0C;                /* orange for big numbers on white/ivory (4.1:1, large text) */
+  /* paper: soft fibres and a fine speckle, dark on ivory, very low contrast */
+  --paper-tex:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .23  0 0 0 0 .2  0 0 0 0 .15  0 0 0 .55 -.22'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)' opacity='.5'/%3E%3C/svg%3E"),
+  --fibre-tex:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .05' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3  0 0 0 0 .27  0 0 0 0 .2  0 0 0 .9 -.42'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.35'/%3E%3C/svg%3E");
+}
+body{font-family:var(--sans);font-size:16px;line-height:1.6;background-color:var(--paper);background-image:var(--paper-tex),var(--fibre-tex);background-attachment:fixed}
+.splash{font-family:var(--sans)}
+.pubnav:not(.appnav){background-color:transparent}
+
+/* Type: numbers in the heading face (Atkinson's slashed zero is for text) */
+.num{font-family:var(--serif)}
+/* Type */
+h1,h2,.brand{font-family:var(--serif);font-weight:700;letter-spacing:-.025em;font-stretch:95%}
+h1{line-height:1.05}
+h2{line-height:1.12}
+h3,h4{font-family:var(--serif);font-weight:650;letter-spacing:-.01em}
+.btn{font-family:var(--sans);font-weight:700;letter-spacing:0}
+.iv-timer,.iv-score b,.admin-stat b,.fit b,.ed-n,.mk-n,.pt-name,.foot-cols .row b,.plan-card h3,.track-rank,.sec-num{font-family:var(--serif);font-weight:700}
+.iv-q{font-family:var(--serif);font-weight:600;letter-spacing:-.015em}
+.label{font-weight:700;letter-spacing:0}
+
+/* Corners by hierarchy, flat panels */
+.card,.board-col,.plan-card,.auth-card,form.card,.ed-shot{box-shadow:none}
+.card,.plan-card,.auth-card,.board-col{border-radius:12px}
+.tcard,.sug,.opt,.acct{border-radius:8px}
+.chip{border-radius:4px}
+
+/* ---------- Days left (the signature) ---------- */
+.dl{display:inline-flex;align-items:center;gap:10px;color:var(--ink)}
+.dl-n{font-family:var(--serif);font-weight:750;line-height:.9;letter-spacing:-.03em;color:var(--green);font-variant-numeric:tabular-nums}
+.dl-label{display:grid;font-size:13px;line-height:1.25;font-weight:700;color:var(--ink)}
+.dl-date{font-weight:400;color:var(--muted)}
+.dl-s .dl-n{font-size:26px}
+.dl-m .dl-n{font-size:34px}
+.dl-l .dl-n{font-size:46px}
+.dl-soon .dl-n{color:var(--soon)}
+.dl-soon .dl-label{color:var(--soon)}
+.dl-none .dl-label,.dl-past .dl-label{font-weight:400;color:var(--muted)}
+
+/* ---------- Closing soon (dashboard, the one green panel) ---------- */
+.closing-soon{background:var(--green);color:#F1EBDF;border-radius:12px;padding:clamp(18px,3vw,28px);margin-bottom:clamp(20px,3vw,32px)}
+.closing-soon h2{color:#F1EBDF;margin:0;font-size:clamp(22px,2.6vw,28px)}
+.closing-soon a{color:#F1EBDF;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:4px}
+.closing-soon .cs-link{font-weight:700}
+.cs-empty{margin:10px 0 0;color:#DDD8CB}
+.cs-list{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 28px}
+.cs-list li{display:flex;flex-direction:column;gap:8px;padding:12px 0 0;border-top:1px solid rgba(241,235,223,.22)}
+.closing-soon .dl-n{color:#F1EBDF}
+.closing-soon .dl-label{color:#F1EBDF}
+.closing-soon .dl-date{color:#C2C2B0}
+.closing-soon .dl-soon .dl-n,.closing-soon .dl-soon .dl-label{color:var(--accent)}
+.cs-what{display:grid;gap:2px}
+.cs-what span{color:#C2C2B0;font-size:14px}
+
+/* ---------- Tracker: pinned index cards, stamps ---------- */
+.board-col{background:rgba(255,255,255,.55);border:1px solid var(--rule)}
+.tcard.pinned{position:relative;background:#fff;border:1px solid #E6E0D2;box-shadow:0 1px 0 rgba(42,42,42,.04);margin-top:8px;transition:transform .18s ease,box-shadow .18s ease}
+.tcard.pinned::before{content:"";position:absolute;top:-7px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#FFB27A 0 25%,var(--accent) 45%,#C85F0C 100%);box-shadow:0 2px 2px rgba(0,0,0,.18)}
+.tcard.pinned:nth-child(odd)::before{left:44%}
+.tcard.pinned.dragging{transform:rotate(2.5deg) scale(1.02);box-shadow:0 10px 24px rgba(42,42,42,.16)}
+.tcard .dl{margin:4px 0 2px}
+
+.status-pill{--stamp:#5A5A5A;background:transparent!important;border:2px solid var(--stamp)!important;border-radius:5px;transform:rotate(-2.5deg);
+  box-shadow:none!important;color:var(--stamp);align-self:flex-start;width:auto!important;flex:0 0 auto}
+.tcard-foot{align-items:center}
+.status-pill[data-status=applied]{--stamp:#3A4534}
+.status-pill[data-status=interview]{--stamp:#B8560A}
+.status-pill[data-status=offer]{--stamp:#2F6B2F;transform:rotate(-4deg)}
+.status-pill[data-status=rejected]{--stamp:#9B3B26}
+.status-pill[data-status=withdrawn]{--stamp:#7A7A7A}
+.status-dot{display:none}
+.status-pill select.tcard-move{padding:3px 24px 3px 10px!important;border-radius:4px!important;color:var(--stamp)!important;font-family:var(--serif);font-weight:700;font-size:13px}
+.status-pill::after{border-color:var(--stamp)!important}
+.status-pill:has(select:focus-visible){transform:none}
+@media (prefers-reduced-motion:reduce){.tcard.pinned{transition:none}.tcard.pinned.dragging{transform:none}}
+
+/* ---------- Matches ---------- */
+.match-card .dl{margin:2px 0}
+
+/* ---------- Landing hero with the eligibility check ---------- */
+.hero-split{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(320px,.95fr);gap:clamp(24px,5vw,64px);align-items:center}
+.hero-split h1{font-size:clamp(38px,5.2vw,64px)}
+@media (max-width:900px){.hero-split{grid-template-columns:1fr}}
+.elig{padding:clamp(18px,2.4vw,26px);display:grid;gap:14px;background:#fff;border:1px solid var(--rule);box-shadow:0 14px 40px rgba(58,69,52,.10)!important;transform:rotate(.6deg)}
+.elig-title{margin:0;font-size:20px;letter-spacing:-.015em}
+.elig-inputs{display:grid;grid-template-columns:.7fr 1.6fr 1fr;gap:10px}
+@media (max-width:520px){.elig-inputs{grid-template-columns:1fr 1fr}.elig-inputs .field:nth-child(2){grid-column:1 / -1;order:3}}
+.elig-count{margin:0;font-size:15px}
+.elig-count b{font-family:var(--serif);font-size:30px;font-weight:750;color:var(--green);margin-right:4px}
+.elig-list{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.elig-list li{display:grid;grid-template-columns:26px 1fr;gap:8px;padding:9px 0;border-top:1px solid var(--rule);font-size:14.5px}
+.elig-mark{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:12px;font-weight:700}
+.elig-list li.yes .elig-mark{background:var(--green);color:#F1EBDF}
+.elig-list li.no .elig-mark{background:#F3E3D6;color:#9C4A0E}
+.elig-list li.no b{color:var(--ink-2,#444)}
+.elig-why{display:block;color:var(--muted);font-size:13.5px}
+.elig-foot{margin:0;color:var(--muted)}
+
+/* ---------- carried over from the 8 Dec design pass (dashboard lists) ---------- */
+.page-head{border-bottom:1px solid var(--rule)}
+.track-list{list-style:none;margin:0;padding:0;overflow:hidden}
+.track-row{display:grid;grid-template-columns:64px minmax(0,1fr) minmax(120px,200px);gap:4px 20px;align-items:center;padding:18px 22px;max-width:none}
+.track-row + .track-row{border-top:1px solid var(--rule)}
+.track-rank{font-size:46px;line-height:1;color:var(--green)}
+.track-body h3{margin:0;font-size:19px}
+.track-body p{margin:2px 0 0}
+.track-why{color:var(--ink-2)}
+.track-score .bar{height:6px}
+.tool-index{list-style:none;margin:0;padding:0;overflow:hidden}
+.tool-index li{max-width:none}
+.tool-index li + li{border-top:1px solid var(--rule)}
+.tool-row{display:grid;grid-template-columns:22px minmax(150px,200px) minmax(0,1fr) auto;gap:16px;align-items:center;padding:14px 22px;color:var(--ink);text-decoration:none;transition:background-color .15s}
+.tool-row > svg{color:var(--green)}
+.tool-row > b{font-weight:700}
+a.tool-row:hover{background:var(--paper-2);color:var(--ink)}
+a.tool-row:hover > b{text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:4px}
+a.tool-row:focus-visible{outline:none;box-shadow:inset 0 0 0 3px rgba(58,69,52,.35)}
+.tool-row[aria-disabled=true]{opacity:.6}
+.tool-tag{padding:2px 8px;border:1px solid var(--accent);border-radius:4px;font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap}
+.helpline-note{display:block}
+@media (max-width:700px){
+  .track-row{grid-template-columns:44px minmax(0,1fr);padding:16px}
+  .track-rank{font-size:34px}
+  .track-score{grid-column:2}
+  .tool-row{grid-template-columns:22px minmax(0,1fr) auto;padding:14px 16px;gap:4px 12px}
+  .tool-row > .small{grid-column:2 / -1}
+  .tool-row > .tool-tag{grid-row:1;grid-column:3}
+}
+.stack-l{gap:clamp(32px,4vw,48px)}
+main{padding-bottom:clamp(48px,6vw,96px)}
+main:has(> .ed),main:has(> div > .ed){padding-bottom:0}
+
+/* Matches: one ranked list (no uneven two-column gaps); the fit score sits on the right of each row */
+.match-list{grid-template-columns:1fr!important;gap:14px!important;max-width:880px}
+.match-card{padding:clamp(18px,2.4vw,26px)}
+
+/* Signed-in navbar: a floating green bar with rounded corners */
+.pubnav.appnav{width:min(1180px,calc(100% - 24px));margin:12px auto 0;top:10px;border-radius:20px;border:0;box-shadow:0 10px 28px -10px rgba(31,42,34,.5)}
+.appnav nav a.btn,.appnav .nav-more>.btn{border-radius:12px}
+.appnav nav a.btn.active,.appnav nav a.btn[aria-current=page]{background:rgba(241,235,223,.16)!important;text-decoration:none}
+.appnav>.btn{border-radius:12px}
+@media (max-width:900px){
+  .appnav-mob{width:calc(100% - 24px);margin:6px auto 0;border-radius:16px}
+}
+
+/* Logo mark on an ivory tile */
+.logo-tile{display:inline-grid;place-items:center;flex:none;background:#F6F1E2;border-radius:24%;box-shadow:inset 0 0 0 1px rgba(31,42,34,.14)}
+.logo-tile img{width:88%;height:88%;object-fit:contain;display:block}
+@media (max-width:520px){.pubnav .logo-tile{width:34px!important;height:34px!important}}
+@media (max-width:520px){.pubnav{gap:6px}.pubnav .brand{font-size:16px;gap:7px}.pubnav .brand .logo-tile{width:32px!important;height:32px!important}}

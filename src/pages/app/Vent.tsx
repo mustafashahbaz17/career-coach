@@ -111,7 +111,7 @@ export default function Vent() {
             />
             <div className="row between">
               <span id="vent-count" className="small muted num" style={over ? { color: 'var(--coral-d)' } : undefined}>
-                {over ? `${draft.length - MAX_CHARS} characters too long` : `${draft.length} / ${MAX_CHARS}`} · Enter to send, Shift+Enter for a new line
+                {over ? `${draft.length - MAX_CHARS} characters too long` : `${draft.length} / ${MAX_CHARS}`}. Enter sends, Shift+Enter adds a line
               </span>
               <button type="submit" className="btn pri" disabled={sending || !draft.trim() || over || loading || loadFailed}>
                 {sending ? <><span className="spinner" /> Sending…</> : 'Send'}

@@ -145,7 +145,7 @@ export default function Coach() {
             <label className="sr-only" htmlFor="coach-box">Your question</label>
             <textarea id="coach-box" ref={boxRef} className="inp" rows={3} placeholder="Ask your coach…" value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={onKey} aria-invalid={over ? 'true' : undefined} disabled={loading || loadFailed} />
             <div className="row between" style={{ flexWrap: 'wrap', gap: 8 }}>
-              <span className="small muted num" style={over ? { color: 'var(--coral-d)' } : undefined}>{over ? `${draft.length - MAX} characters too long` : `${draft.length} / ${MAX}`}{allow && ` · ${allow}`}</span>
+              <span className="small muted num" style={over ? { color: 'var(--coral-d)' } : undefined}>{over ? `${draft.length - MAX} characters too long` : `${draft.length} / ${MAX}`}{allow && `. ${allow}`}</span>
               <div className="row" style={{ gap: 8 }}>
                 {turns.length > 0 && !confirmClear && <button type="button" className="btn ghost sm" onClick={() => setConfirmClear(true)} disabled={busy}>Clear chat</button>}
                 <button type="submit" className="btn pri" disabled={busy || !draft.trim() || over || allowance.left === 0 || loading || loadFailed}>{busy ? <><span className="spinner" /> Sending…</> : 'Send'}</button>

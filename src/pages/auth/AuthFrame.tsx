@@ -25,7 +25,7 @@ export default function AuthFrame({ children }: { children: ReactNode }) {
         <div style={{ width: 'min(440px,100%)' }}>
           {/* On phones the text column moves below the form, so show the logo (link home) at the top */}
           <Link className="brand mob-only blk" to="/" style={{ padding: '0 0 18px' }}>
-            <span className="row" style={{ gap: 9 }}><Logo size={26} /><span>Career Coach</span></span>
+            <span className="row" style={{ gap: 9 }}><Logo size={38} /><span>Career Coach</span></span>
           </Link>
           <div className="auth-card">{children}</div>
         </div>
