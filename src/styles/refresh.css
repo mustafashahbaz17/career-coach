@@ -364,18 +364,3 @@ body{background-image:var(--linen-tex);background-size:400px 400px;background-at
 .plan-card.plan-premium:not(.rec) li{border-color:var(--dark-pop-line)}
 .plan-card.plan-premium:not(.rec) .btn:not(.pri){background:transparent;color:#F1EBDF;border-color:rgba(241,235,223,.5)}
 .filter-chip.on,button.chip[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--dark-pop)!important;border-color:var(--dark-pop)!important}
-
-/* tips slideshow: the same dark green as the admin tables; the illustration panel stays light so the drawings read */
-.tips-show{background:var(--dark-pop)!important;border-color:var(--dark-pop)!important;color:#F1EBDF;
-  --ink:#F1EBDF;--head:#F1EBDF;--ink-2:#DDD8CB;--muted:#C2C2B0;--rule:var(--dark-pop-line);--rule-strong:rgba(241,235,223,.34)}
-.tips-show h3,.tips-show h4,.tips-show b{color:#F1EBDF}
-.tips-show .muted,.tips-show .small{color:#C2C2B0}
-.tips-show .tips-slide p{color:#DDD8CB}
-.tips-show .tips-btn{background:transparent;color:#F1EBDF;border-color:rgba(241,235,223,.45)}
-.tips-show .tips-btn:hover{background:rgba(241,235,223,.12)}
-.tips-show .tips-dots button{background:rgba(241,235,223,.3)}
-.tips-show .tips-dots button.on{background:#FF8C2F}
-.tips-show .btn:not(.pri){background:transparent;color:#F1EBDF;border-color:rgba(241,235,223,.5)}
-.tips-show .btn:not(.pri):hover{background:rgba(241,235,223,.12)}
-.tips-show:focus-visible,.tips-show .tips-btn:focus-visible,.tips-show .tips-dots button:focus-visible{outline-color:rgba(255,140,47,.8)}
-.tips-show.hand::after{border-color:rgba(241,235,223,.35)}
