@@ -21,7 +21,7 @@ export default function CapyDance() {
   if (!on) return null
   return (
     <div className="capy-dance" aria-hidden="true">
-      <div className="capy-dance-in"><BaraPose pose="offer" size={170} motion="none" /></div>
+      <div className="capy-dance-in"><BaraPose pose="offer" size={170} motion="none" noOranges /></div>
     </div>
   )
 }

@@ -15,17 +15,20 @@ type Props = {
   label?: string
   motion?: 'idle' | 'pop' | 'none'
   className?: string
+  noOranges?: boolean // drops the oranges stacked on his head (used for the logo dance)
 }
 
-export default function BaraPose({ pose, size = 120, label, motion = 'idle', className }: Props) {
+export default function BaraPose({ pose, size = 120, label, motion = 'idle', className, noOranges }: Props) {
   const p = POSES[pose]
+  // each orange is its own <g transform="translate(…)"> group that uses the pose's orange shading gradient
+  const art = noOranges ? p.svg.replace(/<g transform="translate\([^"]*\)[^"]*">(?:(?!<\/g>)[\s\S])*?bara-offer-o(?:(?!<\/g>)[\s\S])*?<\/g>/g, '') : p.svg
   return (
     <span className={`bara-pose bara-${motion} ${className || ''}`} style={{ width: typeof size === 'number' ? `${size}px` : size }}>
       <svg
         viewBox={p.viewBox}
         width="100%"
         {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true, focusable: false })}
-        dangerouslySetInnerHTML={{ __html: (label ? `<title>${label}</title>` : '') + p.svg }}
+        dangerouslySetInnerHTML={{ __html: (label ? `<title>${label}</title>` : '') + art }}
       />
     </span>
   )
