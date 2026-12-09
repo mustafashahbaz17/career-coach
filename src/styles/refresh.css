@@ -339,3 +339,17 @@ body{background-image:var(--linen-tex);background-size:400px 400px;background-at
 .filter-chip:hover{border-color:#3A4534}
 .filter-chip.on{background:#3A4534;color:#fff;border-color:#3A4534}
 .filter-chip:focus-visible{outline:2px solid #FF8C2F;outline-offset:2px}
+
+/* ---------- tables: dark colour scheme only (no lift, shadow or layout change) ---------- */
+.table-wrap{--tb-bg:#222B21;--tb-alt:#283226;--tb-hover:#3D3727;--tb-head:#141A13;--tb-text:#F1EBDF;--tb-muted:#C2C2B0}
+.table-wrap table{background:var(--tb-bg);color:var(--tb-text);border-radius:12px;overflow:hidden}
+.table-wrap th{background:var(--tb-head);color:var(--tb-muted);border-bottom:1px solid rgba(255,140,47,.6)}
+.table-wrap td{background:var(--tb-bg);color:var(--tb-text);border-bottom-color:rgba(241,235,223,.08)}
+.table-wrap tbody tr:nth-child(even) td{background:var(--tb-alt)}
+.table-wrap tbody tr:hover td{background:var(--tb-hover)}
+.table-wrap td b{color:var(--tb-text)}
+.table-wrap td .muted,.table-wrap td.muted,.table-wrap td .small.muted{color:var(--tb-muted)!important}
+.table-wrap td a{color:var(--tb-text)}
+.table-wrap td .chip{border-color:rgba(241,235,223,.35);color:var(--tb-muted);background:transparent}
+.table-wrap td select,.table-wrap td input{background:var(--tb-head);color:var(--tb-text);border-color:rgba(241,235,223,.3)}
+.table-wrap td select option{background:var(--tb-head);color:var(--tb-text)}
