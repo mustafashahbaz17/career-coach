@@ -260,7 +260,7 @@ export default function AboutYou({ editing, onSaved }: { editing: boolean; onSav
                 <span>
                   {cvBusy === 'reading' ? <><span className="spinner" /> Reading your PDF…</>
                     : cvBusy === 'importing' ? <><span className="spinner" /> Importing…</>
-                    : cvName ? <><b>{cvName}</b><span className="small muted"> · choose another</span></>
+                    : cvName ? <><b>{cvName}</b><span className="small muted">. Choose another</span></>
                     : <><b>Upload your CV</b><span className="small muted"> or drag a PDF here</span></>}
                 </span>
               </label>
@@ -520,7 +520,7 @@ const EXTRA_SECTIONS: { key: ExtraKey; title: string; head: (i: Item) => string;
   { key: 'publications', title: 'Publications', head: (i) => i.title || '', sub: (i) => join(i.publisher, i.date) },
   { key: 'volunteering', title: 'Volunteering', head: (i) => join(i.role, i.org), sub: (i) => join(i.cause, span(i.start, i.end)) },
 ]
-function join(...parts: (string | null | undefined)[]) { return parts.map((p) => (p || '').trim()).filter(Boolean).join(' · ') }
+function join(...parts: (string | null | undefined)[]) { return parts.map((p) => (p || '').trim()).filter(Boolean).join(', ') }
 function span(a?: string | null, b?: string | null) { return a || b ? `${a || ''} to ${b || 'Present'}`.trim() : '' }
 const itemsOf = (extra: LinkedInExtra, key: ExtraKey) => (Array.isArray(extra[key]) ? extra[key]! : []).filter((i) => i && Object.values(i).some(Boolean))
 
@@ -541,7 +541,7 @@ function LinkedInExtras({ extra, keep, setKeep }: { extra: LinkedInExtra; keep: 
     <details className="li-extra">
       <summary>
         <b>More from your LinkedIn</b>
-        <span className="small muted"> · {sections.map((s) => s.title.toLowerCase()).join(', ')}</span>
+        <span className="small muted">: {sections.map((s) => s.title.toLowerCase()).join(', ')}</span>
       </summary>
       <p className="small muted" style={{ margin: '4px 0 10px' }}>
         Tick a section to add it to your Base CV for the CV studio when you press Continue. Nothing here is saved unless you tick it.
@@ -552,13 +552,13 @@ function LinkedInExtras({ extra, keep, setKeep }: { extra: LinkedInExtra; keep: 
             <legend className="sr-only">{s.title}</legend>
             <label className="check">
               <input type="checkbox" checked={keep.has(s.key)} onChange={() => toggle(s.key)} />
-              <span><b>{s.title}</b> <span className="small muted">({itemsOf(extra, s.key).length}) · add to my Base CV</span></span>
+              <span><b>{s.title}</b> <span className="small muted">({itemsOf(extra, s.key).length}). Add to my Base CV</span></span>
             </label>
             <ul>
               {itemsOf(extra, s.key).map((i, n) => (
                 <li key={n}>
                   <span>{s.head(i) || 'Untitled'}</span>
-                  {s.sub(i) && <span className="small muted"> · {s.sub(i)}</span>}
+                  {s.sub(i) && <span className="small muted">, {s.sub(i)}</span>}
                 </li>
               ))}
             </ul>

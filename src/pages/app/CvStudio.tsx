@@ -234,7 +234,7 @@ export default function CvStudio() {
                   <label className="row small" style={{ gap: 8 }}>
                     <span className="muted">Version</span>
                     <select className="inp" style={{ width: 'auto', padding: '6px 10px', minHeight: 0 }} value={selId} onChange={(e) => pick(e.target.value)}>
-                      {versions.map((v) => <option key={v.id} value={v.id}>{v.label} · {new Date(v.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</option>)}
+                      {versions.map((v) => <option key={v.id} value={v.id}>{v.label} ({new Date(v.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })})</option>)}
                     </select>
                   </label>
                 )}
@@ -247,7 +247,7 @@ export default function CvStudio() {
               )}
               <label className="cv-drop" style={{ padding: 10 }}>
                 <input type="file" accept="application/pdf,.pdf" className="sr-only" onChange={(e) => { void onPdf(e.target.files?.[0]); e.target.value = '' }} disabled={reading} />
-                <span>{reading ? <><span className="spinner" /> Reading your PDF…</> : <><b>{versions.length ? 'Replace with a PDF' : 'Upload your CV (PDF)'}</b><span className="small muted"> · or paste below</span></>}</span>
+                <span>{reading ? <><span className="spinner" /> Reading your PDF…</> : <><b>{versions.length ? 'Replace with a PDF' : 'Upload your CV (PDF)'}</b><span className="small muted">, or paste it below</span></>}</span>
               </label>
               <label className="field">
                 <span className="label">CV text</span>
@@ -270,7 +270,7 @@ export default function CvStudio() {
                   <span className="label">An application on your tracker</span>
                   <select className="inp" value={appId} onChange={(e) => { setAppId(e.target.value); setTargetError('') }}>
                     <option value="">Something else (type it below)</option>
-                    {apps.map((a) => <option key={a.id} value={a.id}>{a.title} · {a.organisation}</option>)}
+                    {apps.map((a) => <option key={a.id} value={a.id}>{a.title} at {a.organisation}</option>)}
                   </select>
                 </label>
               )}
@@ -305,7 +305,7 @@ export default function CvStudio() {
               <section className="card stack-m" aria-labelledby="sug-h">
                 <div className="row between" style={{ flexWrap: 'wrap', gap: 8 }}>
                   <h3 id="sug-h" style={{ margin: 0 }}>3. Suggestions</h3>
-                  <span className="small muted">{decided} of {sugs.length} decided · {kept} kept</span>
+                  <span className="small muted">{decided} of {sugs.length} decided, {kept} kept</span>
                 </div>
                 {summary && <p className="small" style={{ margin: 0 }}>{summary}</p>}
                 {decideError && <span className="small" role="alert" style={{ color: 'var(--coral-d)' }}>{decideError}</span>}
@@ -387,7 +387,7 @@ export default function CvStudio() {
                   {versions.map((v) => (
                     <li key={v.id}>
                       <button type="button" className={`linkish${v.id === selId ? ' on' : ''}`} onClick={() => pick(v.id)}>{v.label}</button>
-                      <span className="small muted"> · {new Date(v.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span>
+                      <span className="small muted"> ({new Date(v.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })})</span>
                     </li>
                   ))}
                 </ul>

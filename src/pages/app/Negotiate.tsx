@@ -105,7 +105,7 @@ function Drafter() {
             <label className="field"><span className="label">Fill in from your tracker</span>
               <select className="inp" defaultValue="" onChange={(e) => { const a = apps.find((x) => x.id === e.target.value); if (a) { set('role', a.title); set('org', a.organisation) } }}>
                 <option value="">Choose an offer or interview…</option>
-                {apps.map((a) => <option key={a.id} value={a.id}>{a.title} · {a.organisation}</option>)}
+                {apps.map((a) => <option key={a.id} value={a.id}>{a.title} at {a.organisation}</option>)}
               </select>
             </label>
           )}

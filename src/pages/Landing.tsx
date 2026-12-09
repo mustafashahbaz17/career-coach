@@ -6,6 +6,7 @@
 import { Link } from 'react-router-dom'
 import BaraPose from '../components/mascot/BaraPose'
 import PlanCards from '../components/PlanCards'
+import EligibilityCheck from '../components/EligibilityCheck'
 import { useAuth } from '../auth/AuthProvider'
 
 const STEPS = [
@@ -75,7 +76,8 @@ export default function Landing() {
   return (
     <div className="ed">
       {/* Hero: headline, one sentence, one button, one link. Then the real product, large. */}
-      <section className="wrap ed-hero" aria-labelledby="ed-title">
+      <section className="wrap ed-hero hero-split" aria-labelledby="ed-title">
+        <div className="hero-copy">
         <h1 id="ed-title">See which programmes you qualify for, and when they close.</h1>
         <p className="ed-lead">
           Career Coach checks your CGPA, degree and graduation year against management trainee programmes, internships and scholarships,
@@ -85,6 +87,8 @@ export default function Landing() {
           <Link className="btn pri" to="/signup">Get started free</Link>
           <Link to="/walkthrough">See how it works</Link>
         </div>
+        </div>
+        <EligibilityCheck />
       </section>
       <figure className="wrap ed-hero-shot">
         <Shot eager s={SHOT('tracker', 'The application tracker: a sample student’s applications in columns from Saved to Offer, each with its deadline', 700)} />

@@ -15,21 +15,21 @@ import Icon, { type IconName } from '../../components/Icon'
 import TrackCards, { toShownTrack, type ShownTrack } from '../../components/TrackCards'
 import EmailRemindersToggle from '../../components/EmailRemindersToggle'
 import BaraPose from '../../components/mascot/BaraPose'
-import type { BaraPoseName } from '../../components/mascot/baraPoses'
 import VentDock from '../../components/VentDock'
+import ClosingSoon from '../../components/ClosingSoon'
 
 const LOAD_FAILED = { code: 'load_failed', message: 'We couldn’t load your tracks. Please try again.', retryable: true }
 const PLAN_LABEL: Record<string, string> = { free: 'Free plan', pro: 'Pro plan', premium: 'Premium plan' }
 const YEAR_LABEL: Record<string, string> = { '1st': '1st year', '2nd': '2nd year', '3rd': '3rd year', '4th': '4th year', '5th': '5th year', graduated: 'Graduated' }
 
-const COMING: { title: string; text: string; icon: IconName; premium?: boolean; bara?: BaraPoseName; to?: string }[] = [
+const COMING: { title: string; text: string; icon: IconName; premium?: boolean; to?: string }[] = [
   { title: 'Opportunity matches', text: 'Programmes you’re eligible for, with why you qualify and what you’re missing.', icon: 'search', to: '/matches' },
-  { title: 'Tracker', text: 'Every application on one board, with deadline reminder emails.', icon: 'board', bara: 'deadline', to: '/tracker' },
+  { title: 'Tracker', text: 'Every application on one board, with deadline reminder emails.', icon: 'board', to: '/tracker' },
   { title: 'CV studio', text: 'Line-by-line rewordings for a role. You accept or reject each one.', icon: 'cv', to: '/cv' },
   { title: 'Coach', text: 'Recruitment questions, answered using your profile and tracker.', icon: 'chat', to: '/coach' },
   { title: 'Interview practice', text: 'Timed mock interviews with scored feedback.', icon: 'mic', premium: true, to: '/interview' },
   { title: 'Negotiation help', text: 'A polite email and talking points to ask for a better offer.', icon: 'mail', premium: true, to: '/negotiate' },
-  { title: 'Vent space', text: 'A private chat for rejections and pressure. Not a crisis service.', icon: 'shield', bara: 'vent', to: '/vent' },
+  { title: 'Vent space', text: 'A private chat for rejections and pressure. Not a crisis service.', icon: 'shield', to: '/vent' },
 ]
 
 export default function Dashboard() {
@@ -86,13 +86,15 @@ export default function Dashboard() {
     <div className="wrap" style={{ paddingTop: 'clamp(16px,3vw,30px)' }}>
       <div className="page-head">
         <div>
-          <h1 style={{ fontSize: 'clamp(26px,3.4vw,36px)' }}>Hi{firstName ? `, ${firstName}` : ''} 👋</h1>
-          <p className="muted">Your profile, career tracks and tools.</p>
+          <h1 style={{ fontSize: 'clamp(26px,3.4vw,36px)' }}>Hi{firstName ? `, ${firstName}` : ''}</h1>
+          <p className="muted">What’s closing soon, your career tracks and your tools.</p>
         </div>
         <Link to="/pricing" className={`chip ${plan === 'premium' ? 'gold' : plan === 'pro' ? 'teal' : 'line'}`} title="See plans">
           {PLAN_LABEL[plan] || plan}
         </Link>
       </div>
+
+      {onboarded && <ClosingSoon />}
 
       {!onboarded && (
         <div className="card warn row between" style={{ marginBottom: 18 }}>
@@ -121,7 +123,7 @@ export default function Dashboard() {
           <div className="sec-title">
             <div>
               <h2>Your career tracks</h2>
-              {source === 'ai' && <p className="small muted">With personal explanations · {when}</p>}
+              {source === 'ai' && <p className="small muted">With personal explanations, written {when}</p>}
               {source === 'quiz' && <p className="small muted">Based on your quiz answers. Personal explanations will appear once our AI has looked at your answers.</p>}
             </div>
             {onboarded && <Link className="btn sm ghost" to="/history">See history</Link>}
@@ -142,29 +144,30 @@ export default function Dashboard() {
           )}
         </section>
 
-        {/* Tools: each card opens its page */}
-        <section className="stack-m" aria-label="Your tools">
-          <h2>Your tools</h2>
-          <div className="grid g3">
-            {COMING.map((c) => {
-              const body = (
-                <>
-                <div className="row between">
-                  <span className="row" style={{ gap: 8, color: 'var(--teal-d)' }}><Icon name={c.icon} /><b style={{ color: 'var(--ink)' }}>{c.title}</b></span>
-                  {c.to ? <span className="chip mint" style={{ fontSize: 11 }}>Open →</span> : <span className="chip line" style={{ fontSize: 11 }}>Coming soon</span>}
-                </div>
-                <div className="row" style={{ flexWrap: 'nowrap', alignItems: 'flex-end', gap: 8 }}>
-                  <p className="small muted grow" style={{ margin: 0 }}>{c.text}</p>
-                  {c.bara && <BaraPose pose={c.bara} size={74} motion="none" />}
-                </div>
-                {c.premium && <span className="chip gold" style={{ alignSelf: 'flex-start', fontSize: 11 }}>Premium</span>}
-                </>
-              )
-              return c.to
-                ? <Link key={c.title} to={c.to} className="card flat stack-s card-link">{body}</Link>
-                : <div key={c.title} className="card flat stack-s" aria-disabled="true">{body}</div>
-            })}
-          </div>
+        {/* Tools: one index; each row opens its page */}
+        <section className="stack-m" aria-labelledby="tools-h">
+          <h2 id="tools-h">Your tools</h2>
+          <ul className="tool-index card">
+            {COMING.map((c) => (
+              <li key={c.title}>
+                {c.to ? (
+                  <Link to={c.to} className="tool-row">
+                    <Icon name={c.icon} />
+                    <b>{c.title}</b>
+                    <span className="small muted">{c.text}</span>
+                    {c.premium && <span className="tool-tag">Premium</span>}
+                  </Link>
+                ) : (
+                  <div className="tool-row" aria-disabled="true">
+                    <Icon name={c.icon} />
+                    <b>{c.title}</b>
+                    <span className="small muted">{c.text}</span>
+                    <span className="tool-tag">Coming soon</span>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
         </section>
       </div>
       <VentDock />

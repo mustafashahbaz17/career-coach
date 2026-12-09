@@ -1,27 +1,29 @@
-// The 3 career-track cards (name, description, relative-score bar, and the AI's "Why" when there is one).
+// The top 3 career tracks as one ranked list (name, description, relative-score bar, and the AI's "Why" when there is one).
 // Used by the onboarding results screen and the dashboard so both look the same.
 export type ShownTrack = { key: string; name: string; description: string; score: number; reason?: string }
 
 export default function TrackCards({ tracks, writing }: { tracks: ShownTrack[]; writing?: boolean }) {
   const max = Math.max(...tracks.map((x) => x.score), 0.0001)
   return (
-    <div className="grid g3">
+    <ol className="track-list card" aria-label="Your top career tracks, best match first">
       {tracks.map((t, i) => {
         const pct = Math.round((t.score / max) * 100)
         return (
-          <article key={t.key} className="card stack-s">
-            <div className="row between"><span className="chip teal num">#{i + 1}</span></div>
-            <h3>{t.name}</h3>
-            {t.description && <p className="small muted">{t.description}</p>}
-            <div className="bar" style={{ marginTop: 4 }} aria-label={`Relative score ${pct} out of 100`}>
-              <i style={{ width: `${Math.max(8, pct)}%` }} />
+          <li key={t.key} className="track-row">
+            <span className="track-rank" aria-hidden="true">{i + 1}</span>
+            <div className="track-body">
+              <h3>{t.name}</h3>
+              {t.description && <p className="small muted">{t.description}</p>}
+              {t.reason ? <p className="small track-why"><b>Why:</b> {t.reason}</p>
+                : writing ? <p className="small muted">Writing your explanation…</p> : null}
             </div>
-            {t.reason ? <p className="small" style={{ color: 'var(--ink2)' }}><b>Why:</b> {t.reason}</p>
-              : writing ? <p className="small muted">Writing your explanation…</p> : null}
-          </article>
+            <div className="track-score">
+              <div className="bar" aria-label={`Relative score ${pct} out of 100`}><i style={{ width: `${Math.max(8, pct)}%` }} /></div>
+            </div>
+          </li>
         )
       })}
-    </div>
+    </ol>
   )
 }
 

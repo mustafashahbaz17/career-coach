@@ -277,7 +277,7 @@ function Simulator() {
             <>
               <Feedback r={result} />
               {!result.done && questions[q.index + 1] && (
-                <div><button type="button" className="btn pri" onClick={() => showQuestion(q.index + 1, questions[q.index + 1])}>Next question →</button></div>
+                <div><button type="button" className="btn pri" onClick={() => showQuestion(q.index + 1, questions[q.index + 1])}>Next question</button></div>
               )}
             </>
           )}
@@ -294,7 +294,7 @@ function Simulator() {
             )}
           </div>
         </section>
-        {scores.length > 0 && <p className="small muted" style={{ margin: 0 }}>Scores so far: {scores.map((s) => s.toFixed(1)).join(' · ')}</p>}
+        {scores.length > 0 && <p className="small muted" style={{ margin: 0 }}>Scores so far: {scores.map((s) => s.toFixed(1)).join(', ')}</p>}
       </div>
     )
   }
@@ -308,7 +308,7 @@ function Simulator() {
           <label className="field"><span className="label">Practise for an application on your tracker</span>
             <select className="inp" value={appId} onChange={(e) => { setAppId(e.target.value); setSetupError('') }}>
               <option value="">Something else (type it below)</option>
-              {apps.map((a) => <option key={a.id} value={a.id}>{a.title} · {a.organisation}</option>)}
+              {apps.map((a) => <option key={a.id} value={a.id}>{a.title} at {a.organisation}</option>)}
             </select>
           </label>
         )}
@@ -440,7 +440,7 @@ function PastSessions({ past }: { past: Past[] }) {
               {p.role_title || 'Interview'}
             </button>
             <span className="small muted">
-              {new Date(p.started_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} · {p.status === 'completed' && p.overall_score !== null ? `${Number(p.overall_score).toFixed(1)} / 10` : p.status === 'abandoned' ? 'ended early' : 'not finished'}
+              {new Date(p.started_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}: {p.status === 'completed' && p.overall_score !== null ? `${Number(p.overall_score).toFixed(1)} / 10` : p.status === 'abandoned' ? 'ended early' : 'not finished'}
             </span>
             {open === p.id && (
               <div className="stack-s small">
@@ -449,7 +449,7 @@ function PastSessions({ past }: { past: Past[] }) {
                   <div key={a.question_index} className="iv-past">
                     <b>Q{a.question_index + 1}. {a.question}</b>
                     <span className="muted">{a.answer_text || '(no answer)'}</span>
-                    {a.score !== null && <span>{Number(a.score).toFixed(1)}/10 · {a.feedback}</span>}
+                    {a.score !== null && <span>{Number(a.score).toFixed(1)}/10. {a.feedback}</span>}
                   </div>
                 ))}
               </div>

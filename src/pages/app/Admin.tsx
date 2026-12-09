@@ -152,7 +152,7 @@ function Stat({ n, label }: { n: string | number; label: string }) {
 
 function Overview({ students, signups, costs, pending, failures }: { students: Student[]; signups: Signup[]; costs: Cost[]; pending: number; failures: number }) {
   const done = students.filter((s) => s.onboarding_step === 'done').length
-  const plans = ['free', 'pro', 'premium'].map((p) => `${students.filter((s) => s.plan === p).length} ${p}`).join(' · ')
+  const plans = ['free', 'pro', 'premium'].map((p) => `${students.filter((s) => s.plan === p).length} ${p}`).join(', ')
   const last14 = signups.slice(-14)
   const max = Math.max(1, ...last14.map((d) => d.signups))
   const totalCost = costs.reduce((a, c) => a + Number(c.cost_pkr || 0), 0)
@@ -321,13 +321,13 @@ function CandidateCard({ c, onDone }: { c: Candidate; onDone: () => void }) {
             {c.source_name && <span className="small muted">from {c.source_name}</span>}
           </div>
           <h3 style={{ margin: '4px 0 0' }}>{c.title}</h3>
-          <span className="muted">{c.organisation}{c.city ? ` · ${c.city}` : ''}{c.remote ? ' · Remote' : ''}</span>
+          <span className="muted">{c.organisation}{c.city ? `, ${c.city}` : ''}{c.remote ? ', Remote' : ''}</span>
         </div>
         <span className="small"><b>{c.deadline ? `Deadline ${formatDate(c.deadline)}` : 'No deadline given'}</b></span>
       </div>
       {c.description && <p className="small" style={{ margin: 0 }}>{c.description}</p>}
       <blockquote className="cand-evidence"><span className="small muted">Words on the page showing it’s open:</span><br />“{c.evidence}”</blockquote>
-      {rules.length > 0 && <span className="small">Eligibility: {rules.join(' · ')}</span>}
+      {rules.length > 0 && <span className="small">Eligibility: {rules.join(', ')}</span>}
       <div className="row small" style={{ gap: 14, flexWrap: 'wrap' }}>
         <a href={c.apply_url} target="_blank" rel="noopener noreferrer">Apply link ↗</a>
         <a href={c.source_url} target="_blank" rel="noopener noreferrer">Page it was found on ↗</a>
@@ -372,7 +372,7 @@ function Opportunities({ opps, onChange }: { opps: Opp[]; onChange: (id: string,
     <div className="stack-m">
       <div className="row between" style={{ flexWrap: 'wrap', gap: 10 }}>
         <p className="small muted" style={{ margin: 0 }}>
-          {open.length} open · {verifiedOpen} verified · {open.length - verifiedOpen} still to check. Students see unverified ones with a “Not yet verified” label.
+          {open.length} open, {verifiedOpen} verified, {open.length - verifiedOpen} still to check. Students see unverified ones with a “Not yet verified” label.
         </p>
         <div className="seg" role="group" aria-label="Show">
           <button type="button" className={show === 'unverified' ? 'on' : ''} aria-pressed={show === 'unverified'} onClick={() => setShow('unverified')}>To check</button>
@@ -422,13 +422,13 @@ function OppCard({ o, onChange }: { o: Opp; onChange: (ch: Partial<Opp>) => void
             {closed && <span className="chip line" style={{ fontSize: 11 }}>Closed</span>}
           </div>
           <h3 style={{ margin: '4px 0 0' }}>{o.title}</h3>
-          <span className="muted">{o.organisation}{o.city ? ` · ${o.city}` : ''}{o.remote ? ' · Remote' : ''}</span>
+          <span className="muted">{o.organisation}{o.city ? `, ${o.city}` : ''}{o.remote ? ', Remote' : ''}</span>
         </div>
         <span className="small" style={days !== null && days >= 0 && days <= 3 ? { color: 'var(--coral-d)', fontWeight: 700 } : undefined}>
-          {o.deadline ? `Deadline ${formatDate(o.deadline)}${days !== null && days >= 0 ? ` · ${days === 0 ? 'today' : `${days} day${days === 1 ? '' : 's'} left`}` : ''}` : 'No deadline given'}
+          {o.deadline ? `Deadline ${formatDate(o.deadline)}${days !== null && days >= 0 ? `, ${days === 0 ? 'today' : `${days} day${days === 1 ? '' : 's'} left`}` : ''}` : 'No deadline given'}
         </span>
       </div>
-      {rules.length > 0 && <span className="small">Eligibility: {rules.join(' · ')}</span>}
+      {rules.length > 0 && <span className="small">Eligibility: {rules.join(', ')}</span>}
       <div className="row small" style={{ gap: 14, flexWrap: 'wrap' }}>
         <a href={o.apply_url} target="_blank" rel="noopener noreferrer">Apply link ↗</a>
         {o.source_url && o.source_url !== o.apply_url && <a href={o.source_url} target="_blank" rel="noopener noreferrer">Source page ↗</a>}
@@ -448,7 +448,7 @@ function OppCard({ o, onChange }: { o: Opp; onChange: (ch: Partial<Opp>) => void
           )}
         </div>
       )}
-      {!o.verified && !closed && <span className="small muted">Wrong details or not real? Fix or delete it in Supabase → Table Editor → opportunities.</span>}
+      {!o.verified && !closed && <span className="small muted">Wrong details or not real? Fix or delete it in Supabase. Table Editor → opportunities.</span>}
       {error && <span className="small" role="alert" style={{ color: 'var(--coral-d)' }}>{error}</span>}
     </article>
   )
