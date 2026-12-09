@@ -19,7 +19,7 @@
     },
     {
       "parameters": {
-        "content": "### How questions are picked (Any-role session)\n1. The track: `track_key`, or guessed from the role title by keywords (none → general only). About half the questions come from the track, the rest from the 20 general ones.\n2. Each question is marked with whether this student answered it in their last 40 answers, and its type order.\n3. For each pool (track, general): shuffle, then unseen first (still random within). The first question of each type goes in front of the rest, then unseen first once more (a stable sort): unseen questions first, with one of each type first among them.\n4. Take the first n from each pool, join them and order them motivational → behavioural → technical_light → curveball.\nOnly the bank's own wording is ever returned.\n\n### Company rounds (preset_id)\nFixed questions first (position order), then the preset's other questions (unseen first), then the bank's general questions only if still short. No model: every question is one the team wrote. Drafts only for admins.\n\n### Plan\nPremium only (`plan_limits`: interview-voice 0 on Free and Pro, 5 on Premium, from 13_interview_presets.sql). Checked first, in `cc-auth-and-limits`, so at the limit no session is created.",
+        "content": "### How questions are picked (Any-role session)\n1. The track: `track_key`, or guessed from the role title by keywords (none → general only). About half the questions come from the track, the rest from the 20 general ones.\n2. Each question is marked with whether this student answered it in their last 40 answers, and its type order.\n3. For each pool (track, general): shuffle, then unseen first (still random within). The first question of each type goes in front of the rest, then unseen first once more (a stable sort): unseen questions first, with one of each type first among them.\n4. Take the first n from each pool, join them and order them motivational → behavioural → technical_light → curveball.\nOnly the bank's own wording is ever returned.\n\n### Company rounds (preset_id)\nFixed questions first (position order), then the preset's other questions (unseen first), then the bank's general questions only if still short. No model: every question is one the team wrote. Drafts only for admins.\n\n### Department (function_key)\nIf the request has `function_key` and that department is live (or the student is an admin), the session also gets 1 to 3 of the department's questions after the fixed ones: why this department, how the student's degree helps (only if their profile has a major), what they know about it. `{company}`, `{function}` and `{major}` are filled in; \"this function\" in a preset question becomes the department's name. Case presets ignore it. Still no model.\n\n### Plan\nPremium only (`plan_limits`: interview-voice 0 on Free and Pro, 5 on Premium, from 13_interview_presets.sql). Checked first, in `cc-auth-and-limits`, so at the limit no session is created.",
         "height": 470,
         "width": 720,
         "color": 6
@@ -294,7 +294,7 @@
     {
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "// Cleans the fields. problem = every rule the request breaks (empty = fine).\nconst raw = $('Webhook').first().json.body;\nconst b = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};\nconst UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;\nconst TRACKS = [\"consulting\", \"marketing\", \"finance\", \"tech\", \"data\", \"operations\", \"people\", \"policy\", \"founder\", \"creative\"];\nconst given = v => v !== undefined && v !== null && v !== '';\nconst num = v => given(v) && Number.isFinite(Number(v)) ? Number(v) : null;\nconst qc = num(b.question_count), spa = num(b.seconds_per_answer);\nconst role = typeof b.role_title === 'string' ? b.role_title.replace(/\\s+/g, ' ').trim() : '';\nconst problem = [\n  String(b.role_title ?? '').trim().length > 200 ? 'role_title over 200 characters' : '',\n  b.track_key && !TRACKS.includes(b.track_key) ? 'track_key is not one of the 10 tracks' : '',\n  b.application_id && !UUID.test(String(b.application_id)) ? 'application_id is not a uuid' : '',\n  b.preset_id && !UUID.test(String(b.preset_id)) ? 'preset_id is not a uuid' : '',\n  given(b.fluency_feedback) && typeof b.fluency_feedback !== 'boolean' ? 'fluency_feedback must be true or false' : '',\n  // With a preset, the count and time come from the preset row, so only \"Any role\" checks them\n  !b.preset_id && !(Number.isInteger(qc) && qc >= 3 && qc <= 10) ? 'question_count must be a whole number from 3 to 10' : '',\n  !b.preset_id && !(Number.isInteger(spa) && spa >= 60 && spa <= 300) ? 'seconds_per_answer must be a whole number from 60 to 300' : '',\n  !role && !b.application_id && !b.preset_id ? 'role_title or application_id is needed' : '',\n].filter(Boolean).join('; ');\nreturn [{ json: {\n  role_title: role, track_key: b.track_key || null, application_id: b.application_id || null,\n  question_count: qc, seconds_per_answer: spa, preset_id: b.preset_id || null, fluency_feedback: b.fluency_feedback !== false, problem,\n} }];"
+        "jsCode": "// Cleans the fields. problem = every rule the request breaks (empty = fine).\nconst raw = $('Webhook').first().json.body;\nconst b = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};\nconst UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;\nconst TRACKS = [\"consulting\", \"marketing\", \"finance\", \"tech\", \"data\", \"operations\", \"people\", \"policy\", \"founder\", \"creative\"];\nconst FK = /^[a-z_]{2,30}$/;\nconst given = v => v !== undefined && v !== null && v !== '';\nconst num = v => given(v) && Number.isFinite(Number(v)) ? Number(v) : null;\nconst qc = num(b.question_count), spa = num(b.seconds_per_answer);\nconst role = typeof b.role_title === 'string' ? b.role_title.replace(/\\s+/g, ' ').trim() : '';\nconst problem = [\n  String(b.role_title ?? '').trim().length > 200 ? 'role_title over 200 characters' : '',\n  b.track_key && !TRACKS.includes(b.track_key) ? 'track_key is not one of the 10 tracks' : '',\n  b.application_id && !UUID.test(String(b.application_id)) ? 'application_id is not a uuid' : '',\n  b.preset_id && !UUID.test(String(b.preset_id)) ? 'preset_id is not a uuid' : '',\n  b.function_key && !(typeof b.function_key === 'string' && FK.test(b.function_key)) ? 'function_key is not valid' : '',\n  given(b.fluency_feedback) && typeof b.fluency_feedback !== 'boolean' ? 'fluency_feedback must be true or false' : '',\n  // With a preset, the count and time come from the preset row, so only \"Any role\" checks them\n  !b.preset_id && !(Number.isInteger(qc) && qc >= 3 && qc <= 10) ? 'question_count must be a whole number from 3 to 10' : '',\n  !b.preset_id && !(Number.isInteger(spa) && spa >= 60 && spa <= 300) ? 'seconds_per_answer must be a whole number from 60 to 300' : '',\n  !role && !b.application_id && !b.preset_id ? 'role_title or application_id is needed' : '',\n].filter(Boolean).join('; ');\nreturn [{ json: {\n  role_title: role, track_key: b.track_key || null, application_id: b.application_id || null,\n  question_count: qc, seconds_per_answer: spa, preset_id: b.preset_id || null, function_key: b.function_key || null, fluency_feedback: b.fluency_feedback !== false, problem,\n} }];"
       },
       "id": "f762d6ca-7146-4aa2-9369-2d76ea387aff",
       "name": "Check inputs",
@@ -618,7 +618,7 @@
             },
             {
               "name": "select",
-              "value": "text,position,fixed,case_key,exhibit"
+              "value": "text,position,fixed,type,case_key,exhibit"
             },
             {
               "name": "order",
@@ -649,6 +649,90 @@
     },
     {
       "parameters": {
+        "url": "={{ $('Settings').first().json.supabase_url }}/rest/v1/interview_functions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "options": {
+          "timeout": 15000
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "key",
+              "value": "=eq.{{ $('Check inputs').first().json.function_key || '-' }}"
+            },
+            {
+              "name": "select",
+              "value": "key,name,status"
+            }
+          ]
+        }
+      },
+      "id": "5444ca85-9f78-499f-bbbc-6f4c235d0b0b",
+      "name": "Get function",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2736,
+        100
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "do2E3vphY4yosOMR",
+          "name": "CC Supabase service"
+        }
+      },
+      "onError": "continueErrorOutput",
+      "alwaysOutputData": true,
+      "notes": "The department the student picked (its name goes into the questions)",
+      "notesInFlow": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Settings').first().json.supabase_url }}/rest/v1/interview_function_questions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "options": {
+          "timeout": 15000
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "function_key",
+              "value": "=eq.{{ $('Check inputs').first().json.function_key || '-' }}"
+            },
+            {
+              "name": "select",
+              "value": "text,type"
+            }
+          ]
+        }
+      },
+      "id": "751161c9-d49a-457f-a8a2-b947d7cce896",
+      "name": "Get function questions",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2960,
+        100
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "do2E3vphY4yosOMR",
+          "name": "CC Supabase service"
+        }
+      },
+      "onError": "continueErrorOutput",
+      "alwaysOutputData": true,
+      "notes": "Team-written questions for that department",
+      "notesInFlow": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
         "url": "={{ $('Settings').first().json.supabase_url }}/rest/v1/profiles",
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "supabaseApi",
@@ -664,7 +748,7 @@
             },
             {
               "name": "select",
-              "value": "is_admin"
+              "value": "is_admin,major"
             }
           ]
         }
@@ -685,7 +769,7 @@
       },
       "onError": "continueErrorOutput",
       "alwaysOutputData": true,
-      "notes": "Drafts are for admins only",
+      "notes": "Drafts are for admins only. Also their major, for department questions",
       "notesInFlow": true,
       "executeOnce": true
     },
@@ -729,7 +813,7 @@
     {
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "// A company round. Case presets: one case (unseen first), all its parts in order, exhibit read first.\n// Otherwise: fixed questions in position order, then the preset's others (unseen first), then general bank questions.\nconst ci = $('Check inputs').first().json;\nconst gp = $('Get preset').all().map(i => i.json).find(r => r && r.id);\nconst recent = $('Recent questions').all().map(i => i.json?.question).filter(Boolean);\nconst pq = $('Get preset questions').all().map(i => i.json).filter(q => q && q.text);\nconst GENERAL = [\"Tell me about a time you worked in a team where someone wasn't doing their share.\", \"Describe a time you nearly missed a deadline.\", \"Tell me about feedback you received that was hard to hear.\", \"Tell me about something you led, even a small society task or class project.\", \"Describe a time you had to learn something new very quickly.\", \"Why do you want to work at our organisation specifically?\", \"Where do you see yourself in five years?\", \"What motivates you to do your best work?\", \"Why should we choose you over other fresh graduates?\", \"What kind of work environment helps you do your best work?\", \"Walk me through your final year project or biggest university project in two minutes.\", \"Which course did you enjoy most, and what did you take from it?\", \"Which tools such as Excel, PowerPoint or others are you comfortable with? Give an example of using one.\", \"Explain one concept from your degree to someone from a different field.\", \"How do you check your work for mistakes before you submit it?\", \"If you were given PKR 1 million to improve your campus, what would you do first?\", \"What is something you believe that many of your classmates would disagree with?\", \"Estimate how many tea stalls there are in Lahore. Talk me through how you would work it out.\", \"What is one thing you would change about our recruitment process?\", \"How would you explain what you studied to a ten-year-old?\"];\nconst shuffle = xs => { const a = [...xs]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };\nconst unseenFirst = xs => shuffle(xs).sort((a, b) => (recent.includes(a) ? 1 : 0) - (recent.includes(b) ? 1 : 0));\nconst isCase = gp.rubric === 'case';\nlet caseKey = null;\nif (isCase) {\n  const had = k => pq.some(q => q.case_key === k && recent.some(r => r.includes(q.text)));\n  caseKey = shuffle([...new Set(pq.filter(q => q.case_key).map(q => q.case_key))]).sort((a, b) => (had(a) ? 1 : 0) - (had(b) ? 1 : 0))[0] || null;\n}\nconst parts = pq.filter(q => q.case_key && q.case_key === caseKey).sort((a, b) => a.position - b.position);\nconst questions = isCase\n  ? parts.map(q => q.exhibit ? q.exhibit + '\\n\\n' + q.text : q.text)   // what Bara reads and the page shows\n  : [...new Set([\n      ...pq.filter(q => q.fixed).sort((a, b) => a.position - b.position).map(q => q.text),\n      ...unseenFirst(pq.filter(q => !q.fixed).map(q => q.text)),\n      ...unseenFirst(GENERAL),\n    ])].slice(0, gp.question_count);\nreturn [{ json: {\n  role_title: (ci.role_title || (gp.programme + ' at ' + gp.company)).slice(0, 200),\n  track_key: null, question_count: isCase ? parts.length : gp.question_count, seconds_per_answer: gp.seconds_per_answer,\n  preset_id: gp.id, case_key: caseKey, questions,\n  from_bank: Math.max(0, gp.question_count - new Set(pq.map(q => q.text)).size),\n} }];"
+        "jsCode": "// A company round. Case presets: one case (unseen first), all its parts in order, exhibit read first.\n// Otherwise: fixed questions in position order, then (if a department was picked) 1 to 3 of its questions,\n// then the preset's others (unseen first), then general bank questions.\nconst ci = $('Check inputs').first().json;\nconst gp = $('Get preset').all().map(i => i.json).find(r => r && r.id);\nconst recent = $('Recent questions').all().map(i => i.json?.question).filter(Boolean);\nconst pq = $('Get preset questions').all().map(i => i.json).filter(q => q && q.text);\n// Department (optional): used when the department is live, or the student is an admin testing a draft.\n// Questions are the team's own wording with {company}, {function} and {major} filled in. No model.\nconst fk = ci.function_key || null;\nconst fn = $('Get function').all().map(i => i.json).find(r => r && r.key);\nconst fqs = $('Get function questions').all().map(i => i.json).filter(q => q && q.text);\nconst prof = $('Get admin').all().map(i => i.json).find(r => r && 'is_admin' in r) || {};\nconst major = typeof prof.major === 'string' ? prof.major.trim() : '';\nconst useFn = !!fk && gp.rubric !== 'case' && !!fn && fn.key === fk && (fn.status === 'live' || prof.is_admin === true);\nconst fill = t => t.replace(/\\{company\\}/g, gp.company).replace(/\\{function\\}/g, useFn ? fn.name : '').replace(/\\{major\\}/g, major);\nconst askedFn = pq.some(q => q.fixed && /\\bthis function\\b/i.test(q.text));   // the preset's own question already asks \"why this function\"\nconst sub = t => useFn ? t.replace(/\\bthis function\\b/gi, fn.name) : t;\nconst GENERAL = [\"Tell me about a time you worked in a team where someone wasn't doing their share.\", \"Describe a time you nearly missed a deadline.\", \"Tell me about feedback you received that was hard to hear.\", \"Tell me about something you led, even a small society task or class project.\", \"Describe a time you had to learn something new very quickly.\", \"Why do you want to work at our organisation specifically?\", \"Where do you see yourself in five years?\", \"What motivates you to do your best work?\", \"Why should we choose you over other fresh graduates?\", \"What kind of work environment helps you do your best work?\", \"Walk me through your final year project or biggest university project in two minutes.\", \"Which course did you enjoy most, and what did you take from it?\", \"Which tools such as Excel, PowerPoint or others are you comfortable with? Give an example of using one.\", \"Explain one concept from your degree to someone from a different field.\", \"How do you check your work for mistakes before you submit it?\", \"If you were given PKR 1 million to improve your campus, what would you do first?\", \"What is something you believe that many of your classmates would disagree with?\", \"Estimate how many tea stalls there are in Lahore. Talk me through how you would work it out.\", \"What is one thing you would change about our recruitment process?\", \"How would you explain what you studied to a ten-year-old?\"];\nconst shuffle = xs => { const a = [...xs]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };\nconst unseenFirst = xs => shuffle(xs).sort((a, b) => (recent.includes(a) ? 1 : 0) - (recent.includes(b) ? 1 : 0));\nconst isCase = gp.rubric === 'case';\nconst slots = gp.question_count - pq.filter(q => q.fixed).length;\nconst nFn = useFn && slots > 0 ? Math.ceil(slots / 2) : 0;\nconst RANK = { motivation: 0, course: 1, knowledge: 2 };\nconst fnQs = !nFn ? [] : shuffle(fqs\n    .filter(q => major || !q.text.includes('{major}'))\n    .filter(q => q.type !== 'motivation' || !askedFn)\n    .map(q => ({ type: q.type, text: fill(q.text) })))\n  .sort((a, b) => ((recent.includes(a.text) ? 10 : 0) + (RANK[a.type] ?? 3)) - ((recent.includes(b.text) ? 10 : 0) + (RANK[b.type] ?? 3)))\n  .slice(0, nFn).map(q => q.text);\nlet caseKey = null;\nif (isCase) {\n  const had = k => pq.some(q => q.case_key === k && recent.some(r => r.includes(q.text)));\n  caseKey = shuffle([...new Set(pq.filter(q => q.case_key).map(q => q.case_key))]).sort((a, b) => (had(a) ? 1 : 0) - (had(b) ? 1 : 0))[0] || null;\n}\nconst parts = pq.filter(q => q.case_key && q.case_key === caseKey).sort((a, b) => a.position - b.position);\nconst questions = isCase\n  ? parts.map(q => q.exhibit ? q.exhibit + '\\n\\n' + q.text : q.text)   // what Bara reads and the page shows\n  : [...new Set([\n      ...pq.filter(q => q.fixed).sort((a, b) => a.position - b.position).map(q => sub(q.text)),\n      ...fnQs,\n      ...unseenFirst(pq.filter(q => !q.fixed).map(q => q.text)),\n      ...unseenFirst(GENERAL),\n    ])].slice(0, gp.question_count);\nreturn [{ json: {\n  role_title: (ci.role_title || (gp.programme + ' at ' + gp.company)).slice(0, 200),\n  track_key: null, question_count: isCase ? parts.length : gp.question_count, seconds_per_answer: gp.seconds_per_answer,\n  preset_id: gp.id, case_key: caseKey, function_key: useFn ? fk : null, questions,\n  from_bank: Math.max(0, gp.question_count - new Set(pq.map(q => q.text)).size),\n} }];"
       },
       "id": "920cb508-ed1a-47ed-bdad-90c63a05d2f7",
       "name": "Preset session",
@@ -829,7 +913,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ user_id: $('Auth check').first(0).json.user_id, role_title: $('Session ready').first().json.role_title || null, track_key: $('Session ready').first().json.track_key || null, application_id: $('Session ready').first().json.preset_id ? null : $('Check inputs').first().json.application_id, question_count: $('Session ready').first().json.question_count, seconds_per_answer: $('Session ready').first().json.seconds_per_answer, preset_id: $('Session ready').first().json.preset_id || null, fluency_feedback: $('Check inputs').first().json.fluency_feedback, status: 'in_progress' }) }}"
+        "jsonBody": "={{ JSON.stringify({ user_id: $('Auth check').first(0).json.user_id, role_title: $('Session ready').first().json.role_title || null, track_key: $('Session ready').first().json.track_key || null, application_id: $('Session ready').first().json.preset_id ? null : $('Check inputs').first().json.application_id, question_count: $('Session ready').first().json.question_count, seconds_per_answer: $('Session ready').first().json.seconds_per_answer, preset_id: $('Session ready').first().json.preset_id || null, function_key: $('Session ready').first().json.function_key || null, fluency_feedback: $('Check inputs').first().json.fluency_feedback, status: 'in_progress' }) }}"
       },
       "id": "80e51ced-ad43-4b9d-aa31-981157cb3575",
       "name": "Create session",
@@ -846,7 +930,7 @@
         }
       },
       "onError": "continueErrorOutput",
-      "notes": "One session row, in_progress (preset_id, fluency_feedback)",
+      "notes": "One session row, in_progress (preset_id, function_key, fluency_feedback)",
       "notesInFlow": true
     },
     {
@@ -1227,6 +1311,42 @@
       ]
     },
     "Get preset questions": {
+      "main": [
+        [
+          {
+            "node": "Get function",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Failure details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get function": {
+      "main": [
+        [
+          {
+            "node": "Get function questions",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Failure details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get function questions": {
       "main": [
         [
           {
