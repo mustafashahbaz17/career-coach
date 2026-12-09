@@ -17,6 +17,7 @@ import { normaliseUrl, todayPk } from '../../lib/deadlines'
 import DaysLeft from '../../components/DaysLeft'
 import { addApplication, FREE_TRACKER_LIMIT, TRACKER_FULL } from '../../lib/tracker'
 import VentDock from '../../components/VentDock'
+import LookCheckDock from '../../components/LookCheckPopup'
 import Doodle from '../../components/Doodle'
 import { confetti } from '../../lib/confetti'
 import BaraPeek from '../../components/mascot/BaraPeek'
@@ -257,6 +258,7 @@ export default function Tracker() {
           </div>
         </>
       )}
+      <LookCheckDock />
       <VentDock />
     </div>
   )

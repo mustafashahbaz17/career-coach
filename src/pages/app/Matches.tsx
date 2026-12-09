@@ -15,6 +15,7 @@ import BaraPose from '../../components/mascot/BaraPose'
 import DaysLeft from '../../components/DaysLeft'
 import { addApplication, TRACKER_FULL } from '../../lib/tracker'
 import VentDock from '../../components/VentDock'
+import LookCheckDock from '../../components/LookCheckPopup'
 import BaraPeek from '../../components/mascot/BaraPeek'
 
 type Match = {
@@ -213,6 +214,7 @@ export default function Matches() {
           )}
         </div>
       )}
+      <LookCheckDock />
       <VentDock />
     </div>
   )

@@ -8,8 +8,8 @@
 //  - Email reminders switch (profiles.email_reminders) next to the profile summary.
 //  - Their capybara profile picture, with a Change button (saved on the account, see lib/avatar.ts).
 // Reads: profiles (own, via useAuth), interest_results (own), quiz_track_scores (own), career_tracks. Writes: nothing. Webhooks: none.
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useCallback, useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../auth/AuthProvider'
 import ErrorNotice from '../../components/ErrorNotice'
@@ -30,14 +30,14 @@ const LOAD_FAILED = { code: 'load_failed', message: 'We couldn’t load your tra
 const PLAN_LABEL: Record<string, string> = { free: 'Free plan', pro: 'Pro plan', premium: 'Premium plan' }
 const YEAR_LABEL: Record<string, string> = { '1st': '1st year', '2nd': '2nd year', '3rd': '3rd year', '4th': '4th year', '5th': '5th year', graduated: 'Graduated' }
 
-const COMING: { title: string; text: string; icon: IconName; premium?: boolean; pro?: boolean; popup?: boolean; to?: string }[] = [
+const COMING: { title: string; text: string; icon: IconName; premium?: boolean; pro?: boolean; to?: string }[] = [
   { title: 'Opportunity matches', text: 'Programmes you’re eligible for, with why you qualify and what you’re missing.', icon: 'search', to: '/matches' },
   { title: 'Tracker', text: 'Every application on one board, with deadline reminder emails.', icon: 'board', to: '/tracker' },
   { title: 'CV studio', text: 'Line-by-line rewordings for a role. You accept or reject each one.', icon: 'cv', to: '/cv' },
   { title: 'Coach', text: 'Recruitment questions, answered using your profile and tracker.', icon: 'chat', to: '/coach' },
   { title: 'Interview practice', text: 'Mock interviews by voice, with a report you can download.', icon: 'mic', premium: true, to: '/interview' },
   { title: 'Negotiation help', text: 'A polite email and talking points to ask for a better offer.', icon: 'mail', premium: true, to: '/negotiate' },
-  { title: 'Outfit & Photo Check', text: 'A kind checklist review of your interview outfit or LinkedIn photo. Your photo is never saved.', icon: 'camera', pro: true, popup: true, to: '/look-check' },
+  { title: 'Outfit & Photo Check', text: 'A kind checklist review of your interview outfit or LinkedIn photo. Your photo is never saved.', icon: 'camera', pro: true, to: '/look-check' },
   { title: 'Vent space', text: 'A private chat for rejections and pressure. Not a crisis service.', icon: 'shield', to: '/vent' },
 ]
 
@@ -50,9 +50,6 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true)
   const [failed, setFailed] = useState(false)
   const allowance = useAllowance('onboard-tracks')
-  const navigate = useNavigate()
-  const [lookOpen, setLookOpen] = useState(false)
-  const lookRef = useRef<HTMLButtonElement>(null)
   const [refreshing, setRefreshing] = useState(false)
   const [refreshFailure, setRefreshFailure] = useState<WorkflowFailure | null>(null)
 
@@ -195,16 +192,7 @@ export default function Dashboard() {
           <ul className="tool-tiles">
             {COMING.map((c) => (
               <li key={c.title}>
-                {c.popup ? (
-                  // opens the pop-up; on a phone it goes to the full page instead, since a camera is awkward in a pop-up
-                  <button ref={lookRef} type="button" className="tool-tile tool-btn" aria-haspopup="dialog"
-                    onClick={() => (window.matchMedia('(max-width: 700px)').matches ? navigate(c.to!) : setLookOpen(true))}>
-                    <Icon name={c.icon} />
-                    <b>{c.title}</b>
-                    <span className="small muted">{c.text}</span>
-                    <span className="tool-tag">Pro</span>
-                  </button>
-                ) : c.to ? (
+                {c.to ? (
                   <Link to={c.to} className="tool-tile">
                     <Icon name={c.icon} />
                     <b>{c.title}</b>
@@ -224,7 +212,7 @@ export default function Dashboard() {
           </ul>
         </section>
       </div>
-      <LookCheckPopup open={lookOpen} onClose={() => setLookOpen(false)} returnFocus={lookRef} />
+      <LookCheckPopup />
       <VentDock />
     </div>
   )

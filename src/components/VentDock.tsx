@@ -20,7 +20,7 @@ export default function VentDock() {
   const boxRef = useRef<HTMLTextAreaElement>(null)
   const endRef = useRef<HTMLDivElement>(null)
 
-  function show() { setOpened(true); setOpen(true) }
+  function show() { window.dispatchEvent(new CustomEvent('cc:dock-open', { detail: 'vent' })); setOpened(true); setOpen(true) }
   function hide() { setOpen(false); btnRef.current?.focus() }
 
   // Focus the message box when opening; Escape closes
@@ -31,6 +31,13 @@ export default function VentDock() {
     window.addEventListener('keydown', onKey)
     return () => { window.clearTimeout(t); window.removeEventListener('keydown', onKey) }
   }, [open])
+
+  // If the Outfit & Photo Check panel opens, this one closes
+  useEffect(() => {
+    const onDock = (e: Event) => { if ((e as CustomEvent).detail !== 'vent') setOpen(false) }
+    window.addEventListener('cc:dock-open', onDock)
+    return () => window.removeEventListener('cc:dock-open', onDock)
+  }, [])
 
   // Keep the newest message in view
   useEffect(() => {
