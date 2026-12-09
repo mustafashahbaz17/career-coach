@@ -13,7 +13,7 @@ driving the real site in a browser. Nothing is recorded by hand.
 ```
 # 1. build the site against the fake backend and serve it on port 4175
 VITE_SUPABASE_URL=https://abcdefghijklmnop.supabase.co VITE_SUPABASE_ANON_KEY=test-anon \
-VITE_N8N_BASE_URL=https://n8n.test/webhook npx vite build --outDir /tmp/dist-test
+VITE_N8N_BASE_URL=https://n8n.test/webhook VITE_VOICE_EMBED_TOKEN=ek_test_local npx vite build --outDir /tmp/dist-test
 npx vite preview --outDir /tmp/dist-test --port 4175
 # 2. record all clips, or just some: python3 record.py matches tracker
 pip install playwright && playwright install chromium
