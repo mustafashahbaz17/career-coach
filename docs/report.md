@@ -41,12 +41,12 @@ Price used: USD 0.15 per million input tokens and USD 0.60 per million output to
 
 - coach-message: average 1,112 tokens in and 179 out, about USD 0.00027 (PKR 0.08) per run (estimated from logged tokens). Average time 8.2 s.
 - vent-message: 2,572 in and 113 out, about USD 0.00045 (PKR 0.13) per run (estimated). Cost itself is not logged.
-- opportunity-matches: about USD 0.0006 (PKR 0.16) per run, estimated from two n8n execution logs on 29 Nov. Average time 8.8 s.
+- opportunity-matches: about USD 0.0006 (PKR 0.16) per run for the earlier 5/8 version, estimated from two n8n execution logs on 29 Nov (average time 8.8 s). The 9 Dec version picks 7 on Free and 10 on Pro and Premium from a pool of up to 25, and now logs tokens and cost. In the builder's timed worst case (Premium, 31 eligible, pool 25, 10 picks) one refresh took 11.5 s and 14.9 s on the website, with about 3,557 tokens in and 800 out, about USD 0.001 (PKR 0.28). These come from the builder's test, not yet read from ai_runs, and are estimates.
 - linkedin-import: about USD 0.004 (PKR 1.12) per call, which is the scraping service only; model cost is not logged. Average time 12.5 s. This is the one feature clearly above PKR 1.
 - interview-grading: about USD 0.00024 (PKR 0.07) from one test run on the builder's own n8n; not live.
 - cv-review, cv-import, negotiation-draft and plan-upgrade: no usable cost figure yet. cv-review has two live test runs; their tokens have not been read.
 
-Gaps we will state plainly. onboard-tracks and opportunity-matches write no tokens or cost to ai_runs, and vent-message writes tokens but no cost, so a cost per customer cannot be built from the table; every figure above is an estimate from logged tokens or execution logs. Customer-side costs (what students pay today) and time spent per week come from the customer conversations and are not in this section.
+Gaps we will state plainly. onboard-tracks writes no tokens or cost to ai_runs, and vent-message writes tokens but no cost (opportunity-matches began logging both on 9 Dec), so a cost per customer cannot be built from the table; every figure above is an estimate from logged tokens or execution logs. Customer-side costs (what students pay today) and time spent per week come from the customer conversations and are not in this section.
 
 Cost per customer, honestly: each model call costs well under PKR 1, so model fees are small next to the plan prices. A per-plan figure needs the logging gaps closed first, because the largest monthly limits (for example 300 coach messages on Premium) dominate it.
 
