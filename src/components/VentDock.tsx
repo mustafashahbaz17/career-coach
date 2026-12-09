@@ -46,8 +46,10 @@ export default function VentDock() {
     <>
       <button ref={btnRef} type="button" className={`vdock-btn${open ? ' on' : ''}`} onClick={open ? hide : show}
         aria-expanded={open} aria-controls="vent-dock" aria-label={open ? 'Close the Vent space' : 'Open the Vent space: talk to Bara'}>
-        <BaraPose pose="vent" size={38} motion="none" />
-        <span className="vdock-btn-t">{open ? 'Close' : 'Vent to Bara'}</span>
+        {open
+          ? <svg width="22" height="22" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+          : <BaraPose pose="vent" size={54} motion="none" />}
+        {!open && <span className="vdock-btn-t" aria-hidden="true">Wanna vent?</span>}
       </button>
 
       <section id="vent-dock" className="vdock" role="dialog" aria-modal="false" aria-labelledby="vdock-h" hidden={!open}>

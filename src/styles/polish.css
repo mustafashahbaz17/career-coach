@@ -110,11 +110,15 @@ h4{letter-spacing:-.006em}
 .vdock-btn{position:fixed;right:20px;bottom:20px;z-index:60;display:inline-flex;align-items:center;gap:8px;padding:6px 16px 6px 8px;min-height:52px;
   border:1px solid var(--rule);border-radius:999px;background:var(--sheet);color:var(--ink);font:600 14px/1 var(--sans);box-shadow:var(--sh-h);cursor:pointer;
   transition:box-shadow .2s var(--ease),transform .1s var(--ease)}
-.vdock-btn:hover{box-shadow:var(--sh-float)}
+.vdock-btn{width:64px;height:64px;min-height:0;padding:0;justify-content:center;gap:0;border:0;border-radius:50%;background:#FF8C2F;color:#1f2a22;box-shadow:0 10px 22px -8px rgba(200,95,12,.7)}
+.vdock-btn:hover{background:#FF9A47;box-shadow:0 12px 26px -8px rgba(200,95,12,.8);transform:translateY(-2px)}
+.vdock-btn-t{position:absolute;right:calc(100% + 12px);top:50%;transform:translateY(-50%);background:#fff;color:var(--ink);padding:9px 14px;border-radius:14px;font:700 14px/1 var(--sans);white-space:nowrap;box-shadow:0 6px 16px -6px rgba(31,42,34,.35)}
+.vdock-btn-t::after{content:"";position:absolute;right:-5px;top:50%;width:10px;height:10px;background:#fff;transform:translateY(-50%) rotate(45deg);border-radius:2px}
+.vdock-btn:focus-visible{outline:3px solid rgba(58,69,52,.5);outline-offset:3px}
 .vdock-btn:active{transform:scale(.98)}
 .vdock-btn:focus-visible{outline:none;border-color:var(--focus);box-shadow:var(--focus-ring),var(--sh-h)}
-.vdock-btn.on{background:var(--green);color:var(--on-green);border-color:var(--green)}
-.vdock{position:fixed;right:20px;bottom:84px;z-index:61;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100vh - 120px));display:flex;flex-direction:column;gap:10px;
+.vdock-btn.on{background:var(--green);color:var(--on-green);box-shadow:0 10px 22px -8px rgba(31,42,34,.6)}
+.vdock{position:fixed;right:20px;bottom:96px;z-index:61;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100vh - 120px));display:flex;flex-direction:column;gap:10px;
   padding:14px;background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r-l);box-shadow:var(--sh-float)}
 .vdock[hidden]{display:none}
 .vdock-head{display:flex;align-items:flex-start;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--rule)}
@@ -135,8 +139,8 @@ h4{letter-spacing:-.006em}
 @media (max-width:620px){
   .vdock-btn{right:12px;bottom:12px}
   .vdock-btn-t{display:none}
-  .vdock-btn{padding:6px}
-  .vdock{right:12px;left:12px;width:auto;bottom:76px;height:min(70vh,560px)}
+  .vdock-btn{width:58px;height:58px}
+  .vdock{right:12px;left:12px;width:auto;bottom:84px;height:min(70vh,560px)}
 }
 @media (prefers-reduced-motion:reduce){.vdock-btn{transition:none}}
 
