@@ -31,204 +31,217 @@ Rules:
 
 Reply with one JSON object only, no other text, with exactly these keys: the four rubric scores (structure, relevance, evidence, communication; or for a case part structure, maths, business_sense, synthesis; whole numbers 1 to 5), quote (string), feedback (string), tip (string), framework (an object from behaviour key to strong, some or not_shown), summary (null, or an object with the keys headline (string), strengths, improve and next_steps, each a list of strings)."""
 
-# ---------- Checks, written as n8n expressions in Set nodes (no Code nodes).
-# Each field holds one rule; `problem` lists every rule that failed (empty = fine).
-B = "$('Webhook').first().json.body"
-CI = "$('Check inputs').first().json"
-SF = "$('Session facts').first().json"
-CS = "$('Check session').first().json"
-ST = "$('AI settings').first().json"
-UUID_RE = r"/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i"
-# The rubric's four keys: standard, or the case rubric (consulting case presets, 15_consulting_case_presets.sql)
-KEYS = "$('Session facts').first().json.rubric_keys"
-STD_KEYS = "['structure', 'relevance', 'evidence', 'communication']"
-CASE_KEYS = "['structure', 'maths', 'business_sense', 'synthesis']"
-# Same text test as before: lower case, straight quotes, single spaces
-NORM = "(t => String(t || '').toLowerCase().replace(/[‘’]/g, \"'\").replace(/[“”]/g, '\"').replace(/\\s+/g, ' ').trim())"
+# ---------- The checks and scoring, as Code nodes (Code nodes allowed again, 9 Dec).
+# Each Code node does one job in plain JavaScript and lists every rule a request or a grade breaks in `problem`
+# (empty = fine), so the IF nodes after them stay simple. Same rules and numbers as the Set-node version.
+REMINDER = "Try pausing for a second instead of saying “umm” while you think. A short pause sounds more confident."
 
-CHECK_INPUTS = [
-    ("action", "={{ " + B + "?.action === 'abandon' ? 'abandon' : " + B + "?.action === 'answer' ? 'answer' : '' }}", "string"),
-    ("session_id", "={{ String(" + B + "?.session_id ?? '') }}", "string"),
-    ("question_index", "={{ Number.isFinite(Number(" + B + "?.question_index)) ? Number(" + B + ".question_index) : null }}", "number"),
-    ("question", "={{ typeof " + B + "?.question === 'string' ? " + B + ".question.trim() : '' }}", "string"),
-    ("answer_text", "={{ typeof " + B + "?.answer_text === 'string' ? " + B + ".answer_text.trim() : '' }}", "string"),
-    ("seconds_taken", "={{ Number.isFinite(Number(" + B + "?.seconds_taken)) ? Math.max(0, Math.min(600, Math.round(Number(" + B + ".seconds_taken)))) : null }}", "number"),
-    ("problem", "={{ [\n"
-     "  !['answer', 'abandon'].includes(" + B + "?.action) ? 'action must be answer or abandon' : '',\n"
-     "  !" + UUID_RE + ".test(String(" + B + "?.session_id ?? '')) ? 'session_id missing or not a uuid' : '',\n"
-     "  " + B + "?.action === 'answer' && !(Number.isInteger(Number(" + B + "?.question_index)) && Number(" + B + ".question_index) >= 0 && Number(" + B + ".question_index) <= 14) ? 'question_index must be 0 to 14' : '',\n"
-     "  " + B + "?.action === 'answer' && !(String(" + B + "?.question ?? '').trim().length >= 5 && String(" + B + "?.question ?? '').trim().length <= 600) ? 'question missing or too long' : '',\n"
-     "  " + B + "?.action === 'answer' && typeof " + B + "?.answer_text === 'string' && " + B + ".answer_text.trim().length > 4000 ? 'answer over 4000 characters' : ''\n"
-     "].filter(Boolean).join('; ') }}", "string"),
-]
+JS_CHECK_INPUTS = r"""// Cleans the request. problem = every rule it breaks (empty = fine).
+const raw = $('Webhook').first().json.body;
+const b = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const given = v => v !== undefined && v !== null && v !== '';
+const qi = given(b.question_index) && Number.isFinite(Number(b.question_index)) ? Number(b.question_index) : null;
+const secs = given(b.seconds_taken) && Number.isFinite(Number(b.seconds_taken)) ? Math.max(0, Math.min(600, Math.round(Number(b.seconds_taken)))) : null;
+const question = typeof b.question === 'string' ? b.question.trim() : '';
+const answer = typeof b.answer_text === 'string' ? b.answer_text.trim() : '';
+const isAnswer = b.action === 'answer';
+const problem = [
+  !['answer', 'abandon'].includes(b.action) ? 'action must be answer or abandon' : '',
+  !UUID.test(String(b.session_id ?? '')) ? 'session_id missing or not a uuid' : '',
+  isAnswer && !(Number.isInteger(qi) && qi >= 0 && qi <= 14) ? 'question_index must be 0 to 14' : '',
+  isAnswer && !(question.length >= 5 && question.length <= 600) ? 'question missing or too long' : '',
+  isAnswer && answer.length > 4000 ? 'answer over 4000 characters' : '',
+].filter(Boolean).join('; ');
+return [{ json: {
+  action: b.action === 'abandon' ? 'abandon' : isAnswer ? 'answer' : '',
+  session_id: String(b.session_id ?? ''), question_index: qi, question, answer_text: answer, seconds_taken: secs, problem,
+} }];"""
 
-PREV = "$json.answers.filter(a => a && a.question_index !== undefined && a.question_index !== null)"
-GPRESET = "$('Get preset').all().map(i => i.json).find(r => r && r.id)"
-SESSION_FACTS = [
-    ("found", "={{ !!$('Get session').first().json?.id }}", "boolean"),
-    ("role_title", "={{ $('Get session').first().json?.role_title || 'an entry-level role' }}", "string"),
-    ("question_count", "={{ Number($('Get session').first().json?.question_count) || 5 }}", "number"),
-    ("status", "={{ $('Get session').first().json?.status || '' }}", "string"),
-    ("stored_summary", "={{ $('Get session').first().json?.summary ?? null }}", "object"),
-    ("seconds_per_answer", "={{ Number($('Get session').first().json?.seconds_per_answer) || null }}", "number"),
-    ("fluency_on", "={{ $('Get session').first().json?.fluency_feedback !== false }}", "boolean"),
-    ("is_case", "={{ " + GPRESET + "?.rubric === 'case' }}", "boolean"),
-    ("rubric_keys", "={{ " + GPRESET + "?.rubric === 'case' ? " + CASE_KEYS + " : " + STD_KEYS + " }}", "array"),
-    # Behaviours the raters rate (a case preset's framework IS its rubric, so it is scored, not rated separately)
-    ("framework", "={{ " + GPRESET + "?.rubric === 'case' ? [] : (" + GPRESET + "?.framework || []).filter(f => f && f.key && f.name) }}", "array"),
-    ("report_framework", "={{ (" + GPRESET + "?.framework || []).filter(f => f && f.key && f.name) }}", "array"),
-    ("case_rubric", "={{ " + GPRESET + "?.rubric === 'case' ? (" + GPRESET + ".framework || []).map(f => f.key + ' (' + f.name + '): ' + (f.meaning || '')).join('\\n') : '' }}", "string"),
-    ("grader_notes", "={{ $('Get part notes').all().map(i => i.json?.notes).filter(Boolean)[0] || '' }}", "string"),
-    ("company", "={{ " + GPRESET + "?.company || null }}", "string"),
-    ("programme", "={{ " + GPRESET + "?.programme || null }}", "string"),
-    ("round_label", "={{ " + GPRESET + "?.round_label || null }}", "string"),
-    ("prev_answers", "={{ " + PREV + ".sort((a, b) => a.question_index - b.question_index) }}", "array"),
-    ("answered", "={{ " + PREV + ".length }}", "number"),
-    ("earlier", "={{ " + PREV + ".find(a => Number(a.question_index) === " + CI + ".question_index) ?? null }}", "object"),
-    ("prev_scores", "={{ " + PREV + ".map(a => Number(a.score)).filter(n => Number.isFinite(n)) }}", "array"),
-    ("earlier_lines", "={{ " + PREV + ".sort((a, b) => a.question_index - b.question_index).map(a => 'Q' + (a.question_index + 1) + ': ' + a.question + '\\nScore ' + a.score + ' out of 10. Feedback given: ' + a.feedback).join('\\n\\n') }}", "string"),
-]
+JS_CHECK_SESSION = r"""// Their session? Answers so far, the earlier grade for this question, abandon / repeat / grade, and the rater prompt.
+const ci = $('Check inputs').first().json;
+const s = $('Get session').first().json || {};
+const preset = $('Get preset').all().map(i => i.json).find(r => r && r.id) || null;
+const isCase = preset?.rubric === 'case';
+const presetFw = (Array.isArray(preset?.framework) ? preset.framework : []).filter(f => f && f.key && f.name);
+const prev = $('Get answers').all().map(i => i.json)
+  .filter(a => a && a.question_index !== undefined && a.question_index !== null)
+  .sort((a, b) => a.question_index - b.question_index);
+const found = !!s.id;
+const question_count = Number(s.question_count) || 5;
+const status = s.status || '';
+const earlier = ci.action === 'answer' ? prev.find(a => Number(a.question_index) === ci.question_index) ?? null : null;
+const answered = prev.length;
+const f = {
+  found, role_title: s.role_title || 'an entry-level role', question_count, status,
+  stored_summary: s.summary ?? null, seconds_per_answer: Number(s.seconds_per_answer) || null, fluency_on: s.fluency_feedback !== false,
+  is_case: isCase,
+  rubric_keys: isCase ? ['structure', 'maths', 'business_sense', 'synthesis'] : ['structure', 'relevance', 'evidence', 'communication'],
+  // A case preset's framework IS its rubric, so it is scored, not rated separately
+  framework: isCase ? [] : presetFw,
+  report_framework: presetFw,
+  case_rubric: isCase ? presetFw.map(x => x.key + ' (' + x.name + '): ' + (x.meaning || '')).join('\n') : '',
+  grader_notes: $('Get part notes').all().map(i => i.json?.notes).filter(Boolean)[0] || '',
+  company: preset?.company || null, programme: preset?.programme || null, round_label: preset?.round_label || null,
+  prev_answers: prev, answered, earlier,
+  prev_scores: prev.map(a => Number(a.score)).filter(n => Number.isFinite(n)),
+};
+const earlierLines = prev.map(a => 'Q' + (a.question_index + 1) + ': ' + a.question + '\nScore ' + a.score + ' out of 10. Feedback given: ' + a.feedback).join('\n\n');
+f.mode = !found ? '' : ci.action === 'abandon' ? 'abandon' : earlier ? 'already' : 'grade';
+f.problem = !found ? 'session not found for this student'
+  : ci.action === 'abandon' || earlier ? ''
+  : status !== 'in_progress' ? 'session is ' + status
+  : ci.question_index >= question_count ? 'question_index beyond question_count' : '';
+f.is_last = answered + 1 >= question_count;
+f.done = answered >= question_count;
+f.prompt = [
+  'Role the student is practising for: ' + f.role_title,
+  'Question ' + (ci.question_index + 1) + ' of ' + question_count + ': ' + ci.question,
+  'Time used: ' + (ci.seconds_taken ?? 'unknown') + ' seconds',
+  isCase ? 'This is a CASE INTERVIEW part (' + f.company + '). Use the case rubric, not the standard one. Score each key 1 to 5 (1 = missing or wrong, 3 = partly there, 5 = clear and correct):\n' + f.case_rubric + '\nScore all four from this answer, even if the part focuses on one.' + (f.grader_notes ? '\nGrader notes (what a good answer covers; judge against them, never quote them):\n' + f.grader_notes : '') : 'Use the standard rubric.',
+  f.framework.length ? 'Company framework (' + f.company + '). Rate each key:\n' + f.framework.map(x => '- ' + x.key + ' (' + x.name + ')' + (x.meaning ? ': ' + x.meaning : '')).join('\n') : 'No company framework: framework is an empty object.',
+  "The student's answer (between the lines):\n-----\n" + (ci.answer_text || '(no answer was given)') + '\n-----',
+  f.is_last ? 'This is the LAST question. Earlier answers in this session, for the summary:\n' + (earlierLines || '(none)') : 'This is not the last question, so summary is null.',
+].join('\n\n');
+return [{ json: f }];"""
 
-CHECK_SESSION = [
-    ("mode", "={{ !$json.found ? '' : " + CI + ".action === 'abandon' ? 'abandon' : $json.earlier ? 'already' : 'grade' }}", "string"),
-    ("problem", "={{ !$json.found ? 'session not found for this student'\n"
-     "  : " + CI + ".action === 'abandon' || $json.earlier ? ''\n"
-     "  : $json.status !== 'in_progress' ? 'session is ' + $json.status\n"
-     "  : " + CI + ".question_index >= $json.question_count ? 'question_index beyond question_count' : '' }}", "string"),
-    ("is_last", "={{ $json.answered + 1 >= $json.question_count }}", "boolean"),
-    ("done", "={{ $json.answered >= $json.question_count }}", "boolean"),
-    ("prompt", "={{ [\n"
-     "  'Role the student is practising for: ' + $json.role_title,\n"
-     "  'Question ' + (" + CI + ".question_index + 1) + ' of ' + $json.question_count + ': ' + " + CI + ".question,\n"
-     "  'Time used: ' + (" + CI + ".seconds_taken ?? 'unknown') + ' seconds',\n"
-     "  $json.is_case ? 'This is a CASE INTERVIEW part (' + $json.company + '). Use the case rubric, not the standard one. Score each key 1 to 5 (1 = missing or wrong, 3 = partly there, 5 = clear and correct):\\n' + $json.case_rubric + '\\nScore all four from this answer, even if the part focuses on one.' + ($json.grader_notes ? '\\nGrader notes (what a good answer covers; judge against them, never quote them):\\n' + $json.grader_notes : '') : 'Use the standard rubric.',\n"
-     "  $json.framework.length ? 'Company framework (' + $json.company + '). Rate each key:\\n' + $json.framework.map(f => '- ' + f.key + ' (' + f.name + ')' + (f.meaning ? ': ' + f.meaning : '')).join('\\n') : 'No company framework: framework is an empty object.',\n"
-     "  \"The student's answer (between the lines):\\n-----\\n\" + (" + CI + ".answer_text || '(no answer was given)') + '\\n-----',\n"
-     "  $json.answered + 1 >= $json.question_count ? 'This is the LAST question. Earlier answers in this session, for the summary:\\n' + ($json.earlier_lines || '(none)') : 'This is not the last question, so summary is null.'\n"
-     "].join('\\n\\n') }}", "string"),
-]
+JS_CHECK_ANSWER = r"""// One item per rater: reads its JSON reply, applies the rubric checks, scores it, and works out its tokens and cost.
+const ci = $('Check inputs').first().json;
+const cs = $('Check session').first().json;
+const st = $('AI settings').first().json;
+const FIRST_RATER = __FIRST__;
+const norm = t => String(t || '').toLowerCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
+const RATINGS = ['strong', 'some', 'not_shown'];
+const empty = !ci.answer_text;
+const answerNorm = norm(ci.answer_text);
+return $input.all().map((item, i) => {
+  const r = item.json || {};
+  const out = Array.isArray(r.output) ? r.output : [];
+  const msg = out.find(o => o && o.type === 'message') || out[0] || {};
+  const parts = Array.isArray(msg.content) ? msg.content : [];
+  const text = String((parts.find(p => p && p.type === 'output_text') || parts[0] || {}).text || '');
+  // Only text that is a JSON object is used; anything else leaves the grade empty and the checks reject it
+  let g = {};
+  const a = text.indexOf('{'), z = text.lastIndexOf('}');
+  if (a >= 0 && z > a) { try { const p = JSON.parse(text.slice(a, z + 1)); if (p && typeof p === 'object' && !Array.isArray(p)) g = p; } catch (e) {} }
+  const inTok = Number(r.usage?.input_tokens) || 0, outTok = Number(r.usage?.output_tokens) || 0;
+  const callError = r.error ? String(r.error.message || r.error).slice(0, 200) : '';
+  const num = k => Number(g[k]);
+  const whole = k => Number.isInteger(num(k)) && num(k) >= 1 && num(k) <= 5;
+  // No answer: every criterion is 1 (rubric rule). Otherwise the model's whole number, kept between 1 and 5.
+  const rubric_scores = Object.fromEntries(cs.rubric_keys.map(k => [k, empty || !Number.isInteger(num(k)) ? 1 : Math.max(1, Math.min(5, num(k)))]));
+  const quote = String(g.quote ?? '').trim();
+  const fb = String(g.feedback ?? '').trim();
+  // The student must see their own words: if the model left the quote out of the feedback, put it in front.
+  const feedback = empty || !quote || norm(fb).includes(norm(quote)) ? fb : 'You said "' + quote + '". ' + fb;
+  const sum = g.summary && typeof g.summary === 'object' ? g.summary : {};
+  const clean = k => (Array.isArray(sum[k]) ? sum[k] : []).map(x => String(x ?? '').trim()).filter(Boolean).slice(0, 3);
+  const summary_lists = cs.is_last ? { headline: String(sum.headline ?? '').trim().slice(0, 300), strengths: clean('strengths'), improve: clean('improve'), next_steps: clean('next_steps') } : null;
+  const tip = String(g.tip ?? '').trim().slice(0, 300) || fb.split(/(?<=[.!?])\s+/).slice(-1)[0];
+  const gfw = g.framework && typeof g.framework === 'object' ? g.framework : {};
+  const framework_ratings = Object.fromEntries(cs.framework.map(f => [f.key, empty ? 'not_shown' : String(gfw[f.key] ?? '')]));
+  const qWords = quote.split(/\s+/).filter(Boolean).length;
+  const problem = [
+    empty ? '' : cs.rubric_keys.filter(k => !whole(k)).map(k => k + ' is not a whole number from 1 to 5').join('; '),
+    fb.length < 40 || fb.length > 1200 ? 'feedback length ' + fb.length : '',
+    !empty && (qWords < 3 || qWords > 20) ? 'quote must be 3 to 15 words' : '',
+    !empty && quote && !answerNorm.includes(norm(quote)) ? 'quote is not in the student answer' : '',
+    cs.is_last && !(clean('strengths').length && clean('improve').length && clean('next_steps').length) ? 'last question needs a full summary' : '',
+    !empty && cs.framework.some(f => !RATINGS.includes(gfw[f.key])) ? 'framework needs strong, some or not_shown for every behaviour' : '',
+    callError ? 'the request failed: ' + callError : '',
+  ].filter(Boolean).join('; ');
+  const total = Object.values(rubric_scores).reduce((t, n) => t + n, 0);
+  const usd = (inTok * st.usd_per_m_input + outTok * st.usd_per_m_output) / 1e6;
+  return { json: {
+    rater: FIRST_RATER + i, problem, rubric_scores, quote, feedback, tip, framework_ratings, summary_lists,
+    score: Math.round(total * 5) / 10,   // out of 20 -> out of 10, one decimal
+    input_tokens: inTok || null, output_tokens: outTok || null,
+    cost_usd: inTok ? Number(usd.toFixed(6)) : null, cost_pkr: inTok ? Number((usd * st.pkr_per_usd).toFixed(2)) : null,
+  } };
+});"""
 
-def read_grade(retry):
-    first = first_out = ""
-    MSG = "(($json.output || []).find(o => o.type === 'message') || ($json.output || [])[0] || {})"
-    TEXT = "String(((" + MSG + ".content || []).find(p => p.type === 'output_text') || (" + MSG + ".content || [])[0] || {}).text || '')"
-    return [
-        ("rater", "={{ $itemIndex + " + ("4" if retry else "1") + " }}", "number"),
-        ("input_tokens", "={{ (Number($json.usage?.input_tokens) || 0)" + first + " }}", "number"),
-        ("output_tokens", "={{ (Number($json.usage?.output_tokens) || 0)" + first_out + " }}", "number"),
-        ("call_error", "={{ String($json.error?.message || $json.error || '').slice(0, 200) }}", "string"),
-        # Only text that is a JSON object is parsed; anything else leaves grade empty and the checks reject it
-        ("grade", "={{ /^\\{[\\s\\S]*\\}$/.test(" + TEXT + ".slice(" + TEXT + ".indexOf('{'), " + TEXT + ".lastIndexOf('}') + 1)) ? " + TEXT + ".slice(" + TEXT + ".indexOf('{'), " + TEXT + ".lastIndexOf('}') + 1).parseJson() : {} }}", "object"),
-    ]
+JS_FINAL = r"""// Combines the raters, adds delivery (no AI), and on the last answer builds the summary and the report.
+const ci = $('Check inputs').first().json;
+const cs = $('Check session').first().json;
+const REMINDER = __REMINDER__;
+const ok = c => c && c.problem === '' && Number.isFinite(c.score);
+const calls = [...$('All calls').first().json.calls, ...($('All calls (retry)').isExecuted ? $('All calls (retry)').first().json.calls : [])];
+const valid = calls.filter(ok).slice(0, 3);   // up to 3 valid raters: the first round, then the retry round
+if (valid.length < 2) throw new Error('fewer than 2 valid raters');
+const med = xs => { const v = [...xs].sort((a, b) => a - b); return v.length % 2 ? v[(v.length - 1) / 2] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2; };
+const keys = cs.rubric_keys;
+const scores = valid.map(r => r.score);
+// The answer's score is the median of the raters' scores (with 2 raters, their average)
+const score = Math.round(med(scores) * 10) / 10;
+const rubric_scores = Object.fromEntries(keys.map(k => [k, Math.round(med(valid.map(r => r.rubric_scores[k])))]));
+// A behaviour counts as shown when 2 raters say so: strong if 2 say strong, some if 2 say strong or some
+const framework_scores = cs.is_case
+  ? Object.fromEntries(keys.map(k => [k, (v => v >= 4 ? 'strong' : v >= 3 ? 'some' : 'not_shown')(med(valid.map(r => r.rubric_scores[k])))]))
+  : cs.framework.length
+    ? Object.fromEntries(cs.framework.map(f => [f.key,
+        valid.filter(r => r.framework_ratings[f.key] === 'strong').length >= 2 ? 'strong'
+        : valid.filter(r => ['strong', 'some'].includes(r.framework_ratings[f.key])).length >= 2 ? 'some' : 'not_shown']))
+    : null;
+const disagreement = Math.max(...scores) - Math.min(...scores) >= 2;
+// Feedback and tip come from the rater whose score is closest to the raters' average
+const avg = scores.reduce((t, n) => t + n, 0) / scores.length;
+const chosen = [...valid].sort((a, b) => Math.abs(a.score - avg) - Math.abs(b.score - avg) || a.rater - b.rater)[0];
+const rater_scores = valid.map(r => ({ rater: r.rater, score: r.score, rubric_scores: r.rubric_scores, framework: r.framework_ratings, quote: r.quote }));
 
-G = "$json.grade"
-EMPTY = "!" + CI + ".answer_text"
-Q = "String(" + G + "?.quote ?? '').trim()"
-FB = "String(" + G + "?.feedback ?? '').trim()"
-CLEAN = lambda k: "(Array.isArray(" + G + "?.summary?." + k + ") ? " + G + ".summary." + k + " : []).map(x => String(x ?? '').trim()).filter(Boolean).slice(0, 3)"
-FW = SF + ".framework"
-RATINGS = "['strong', 'some', 'not_shown']"
-GRADE_RUBRIC = [
-    # No answer: every criterion is 1 (rubric rule). Otherwise the model's whole number, kept between 1 and 5.
-    ("rubric_scores", "={{ Object.fromEntries(" + KEYS + ".map(k => [k, " + EMPTY + " || !Number.isInteger(Number((" + G + " || {})[k])) ? 1 : Math.max(1, Math.min(5, Number((" + G + " || {})[k])))])) }}", "object"),
-    ("quote", "={{ " + Q + " }}", "string"),
-    # The student must see their own words: if the model left the quote out of the feedback, put it in front.
-    ("feedback", "={{ " + EMPTY + " || !" + Q + " || " + NORM + "(" + FB + ").includes(" + NORM + "(" + Q + ")) ? " + FB + " : 'You said \"' + " + Q + " + '\". ' + " + FB + " }}", "string"),
-    ("summary_lists", "={{ " + CS + ".is_last ? { headline: String(" + G + "?.summary?.headline ?? '').trim().slice(0, 300), strengths: " + CLEAN("strengths") + ", improve: " + CLEAN("improve") + ", next_steps: " + CLEAN("next_steps") + " } : null }}", "object"),
-    ("tip", "={{ String(" + G + "?.tip ?? '').trim().slice(0, 300) || " + FB + ".split(/(?<=[.!?])\\s+/).slice(-1)[0] }}", "string"),
-    # This rater's rating of each framework behaviour (only the framework's own keys)
-    ("framework_ratings", "={{ Object.fromEntries(" + FW + ".map(f => [f.key, " + EMPTY + " ? 'not_shown' : String((" + G + "?.framework || {})[f.key] ?? '')])) }}", "object"),
-    ("problem", "={{ [\n"
-     "  " + KEYS + ".filter(k => !(Number.isInteger(Number((" + G + " || {})[k])) && Number((" + G + " || {})[k]) >= 1 && Number((" + G + " || {})[k]) <= 5)).map(k => k + ' is not a whole number from 1 to 5').join('; '),\n"
-     "  " + FB + ".length < 40 || " + FB + ".length > 1200 ? 'feedback length ' + " + FB + ".length : '',\n"
-     "  !(" + EMPTY + ") && (" + Q + ".split(/\\s+/).filter(Boolean).length < 3 || " + Q + ".split(/\\s+/).filter(Boolean).length > 20) ? 'quote must be 3 to 15 words' : '',\n"
-     "  !(" + EMPTY + ") && " + Q + " && !" + NORM + "(" + CI + ".answer_text).includes(" + NORM + "(" + Q + ")) ? 'quote is not in the student answer' : '',\n"
-     "  " + CS + ".is_last && !(" + CLEAN("strengths") + ".length && " + CLEAN("improve") + ".length && " + CLEAN("next_steps") + ".length) ? 'last question needs a full summary' : '',\n"
-     "  !(" + EMPTY + ") && " + FW + ".some(f => !" + RATINGS + ".includes((" + G + "?.framework || {})[f.key])) ? 'framework needs strong, some or not_shown for every behaviour' : '',\n"
-     "  $json.call_error ? 'the request failed: ' + $json.call_error : ''\n"
-     "].filter(Boolean).join('; ') }}", "string"),
-]
+// Delivery: words per minute, time, fillers (fillers are for our records only, never shown)
+const text = String(ci.answer_text || '');
+const words = text.split(/\s+/).filter(Boolean).length;
+const fillers = (text.match(/\b(u+m+|u+h+|e+r+m*|hmm+)\b/gi) || []).length;
+const secs = ci.seconds_taken ?? null;
+const delivery = {
+  words, seconds_used: secs, wpm: secs > 0 ? Math.round(words / (secs / 60)) : null,
+  within_time: secs === null || !cs.seconds_per_answer ? null : secs <= cs.seconds_per_answer,
+  seconds_per_answer: cs.seconds_per_answer, fillers, fillers_per_100_words: words ? Math.round(fillers / words * 1000) / 10 : 0,
+};
+// One constructive reminder, only when the student left Fluency reminders on and fillers are frequent
+const remind = cs.fluency_on && fillers >= 3 && delivery.fillers_per_100_words >= 3;
+const feedback = chosen.feedback + (remind ? ' ' + REMINDER : '');
+const prev = cs.prev_scores || [];
+const overall_score = Math.round(([...prev, score].reduce((t, n) => t + n, 0) / (prev.length + 1)) * 10) / 10;
+const is_last = !!cs.is_last;
+const sl = chosen.summary_lists || {};
 
-TOTAL = "Object.values($json.rubric_scores).reduce((t, n) => t + n, 0)"
-SCORE = "Math.round(" + TOTAL + " * 5) / 10"
-OVERALL = "Math.round(([...(" + CS + ".prev_scores || []), " + SCORE + "].reduce((t, n) => t + n, 0) / ((" + CS + ".prev_scores || []).length + 1)) * 10) / 10"
-COST = "(($json.input_tokens * " + ST + ".usd_per_m_input + $json.output_tokens * " + ST + ".usd_per_m_output) / 1e6)"
-# One rater's checked grade (one item per rater)
-CHECK_ANSWER = [
-    ("score", "={{ " + SCORE + " }}", "number"),   # out of 20 -> out of 10, one decimal
-    ("input_tokens", "={{ $json.input_tokens || null }}", "number"),
-    ("output_tokens", "={{ $json.output_tokens || null }}", "number"),
-    ("cost_usd", "={{ $json.input_tokens ? Number(" + COST + ".toFixed(6)) : null }}", "number"),
-    ("cost_pkr", "={{ $json.input_tokens ? Number((" + COST + " * " + ST + ".pkr_per_usd).toFixed(2)) : null }}", "number"),
-]
-
-# ---------- Combining the raters (9 Dec brief)
+// The end report (interview_sessions.report, version 1; shape in src/lib/interviewReport.ts and the guide)
+let report = null;
+if (is_last) {
+  const all = [...cs.prev_answers, { question_index: ci.question_index, question: ci.question, score, feedback, framework_scores, delivery }];
+  const RANK = { strong: 2, some: 1, not_shown: 0 };
+  const wpms = all.map(a => a.delivery?.wpm).filter(n => Number.isFinite(n) && n > 0);
+  const avgWpm = wpms.length ? Math.round(wpms.reduce((t, n) => t + n, 0) / wpms.length) : null;
+  const onTime = all.filter(a => a.delivery?.within_time !== false).length;
+  const fillAll = all.reduce((t, a) => t + (Number(a.delivery?.fillers) || 0), 0);
+  const wordsAll = all.reduce((t, a) => t + (Number(a.delivery?.words) || 0), 0);
+  report = {
+    version: 1,
+    band: overall_score >= 7.5 ? 'Ready' : overall_score >= 5.5 ? 'Nearly there' : 'Needs practice',
+    overall_score, headline: sl.headline || '',
+    role_title: cs.role_title, company: cs.company, programme: cs.programme, round_label: cs.round_label,
+    behaviours: cs.report_framework.map(f => ({ key: f.key, name: f.name, rating: ['not_shown', 'some', 'strong'][Math.max(0, ...all.map(a => RANK[a.framework_scores?.[f.key]] ?? 0))] })),
+    delivery: { avg_wpm: avgWpm, on_time: onTime, answers: all.length,
+      note: (avgWpm === null ? 'We couldn’t time your answers.' : avgWpm < 100 ? 'Your pace was on the slow side: aim for about 120 to 160 words a minute.' : avgWpm > 175 ? 'You spoke quite fast: slow down a little so each point lands.' : 'A steady, easy-to-follow pace.')
+        + (onTime === all.length ? ' Every answer finished in time.' : ' Some answers ran over the time.') },
+    fluency_tip: cs.fluency_on && fillAll >= 3 && fillAll / Math.max(1, wordsAll) >= 0.03 ? REMINDER : null,
+    strengths: sl.strengths || [], improve: sl.improve || [], next_steps: sl.next_steps || [],
+    answers: all.map(a => ({ question_index: a.question_index, question: String(a.question).split('\n\n').slice(-1)[0], score: Number(a.score), tip: a.feedback })),
+  };
+}
+return [{ json: {
+  score, rubric_scores, framework_scores, disagreement, rater_scores, raters_used: valid.length, chosen, calls,
+  delivery, is_last, fluency_reminder: remind ? REMINDER : null, feedback, tip: chosen.tip,
+  band: score >= 8.5 ? 'strong' : score >= 5.5 ? 'average' : 'weak',
+  overall_score, input_tokens: calls.reduce((t, c) => t + (Number(c.input_tokens) || 0), 0) || null,
+  summary: is_last ? { ...sl, overall_score } : null, report,
+} }];"""
+JS_FINAL = JS_FINAL.replace("__REMINDER__", json.dumps(REMINDER, ensure_ascii=False))
 OKC = "(c => c && c.problem === '' && Number.isFinite(c.score))"
 CALLS = "[...$('All calls').first().json.calls, ...($('All calls (retry)').isExecuted ? $('All calls (retry)').first().json.calls : [])]"
-MED = "(xs => (v => v.length % 2 ? v[(v.length - 1) / 2] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2)([...xs].sort((a, b) => a - b)))"
-V = "$json.valid"
-COMBINE = [
-    # Up to 3 valid raters: the first pass, then the retry pass if it ran
-    ("valid", "={{ " + CALLS + ".filter(" + OKC + ").slice(0, 3) }}", "array"),
-    ("calls", "={{ " + CALLS + " }}", "array"),
-]
-COMBINED = [
-    ("raters_used", "={{ " + V + ".length }}", "number"),
-    # The answer's score is the median of the raters' scores (with 2 raters, their average)
-    ("score", "={{ Math.round(" + MED + "(" + V + ".map(r => r.score)) * 10) / 10 }}", "number"),
-    ("rubric_scores", "={{ Object.fromEntries(" + KEYS + ".map(k => [k, Math.round(" + MED + "(" + V + ".map(r => r.rubric_scores[k])))])) }}", "object"),
-    # A behaviour counts as shown when 2 of the raters say so: strong if 2 say strong, some if 2 say strong or some
-    ("framework_scores", "={{ " + SF + ".is_case ? Object.fromEntries(" + SF + ".rubric_keys.map(k => [k, (v => v >= 4 ? 'strong' : v >= 3 ? 'some' : 'not_shown')(" + MED + "(" + V + ".map(r => r.rubric_scores[k])))])) : " + SF + ".framework.length ? Object.fromEntries(" + SF + ".framework.map(f => [f.key, " + V + ".filter(r => r.framework_ratings[f.key] === 'strong').length >= 2 ? 'strong' : " + V + ".filter(r => ['strong', 'some'].includes(r.framework_ratings[f.key])).length >= 2 ? 'some' : 'not_shown'])) : null }}", "object"),
-    ("disagreement", "={{ Math.max(..." + V + ".map(r => r.score)) - Math.min(..." + V + ".map(r => r.score)) >= 2 }}", "boolean"),
-    # Tips come from the rater whose score is closest to the raters' average
-    ("chosen", "={{ [..." + V + "].sort((a, b) => Math.abs(a.score - " + V + ".reduce((t, r) => t + r.score, 0) / " + V + ".length) - Math.abs(b.score - " + V + ".reduce((t, r) => t + r.score, 0) / " + V + ".length) || a.rater - b.rater)[0] }}", "object"),
-    ("rater_scores", "={{ " + V + ".map(r => ({ rater: r.rater, score: r.score, rubric_scores: r.rubric_scores, framework: r.framework_ratings, quote: r.quote })) }}", "array"),
-]
-# Delivery: words per minute, time, fillers (fillers are for our records only, never shown)
-WORDS = "String(" + CI + ".answer_text || '').split(/\\s+/).filter(Boolean).length"
-FILLERS = "(String(" + CI + ".answer_text || '').match(/\\b(u+m+|u+h+|e+r+m*|hmm+)\\b/gi) || []).length"
-DELIVERY = [
-    ("delivery", "={{ { words: " + WORDS + ", seconds_used: " + CI + ".seconds_taken, wpm: " + CI + ".seconds_taken > 0 ? Math.round(" + WORDS + " / (" + CI + ".seconds_taken / 60)) : null, "
-     "within_time: " + CI + ".seconds_taken === null || !" + SF + ".seconds_per_answer ? null : " + CI + ".seconds_taken <= " + SF + ".seconds_per_answer, "
-     "seconds_per_answer: " + SF + ".seconds_per_answer, fillers: " + FILLERS + ", fillers_per_100_words: " + WORDS + " ? Math.round(" + FILLERS + " / " + WORDS + " * 1000) / 10 : 0 } }}", "object"),
-]
-REMINDER = "Try pausing for a second instead of saying “umm” while you think. A short pause sounds more confident."
-FREQUENT = "($json.delivery.fillers >= 3 && $json.delivery.fillers_per_100_words >= 3)"
-TOTAL_IN = "$json.calls.reduce((t, c) => t + (Number(c.input_tokens) || 0), 0)"
-FINAL = [
-    ("is_last", "={{ " + CS + ".is_last }}", "boolean"),
-    # One constructive reminder, only when the student left Fluency reminders on and fillers are frequent
-    ("fluency_reminder", "={{ " + SF + ".fluency_on && " + FREQUENT + " ? '" + REMINDER + "' : null }}", "string"),
-    ("feedback", "={{ $json.chosen.feedback + (" + SF + ".fluency_on && " + FREQUENT + " ? ' " + REMINDER + "' : '') }}", "string"),
-    ("tip", "={{ $json.chosen.tip }}", "string"),
-    ("band", "={{ $json.score >= 8.5 ? 'strong' : $json.score >= 5.5 ? 'average' : 'weak' }}", "string"),
-    ("overall_score", "={{ Math.round(([...(" + CS + ".prev_scores || []), $json.score].reduce((t, n) => t + n, 0) / ((" + CS + ".prev_scores || []).length + 1)) * 10) / 10 }}", "number"),
-    ("input_tokens", "={{ " + TOTAL_IN + " || null }}", "number"),
-]
-# The end report (interview_sessions.report, version 1; shape in src/lib/interviewReport.ts and the guide)
-ALL = "[..." + SF + ".prev_answers, { question_index: " + CI + ".question_index, question: " + CI + ".question, score: $json.score, feedback: $json.feedback, framework_scores: $json.framework_scores, delivery: $json.delivery }]"
-RANK = "({ strong: 2, some: 1, not_shown: 0 })"
-WPMS = ALL + ".map(a => a.delivery?.wpm).filter(n => Number.isFinite(n) && n > 0)"
-AVG_WPM = "(" + WPMS + ".length ? Math.round(" + WPMS + ".reduce((t, n) => t + n, 0) / " + WPMS + ".length) : null)"
-ON_TIME = ALL + ".filter(a => a.delivery?.within_time !== false).length"
-FILL_ALL = ALL + ".reduce((t, a) => t + (Number(a.delivery?.fillers) || 0), 0)"
-WORDS_ALL = ALL + ".reduce((t, a) => t + (Number(a.delivery?.words) || 0), 0)"
-REPORT = [
-    ("summary", "={{ $json.is_last ? { ...$json.chosen.summary_lists, overall_score: $json.overall_score } : null }}", "object"),
-    ("report", "={{ !$json.is_last ? null : {\n"
-     "  version: 1,\n"
-     "  band: $json.overall_score >= 7.5 ? 'Ready' : $json.overall_score >= 5.5 ? 'Nearly there' : 'Needs practice',\n"
-     "  overall_score: $json.overall_score,\n"
-     "  headline: $json.chosen.summary_lists?.headline || '',\n"
-     "  role_title: " + SF + ".role_title, company: " + SF + ".company, programme: " + SF + ".programme, round_label: " + SF + ".round_label,\n"
-     "  behaviours: " + SF + ".report_framework.map(f => ({ key: f.key, name: f.name, rating: ['not_shown', 'some', 'strong'][Math.max(0, ..." + ALL + ".map(a => " + RANK + "[a.framework_scores?.[f.key]] ?? 0))] })),\n"
-     "  delivery: { avg_wpm: " + AVG_WPM + ", on_time: " + ON_TIME + ", answers: " + ALL + ".length,\n"
-     "    note: (" + AVG_WPM + " === null ? 'We couldn’t time your answers.' : " + AVG_WPM + " < 100 ? 'Your pace was on the slow side: aim for about 120 to 160 words a minute.' : " + AVG_WPM + " > 175 ? 'You spoke quite fast: slow down a little so each point lands.' : 'A steady, easy-to-follow pace.') + (" + ON_TIME + " === " + ALL + ".length ? ' Every answer finished in time.' : ' Some answers ran over the time.') },\n"
-     "  fluency_tip: " + SF + ".fluency_on && " + FILL_ALL + " >= 3 && " + FILL_ALL + " / Math.max(1, " + WORDS_ALL + ") >= 0.03 ? '" + REMINDER + "' : null,\n"
-     "  strengths: $json.chosen.summary_lists?.strengths || [], improve: $json.chosen.summary_lists?.improve || [], next_steps: $json.chosen.summary_lists?.next_steps || [],\n"
-     "  answers: " + ALL + ".map(a => ({ question_index: a.question_index, question: String(a.question).split('\\n\\n').slice(-1)[0], score: Number(a.score), tip: a.feedback }))\n"
-     "} }}", "object"),
-]
+CI = "$('Check inputs').first().json"
+
 
 # ---------- helpers
 def node(name, typ, ver, pos, params, **extra):
@@ -273,6 +286,10 @@ def http(name, pos, method, path, query=None, body=None, prefer=None, always=Fal
 def aggregate(name, pos, dest, note):
     return node(name, "n8n-nodes-base.aggregate", 1, pos, {"aggregate": "aggregateAllItemData", "destinationFieldName": dest, "options": {}}, notes=note, notesInFlow=True)
 
+def code(name, pos, js, note, once=True):
+    return node(name, "n8n-nodes-base.code", 2, pos, {"mode": "runOnceForAllItems", "jsCode": js},
+                onError="continueErrorOutput", notes=note, notesInFlow=True)
+
 def model(name, pos, retry):
     rater = "You are rater {{ $json.rater }} of 3. Grade on your own.\n\n"
     content = "=" + rater + "{{ $('Check session').first().json.prompt }}" if not retry else \
@@ -292,10 +309,10 @@ nodes = [
     node("About", "n8n-nodes-base.stickyNote", 1, [0, 0], {"content":
         "## interview-grading (Premium, voice)\nGrades ONE interview answer with **3 independent AI raters** (9 Dec) and the team rubric (`docs/content/interview_rubric.md`: structure, relevance, evidence, communication, 1 to 5 each, total out of 20 = score out of 10). Saves it to `interview_answers`. On the last question it also writes the session summary and marks the session completed. `action: abandon` ends a session early.\n\n"
         "Questions come from **interview-questions** (it creates the session). This workflow never writes questions.\n\n"
-        "**No Code nodes**: every check is an n8n expression in a Set node (one rule per field, failures listed in `problem`).\n\n**After import (Muntaha):**\n1. **Auth check** → `cc-auth-and-limits`.\n2. **Ask the model** and **Ask the model (retry)** → `CC Model`.\n3. Every HTTP node → `CC Supabase service`.\n4. **AI settings → supabase_url** is the live project already. (Builders: change it to your test project while testing.)\n5. Settings → Error workflow → `cc-error-handler`.",
+        "**Code nodes (allowed again, 9 Dec)**: Check inputs, Check session, Check answer and Final answer each do one job in plain JavaScript and list every rule broken in `problem`. Any Code-node error goes to Failure details, so the student always gets a reply.\n\n**After import (Muntaha):**\n1. **Auth check** → `cc-auth-and-limits`.\n2. **Ask the model** and **Ask the model (retry)** → `CC Model`.\n3. Every HTTP node → `CC Supabase service`.\n4. **AI settings → supabase_url** is the live project already. (Builders: change it to your test project while testing.)\n5. Settings → Error workflow → `cc-error-handler`.",
         "height": 420, "width": 700, "color": 4}),
     node("Guardrails", "n8n-nodes-base.stickyNote", 1, [2300, 0], {"content":
-        "### Guardrails\n- Only the role title, the question and the student's answer reach the model. **No name, gender, nationality, birth year, university or city.**\n- **Read grade / Grade rubric / Check answer** (Set nodes, no Code) reject a grade unless every score is a whole number 1 to 5 and the `quote` is copied word for word from the student's answer (so feedback can't be about an invented answer). If the model's feedback doesn't contain that quote, the quote is added in front, so the student always sees their own words. One retry, then `ai_unavailable`.\n- An empty answer always scores 1 on every criterion.\n- The same answer sent twice returns the saved grade (no second AI run).\n- Plan: Premium only (any other plan gets `limit_reached`, limit 0). Grading does NOT use up the monthly allowance: starting a session (interview-questions) does.",
+        "### Guardrails\n- Only the role title, the question and the student's answer reach the model. **No name, gender, nationality, birth year, university or city.**\n- **Check answer** (Code node) rejects a grade unless every score is a whole number 1 to 5 and the `quote` is copied word for word from the student's answer (so feedback can't be about an invented answer). If the model's feedback doesn't contain that quote, the quote is added in front, so the student always sees their own words. One retry, then `ai_unavailable`.\n- An empty answer always scores 1 on every criterion.\n- The same answer sent twice returns the saved grade (no second AI run).\n- Plan: Premium only (any other plan gets `limit_reached`, limit 0). Grading does NOT use up the monthly allowance: starting a session (interview-questions) does.",
         "height": 330, "width": 620, "color": 6}),
     node("Tokens", "n8n-nodes-base.stickyNote", 1, [4500, 0], {"content":
         "### Tokens and cost\n**Ask the model** is the OpenAI *Message a model* node with **Simplify Output off**, so `usage.input_tokens` / `usage.output_tokens` come back for each rater. **Log success** writes **one `ai_runs` row per rater call** (3, or up to 6 with the retry round), each with its own tokens, `cost_usd` and `cost_pkr` at the rates in **AI settings** ($0.15 in / $0.60 out per million tokens, PKR 280 per $). A rejected rater's row is `failed`.",
@@ -318,7 +335,7 @@ nodes = [
     if_node("Premium?", "={{ $json.plan }}", "equals", [1168, 800], "premium"),
     http("Log limit", [1392, 1000], "POST", "ai_runs", body=LOG("limit_reached", "error_code: 'limit_reached', "), on_error="continueRegularOutput", note="Not on Premium"),
     reply("Reply limit_reached", "={{ { ok: false, code: 'limit_reached', retryable: false, used: " + AUTH + ".json.used ?? 0, limit: $('Auth check').first(0).json.plan === 'premium' ? " + AUTH + ".json.limit : 0 } }}", [1616, 1000]),
-    set_node("Check inputs", [1392, 720], CHECK_INPUTS, note="Cleans the request; problem = every rule it breaks"),
+    code("Check inputs", [1392, 720], JS_CHECK_INPUTS, "Cleans the request; problem = every rule it breaks"),
     if_node("Inputs ok?", "={{ $json.problem === '' }}", "true", [1616, 720]),
     http("Log bad_input", [1840, 1240], "POST", "ai_runs", body=LOG("refused", "error_code: 'bad_input', error_message: String($json.problem || '').slice(0, 500), "), on_error="continueRegularOutput", note="Refused: doesn't count"),
     reply("Reply bad_input", "{\n  \"ok\": false,\n  \"code\": \"bad_input\",\n  \"retryable\": false\n}", [2064, 1240]),
@@ -333,9 +350,7 @@ nodes = [
          ("select", "notes")], always=True, note="Grader notes for a case part (service key; students can't read them)"),
     http("Get answers", [2064, 720], "GET", "interview_answers", query=[("session_id", "=eq.{{ $('Check inputs').first().json.session_id }}"), ("user_id", "=eq.{{ " + UID + " }}"),
          ("select", "question_index,question,score,feedback,rubric_scores,framework_scores,delivery"), ("order", "question_index.asc")], always=True, note="Answers already graded in this session"),
-    aggregate("All answers", [2208, 720], "answers", "This session's graded answers as one list"),
-    set_node("Session facts", [2352, 720], SESSION_FACTS, note="Their session? Answers so far, earlier grade for this question"),
-    set_node("Check session", [2496, 720], CHECK_SESSION, include_other=True, note="Abandon, repeat or grade; last question; builds the prompt"),
+    code("Check session", [2400, 720], JS_CHECK_SESSION, "Their session? Answers so far; abandon, repeat or grade; builds the prompt"),
     if_node("Session ok?", "={{ $json.problem === '' }}", "true", [2640, 720]),
     if_node("Abandon?", "={{ $json.mode }}", "equals", [2736, 720], "abandon"),
     http("Mark abandoned", [2960, 520], "PATCH", "interview_sessions", query=[("id", "=eq.{{ $('Check inputs').first().json.session_id }}"), ("user_id", "=eq.{{ " + UID + " }}"),
@@ -346,24 +361,16 @@ nodes = [
     set_node("Raters", [3184, 960], [("raters", "={{ [{ rater: 1 }, { rater: 2 }, { rater: 3 }] }}", "array")], note="Three independent raters", executeOnce=True),
     node("One per rater", "n8n-nodes-base.splitOut", 1, [3296, 960], {"fieldToSplitOut": "raters", "options": {}}, notes="3 items", notesInFlow=True),
     model("Ask the model", [3408, 960], False),
-    set_node("Read grade", [3520, 960], read_grade(False), note="Each rater's JSON and tokens (a failed call keeps going, with call_error)", onError="continueRegularOutput"),
-    set_node("Grade rubric", [3632, 960], GRADE_RUBRIC, include_other=True, note="Rubric, quote, framework ratings, tip, summary: problem lists what's wrong"),
-    set_node("Check answer", [3744, 960], CHECK_ANSWER, include_other=True, note="This rater's score out of 10, tokens, cost"),
+    code("Check answer", [3632, 960], JS_CHECK_ANSWER.replace("__FIRST__", "1"), "Each rater: reads its JSON, checks it (problem), score out of 10, tokens, cost"),
     aggregate("All calls", [3856, 960], "calls", "The 3 rater calls together"),
     if_node("Enough raters?", "={{ $json.calls.filter(" + OKC + ").length >= 2 }}", "true", [3968, 960]),
     set_node("Raters (retry)", [3184, 1160], [("raters", "={{ [{ rater: 4 }, { rater: 5 }, { rater: 6 }] }}", "array")], note="Fewer than 2 valid: one more round of 3", executeOnce=True),
     node("One per rater (retry)", "n8n-nodes-base.splitOut", 1, [3296, 1160], {"fieldToSplitOut": "raters", "options": {}}, notes="3 items", notesInFlow=True),
     model("Ask the model (retry)", [3408, 1160], True),
-    set_node("Read grade (retry)", [3520, 1160], read_grade(True), note="Same", onError="continueRegularOutput"),
-    set_node("Grade rubric (retry)", [3632, 1160], GRADE_RUBRIC, include_other=True, note="Same checks"),
-    set_node("Check answer (retry)", [3744, 1160], CHECK_ANSWER, include_other=True, note="Same scoring"),
+    code("Check answer (retry)", [3632, 1160], JS_CHECK_ANSWER.replace("__FIRST__", "4"), "Same checks and scoring (raters 4 to 6)"),
     aggregate("All calls (retry)", [3856, 1160], "calls", "The second round together"),
     if_node("Enough on retry?", "={{ " + CALLS + ".filter(" + OKC + ").length >= 2 }}", "true", [3968, 1160]),
-    set_node("Combine raters", [4192, 960], COMBINE, note="Up to 3 valid raters from both rounds", executeOnce=True),
-    set_node("Combine", [4304, 960], COMBINED, include_other=True, note="Median score, 2-of-3 behaviours, disagreement flag, closest-to-average tips"),
-    set_node("Delivery", [4416, 960], DELIVERY, include_other=True, note="Words per minute, within time, fillers (never shown)"),
-    set_node("Scores", [4528, 960], FINAL, include_other=True, note="Feedback (+ fluency reminder if on), band, overall"),
-    set_node("Final answer", [4640, 960], REPORT, include_other=True, note="Summary and, on the last answer, the report"),
+    code("Final answer", [4416, 960], JS_FINAL, "Median of the raters, behaviours, delivery, feedback, band, overall; summary and report on the last answer"),
     http("Save answer", [4752, 960], "POST", "interview_answers", prefer="return=minimal", body="={{ JSON.stringify({ session_id: $('Check inputs').first().json.session_id, user_id: " + UID +
          ", question_index: $('Check inputs').first().json.question_index, question: $('Check inputs').first().json.question, answer_text: $('Check inputs').first().json.answer_text || null, seconds_taken: $('Check inputs').first().json.seconds_taken, score: $('Final answer').first().json.score, feedback: $('Final answer').first().json.feedback, rubric_scores: $('Final answer').first().json.rubric_scores, rater_scores: $('Final answer').first().json.rater_scores, framework_scores: $('Final answer').first().json.framework_scores, delivery: { ...$('Final answer').first().json.delivery, disagreement: $('Final answer').first().json.disagreement, raters: $('Final answer').first().json.raters_used } }) }}",
          note="One row per answer (rater_scores, framework_scores, delivery)"),
@@ -392,20 +399,19 @@ connections = {
     "Auth check": C("Not signed in?", "Failure details"),
     "Not signed in?": C("Reply 401", "Premium?"),
     "Premium?": C("Check inputs", "Log limit"), "Log limit": C("Reply limit_reached"),
-    "Check inputs": C("Inputs ok?"), "Inputs ok?": C("Get session", "Log bad_input"), "Log bad_input": C("Reply bad_input"),
+    "Check inputs": C("Inputs ok?", "Failure details"), "Inputs ok?": C("Get session", "Log bad_input"), "Log bad_input": C("Reply bad_input"),
     "Get session": C("Get preset", "Failure details"), "Get preset": C("Get case parts", "Failure details"),
-    "Get case parts": C("Get part notes", "Failure details"), "Get part notes": C("Get answers", "Failure details"), "Get answers": C("All answers", "Failure details"), "All answers": C("Session facts"), "Session facts": C("Check session"),
-    "Check session": C("Session ok?"), "Session ok?": C("Abandon?", "Log bad_input"),
+    "Get case parts": C("Get part notes", "Failure details"), "Get part notes": C("Get answers", "Failure details"), "Get answers": C("Check session", "Failure details"),
+    "Check session": C("Session ok?", "Failure details"), "Session ok?": C("Abandon?", "Log bad_input"),
     "Abandon?": C("Mark abandoned", "Already graded?"), "Mark abandoned": C("Reply abandoned", "Failure details"),
     "Already graded?": C("Reply saved grade", "Raters"),
-    "Raters": C("One per rater"), "One per rater": C("Ask the model"), "Ask the model": C("Read grade"), "Read grade": C("Grade rubric"),
-    "Grade rubric": C("Check answer"), "Check answer": C("All calls"), "All calls": C("Enough raters?"),
-    "Enough raters?": C("Combine raters", "Raters (retry)"),
-    "Raters (retry)": C("One per rater (retry)"), "One per rater (retry)": C("Ask the model (retry)"), "Ask the model (retry)": C("Read grade (retry)"), "Read grade (retry)": C("Grade rubric (retry)"),
-    "Grade rubric (retry)": C("Check answer (retry)"), "Check answer (retry)": C("All calls (retry)"), "All calls (retry)": C("Enough on retry?"),
-    "Enough on retry?": C("Combine raters", "Failure details"),
-    "Combine raters": C("Combine"), "Combine": C("Delivery"), "Delivery": C("Scores"), "Scores": C("Final answer"),
-    "Final answer": C("Save answer"), "Save answer": C("Last question?", "Failure details"),
+    "Raters": C("One per rater"), "One per rater": C("Ask the model"), "Ask the model": C("Check answer"),
+    "Check answer": C("All calls", "Failure details"), "All calls": C("Enough raters?"),
+    "Enough raters?": C("Final answer", "Raters (retry)"),
+    "Raters (retry)": C("One per rater (retry)"), "One per rater (retry)": C("Ask the model (retry)"), "Ask the model (retry)": C("Check answer (retry)"),
+    "Check answer (retry)": C("All calls (retry)", "Failure details"), "All calls (retry)": C("Enough on retry?"),
+    "Enough on retry?": C("Final answer", "Failure details"),
+    "Final answer": C("Save answer", "Failure details"), "Save answer": C("Last question?", "Failure details"),
     "Last question?": C("Complete session", "Log success"), "Complete session": C("Log success", "Failure details"),
     "Log success": C("Reply ok"),
     "Failure details": C("Log failure"), "Log failure": C("Reply ai_unavailable"),
@@ -440,7 +446,10 @@ for src, v in connections.items():
         for t in br: assert t["node"] in names, t["node"]
 blob = json.dumps(wf)
 assert "}}}}" not in blob
-assert not [n for n in nodes if n["type"] == "n8n-nodes-base.code"], "no Code nodes"
+# Code nodes send any error to Failure details, so the student always gets a reply
+for n in nodes:
+    if n["type"] == "n8n-nodes-base.code":
+        assert n["name"] in connections and len(connections[n["name"]]["main"]) == 2, n["name"]
 assert "{" not in SYSTEM_PROMPT and "}" not in SYSTEM_PROMPT
 json.dump(wf, open(__import__("os").path.join(__import__("os").path.dirname(__file__), "../../n8n/interview-grading.json"), "w"), indent=2, ensure_ascii=False)
-print("written", len(nodes), "nodes")
+print("written", len(nodes), "nodes,", sum(n["type"] == "n8n-nodes-base.code" for n in nodes), "Code nodes")
