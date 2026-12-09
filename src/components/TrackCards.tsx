@@ -8,10 +8,14 @@ export type ShownTrack = { key: string; name: string; description: string; score
 const PLACE = ['first', 'second', 'third'] as const
 
 export default function TrackCards({ tracks, writing }: { tracks: ShownTrack[]; writing?: boolean }) {
-  const max = Math.max(...tracks.map((x) => x.score), 0.0001)
+  // Rank by the score shown in the bar. The AI picks the three tracks and explains them, but its own
+  // order can differ from the quiz scores, which made 1st place show the shortest bar.
+  // (Array.sort is stable, so tracks with equal scores keep the AI's order.)
+  const ranked = [...tracks].sort((a, b) => b.score - a.score).slice(0, 3)
+  const max = Math.max(...ranked.map((x) => x.score), 0.0001)
   return (
     <ol className="podium" aria-label="Your top career tracks, best match first">
-      {tracks.slice(0, 3).map((t, i) => {
+      {ranked.map((t, i) => {
         const pct = Math.round((t.score / max) * 100)
         return (
           <li key={t.key} className={`podium-col podium-${PLACE[i]}`}>
