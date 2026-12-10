@@ -3,10 +3,9 @@
 // or click a card at the side. Nothing moves by itself. With "reduce motion" it turns instantly and shows stills only.
 // Clips: public/media/<name>.mp4 (+ .jpg), recorded with a sample student. Only the front card is reachable by keyboard and screen readers.
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
 import type { DemoClip } from './DemoVideo'
 
-export type Tool = { clip: DemoClip; title: string; short: string; premium?: boolean; address: string }
+export type Tool = { clip: DemoClip; title: string; text: string; premium?: boolean; address: string }
 const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
 export default function ToolCarousel({ tools }: { tools: Tool[] }) {
@@ -52,7 +51,6 @@ export default function ToolCarousel({ tools }: { tools: Tool[] }) {
     if (d && Math.abs(e.clientX - d.x) > 50) setN(n + (e.clientX < d.x ? 1 : -1))
   }
 
-  const t = tools[active]
   return (
     <div className="c3d" role="region" aria-roledescription="carousel" aria-label="The tools, as screen recordings" onKeyDown={onKey}>
       <div className="c3d-stage" ref={stageRef} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { drag.current = null }}>
@@ -77,10 +75,15 @@ export default function ToolCarousel({ tools }: { tools: Tool[] }) {
         <button type="button" className="c3d-arrow" onClick={() => setN(n - 1)} aria-label="Previous tool">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
         </button>
+        {/* every description sits in the same grid cell, so the box is as tall as the longest and nothing jumps when you turn the ring */}
         <div className="c3d-caption" aria-live="polite">
-          <h3>{t.title}{t.premium && <span className="ed-prem">Premium</span>}</h3>
-          <p>{t.short}</p>
-          <p className="small muted">Sample student and organisations. <Link to={`/walkthrough`}>Step-by-step guide</Link></p>
+          {tools.map((s, i) => (
+            <div key={s.clip} className={`c3d-text${i === active ? ' on' : ''}`} aria-hidden={i === active ? undefined : true}>
+              <h3>{s.title}{s.premium && <span className="ed-prem">Premium</span>}</h3>
+              <p>{s.text}</p>
+              <p className="small muted">Sample student and organisations; the AI suggestions shown are examples.</p>
+            </div>
+          ))}
         </div>
         <button type="button" className="c3d-arrow" onClick={() => setN(n + 1)} aria-label="Next tool">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
