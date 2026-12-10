@@ -11,11 +11,13 @@ import PlanCards from '../components/PlanCards'
 import EligibilityCheck from '../components/EligibilityCheck'
 import { useAuth } from '../auth/AuthProvider'
 import { useScrollReveal } from '../lib/useMotion'
+import HowItWorks, { type Step } from '../components/HowItWorks'
+import ScrollText from '../components/ScrollText'
 
-const STEPS = [
-  { title: 'Add your details', text: 'Upload your CV as a PDF or paste your LinkedIn link, and the form fills itself. Check it, add your CGPA, and continue.' },
-  { title: 'Take the interest quiz', text: 'A few questions about what you enjoy. You get your top three career tracks, each with a reason.' },
-  { title: 'Check matches and apply', text: 'See the openings you’re eligible for, save the ones you want to your tracker, and tailor your CV for each.' },
+const STEPS: Step[] = [
+  { clip: 'profile', address: 'careercoach-pk.vercel.app/onboarding', label: 'Your details, filled from a CV.', title: 'Add your details', text: 'Upload your CV as a PDF or paste your LinkedIn link, and the form fills itself. Check it, add your CGPA, and continue.' },
+  { clip: 'quiz', address: 'careercoach-pk.vercel.app/onboarding/quiz', label: 'The interest quiz and the career tracks it gives.', title: 'Take the interest quiz', text: 'A few questions about what you enjoy. You get your top three career tracks, each with a reason.' },
+  { clip: 'matches', address: 'careercoach-pk.vercel.app/matches', label: 'Openings you’re eligible for, with reasons.', title: 'Check matches and apply', text: 'See the openings you’re eligible for, save the ones you want to your tracker, and tailor your CV for each.' },
 ]
 
 type Feature = { id: string; title: string; text: string; premium?: boolean; shot?: { src: string; alt: string; w: number; h: number } }
@@ -105,25 +107,13 @@ export default function Landing() {
       {/* Why: one short paragraph */}
       <section className="wrap ed-sec ed-why" aria-labelledby="why-h">
         <h2 id="why-h">Why we built it</h2>
-        <p>
-          Deadlines arrive as WhatsApp forwards, society emails and posts on careers pages. The rules for who can apply sit in PDFs.
-          It’s easy to end up sending one general CV everywhere. Career Coach reads your details once, checks them against each
-          opening’s rules, puts the openings you save on one board with the days left to each deadline, and emails you before they close.
-        </p>
+        <ScrollText text={'Deadlines arrive as WhatsApp forwards, society emails and posts on careers pages. The rules for who can apply sit in PDFs. It’s easy to end up sending one general CV everywhere. Career Coach reads your details once, checks them against each opening’s rules, puts the openings you save on one board with the days left to each deadline, and emails you before they close.'} />
       </section>
 
       {/* How it works: a real sequence, so it's numbered */}
       <section id="how" className="wrap ed-sec ed-band" aria-labelledby="how-h">
         <h2 id="how-h">How it works</h2>
-        <ol className="ed-steps">
-          {STEPS.map((s, i) => (
-            <li key={s.title}>
-              <span className="ed-n" aria-hidden="true">{i + 1}</span>
-              <h3>{s.title}</h3>
-              <p>{s.text}</p>
-            </li>
-          ))}
-        </ol>
+        <HowItWorks steps={STEPS} />
       </section>
 
       {/* Features: two columns of text with hairlines; a screenshot only for matches and CV (the tracker is the hero) */}
