@@ -19,17 +19,6 @@ const STEPS = [
   { title: 'Check matches and apply', text: 'See the openings you’re eligible for, save the ones you want to your tracker, and tailor your CV for each.' },
 ]
 
-const A = 'careercoach-pk.vercel.app'
-const TOOLS: Tool[] = [
-  { clip: 'matches', title: 'Eligibility matches', address: `${A}/matches`, short: 'Openings checked against each programme’s rules first, then ranked, with the reasons you qualify and what’s missing.' },
-  { clip: 'tracker', title: 'Application tracker', address: `${A}/tracker`, short: 'Every application on one board, with the days left to each deadline and reminder emails before it closes.' },
-  { clip: 'cv', title: 'CV tailoring', address: `${A}/cv`, short: 'Line-by-line rewordings for the role you pick. You accept, edit or reject each one.' },
-  { clip: 'interview', title: 'Voice interview practice', premium: true, address: `${A}/interview`, short: 'Coach Capy asks the questions out loud, you answer by voice, and you get a report you can download.' },
-  { clip: 'coach', title: 'Coach chat', address: `${A}/coach`, short: 'Recruitment questions answered using your profile and tracker.' },
-  { clip: 'negotiate', title: 'Negotiation drafts', premium: true, address: `${A}/negotiate`, short: 'A polite email to HR and talking points for a call, in a warm or direct tone.' },
-  { clip: 'vent', title: 'Vent space', address: `${A}/vent`, short: 'A private chat for rejections and pressure. Coach Capy is an AI, not a counsellor.' },
-]
-
 type Feature = { id: string; title: string; text: string; premium?: boolean; shot?: { src: string; alt: string; w: number; h: number } }
 const SHOT = (name: string, alt: string, h = 900) => ({ src: `/media/shots/${name}.webp`, alt, w: 1440, h })
 
@@ -37,7 +26,6 @@ const FEATURES: Feature[] = [
   {
     id: 'matches', title: 'Eligibility matches',
     text: 'Programmes set rules: a minimum CGPA, accepted degrees, a graduation year, sometimes a women-only seat. Your details are checked against those rules before anything is ranked, so a 2.9 CGPA won’t be shown a programme that asks for 3.0. Each match says why you qualify and what you’re missing. Openings nobody on our team has opened and checked yet are marked Not yet verified.',
-    shot: SHOT('matches', 'The Matches page: ranked openings for a sample student, each with a fit score, why she qualifies and a Save to tracker button'),
   },
   {
     id: 'tracker', title: 'Application tracker',
@@ -46,7 +34,6 @@ const FEATURES: Feature[] = [
   {
     id: 'cv', title: 'CV tailoring',
     text: 'Upload your CV once. Your browser reads the PDF, and we keep the text, not the file. Pick a role from your tracker, paste the job ad if you have it, and you get rewordings line by line, each with a reason. Suggestions only reword lines already in your CV.',
-    shot: SHOT('cv', 'CV studio: suggested rewordings of a sample CV for one role, each with Accept, Edit and Reject'),
   },
   {
     id: 'interview', title: 'Voice interview practice', premium: true,
@@ -138,34 +125,13 @@ export default function Landing() {
         </ol>
       </section>
 
-      {/* The tools as a 3D carousel of screen recordings */}
-      <section id="tools" className="wrap ed-sec" aria-labelledby="tools-h">
-        <h2 id="tools-h">The tools at work</h2>
-        <ToolCarousel tools={TOOLS} />
-      </section>
-
-      {/* Features: two columns of text with hairlines; a screenshot only for matches and CV (the tracker is the hero) */}
+      {/* Features: a 3D carousel. Each tool's recording turns to the front with its full description under it. */}
       <section id="features" className="wrap ed-sec" aria-labelledby="feat-h">
         <div className="ed-head">
           <h2 id="feat-h">Features</h2>
           <Link to="/walkthrough">Step-by-step guide</Link>
         </div>
-        <div className="ed-features">
-          {FEATURES.map((f) => (
-            <article key={f.id} id={`f-${f.id}`} className={`ed-feature${f.shot ? ' has-shot' : ''}`} aria-labelledby={`f-${f.id}-h`}>
-              <h3 id={`f-${f.id}-h`}>{f.title}{f.premium && <span className="ed-prem">Premium</span>}</h3>
-              <div className="ed-feature-body">
-                <p>{f.text}</p>
-                {f.shot && (
-                  <figure>
-                    <Shot s={f.shot} />
-                    <figcaption>Sample student and organisations; the AI suggestions shown are examples.</figcaption>
-                  </figure>
-                )}
-              </div>
-            </article>
-          ))}
-        </div>
+        <ToolCarousel tools={FEATURES.map((f) => ({ clip: f.id as Tool['clip'], title: f.title, text: f.text, premium: f.premium, address: `careercoach-pk.vercel.app/${f.id}` }))} />
       </section>
 
       {/* Promises: a short definition list */}
