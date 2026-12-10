@@ -11,11 +11,23 @@ import PlanCards from '../components/PlanCards'
 import EligibilityCheck from '../components/EligibilityCheck'
 import { useAuth } from '../auth/AuthProvider'
 import { useScrollReveal } from '../lib/useMotion'
+import ToolCarousel, { type Tool } from '../components/ToolCarousel'
 
 const STEPS = [
   { title: 'Add your details', text: 'Upload your CV as a PDF or paste your LinkedIn link, and the form fills itself. Check it, add your CGPA, and continue.' },
   { title: 'Take the interest quiz', text: 'A few questions about what you enjoy. You get your top three career tracks, each with a reason.' },
   { title: 'Check matches and apply', text: 'See the openings you’re eligible for, save the ones you want to your tracker, and tailor your CV for each.' },
+]
+
+const A = 'careercoach-pk.vercel.app'
+const TOOLS: Tool[] = [
+  { clip: 'matches', title: 'Eligibility matches', address: `${A}/matches`, short: 'Openings checked against each programme’s rules first, then ranked, with the reasons you qualify and what’s missing.' },
+  { clip: 'tracker', title: 'Application tracker', address: `${A}/tracker`, short: 'Every application on one board, with the days left to each deadline and reminder emails before it closes.' },
+  { clip: 'cv', title: 'CV tailoring', address: `${A}/cv`, short: 'Line-by-line rewordings for the role you pick. You accept, edit or reject each one.' },
+  { clip: 'interview', title: 'Voice interview practice', premium: true, address: `${A}/interview`, short: 'Coach Capy asks the questions out loud, you answer by voice, and you get a report you can download.' },
+  { clip: 'coach', title: 'Coach chat', address: `${A}/coach`, short: 'Recruitment questions answered using your profile and tracker.' },
+  { clip: 'negotiate', title: 'Negotiation drafts', premium: true, address: `${A}/negotiate`, short: 'A polite email to HR and talking points for a call, in a warm or direct tone.' },
+  { clip: 'vent', title: 'Vent space', address: `${A}/vent`, short: 'A private chat for rejections and pressure. Coach Capy is an AI, not a counsellor.' },
 ]
 
 type Feature = { id: string; title: string; text: string; premium?: boolean; shot?: { src: string; alt: string; w: number; h: number } }
@@ -124,6 +136,12 @@ export default function Landing() {
             </li>
           ))}
         </ol>
+      </section>
+
+      {/* The tools as a 3D carousel of screen recordings */}
+      <section id="tools" className="wrap ed-sec" aria-labelledby="tools-h">
+        <h2 id="tools-h">The tools at work</h2>
+        <ToolCarousel tools={TOOLS} />
       </section>
 
       {/* Features: two columns of text with hairlines; a screenshot only for matches and CV (the tracker is the hero) */}
