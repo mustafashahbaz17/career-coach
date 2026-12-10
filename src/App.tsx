@@ -1,6 +1,6 @@
 // The list of pages (routes). Each URL path shows one page component.
 // Pages wrapped in <RequireAuth> are private: signed-out visitors are sent to /signin.
-import { useState, useEffect } from 'react'
+import { useState, useEffect, lazy, Suspense } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import Splash, { shouldShowSplash } from './components/Splash'
 import PublicLayout from './components/PublicLayout'
@@ -30,6 +30,8 @@ import Interview from './pages/app/Interview'
 import Negotiate from './pages/app/Negotiate'
 import Coach from './pages/app/Coach'
 import Upgrade from './pages/app/Upgrade'
+// Design preview: an Apple.com-style copy of the home page, kept in its own files (src/pages/apple)
+const AppleLanding = lazy(() => import('./pages/apple/AppleLanding'))
 
 export default function App() {
   // Welcome splash with Coach Capy: decided once, when the site first loads (first visit this browser session).
@@ -56,6 +58,7 @@ export default function App() {
       <Route path="/signup" element={<SignUp />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password" element={<ResetPassword />} />
+      <Route path="/apple" element={<Suspense fallback={null}><AppleLanding /></Suspense>} />
 
       <Route element={<PublicLayout />}>
         {/* Public */}
