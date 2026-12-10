@@ -14,6 +14,7 @@ HIDE_CURSOR = "#demo-cur{display:none!important}"
 
 async def shot_tracker(r):
     await r.p.goto(R.SITE + "/tracker"); await r.wait(1600)
+    await r.p.mouse.move(5, 5); await r.p.mouse.wheel(0, 250); await r.wait(700)  # start at the board, under the sticky top bar
 
 async def shot_matches(r):
     R.DB["my_ranked_matches"] = []

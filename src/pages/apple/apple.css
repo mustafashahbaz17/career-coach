@@ -18,11 +18,10 @@
   font:17px/1.47 var(--ap-font);letter-spacing:-.022em;
   -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
 }
-/* hide the site's textured body behind this page, and its custom cursor inside it */
-body:has(.ap){background:#fff!important;background-image:none!important}
-body:has(.ap)::before,body:has(.ap)::after{content:none!important}
-html body .ap,html body .ap *{cursor:auto!important}
-html body .ap :is(a,button,summary,[role=button]){cursor:pointer!important}
+/* the home page sits on white, and runs straight into the footer */
+body:has(.ap){background:#fff!important}
+main:has(.ap){padding-bottom:0!important}
+[data-theme=dark] body:has(.ap){background:#fff!important}
 
 .ap *,.ap *::before,.ap *::after{box-sizing:border-box}
 .ap :is(h1,h2,h3,p,ul,ol,dl,dd,figure){margin:0;padding:0}
@@ -88,7 +87,7 @@ html body .ap :is(a,button,summary,[role=button]){cursor:pointer!important}
 @media (min-width:834px){.ap-menu{display:none}}
 
 /* ---------- hero ---------- */
-.ap-hero{padding:132px 22px 0;text-align:center;display:grid;justify-items:center;gap:14px}
+.ap-hero{padding:84px 22px 0;text-align:center;display:grid;justify-items:center;gap:14px}
 .ap-eyebrow{font-size:clamp(19px,2vw,24px);font-weight:600;letter-spacing:-.01em;color:#bf4800}
 .ap-hero h1{font-size:clamp(48px,8.4vw,104px);line-height:1.02;font-weight:600;letter-spacing:-.035em}
 .ap-hero .ap-sub{margin-top:8px}
@@ -217,7 +216,7 @@ html body .ap :is(a,button,summary,[role=button]){cursor:pointer!important}
 .ap-close-bara{margin-bottom:8px}
 
 /* ---------- footer ---------- */
-.ap-foot{background:var(--ap-gray);padding:20px 0 26px;font-size:12px;line-height:1.35;color:var(--ap-ink-3);letter-spacing:-.01em}
+.ap-foot{background:var(--ap-gray);padding:24px 0 0;font-size:12px;line-height:1.35;color:var(--ap-ink-3);letter-spacing:-.01em}
 .ap-foot p{padding:4px 0}
 .ap-foot-row{margin-top:14px;padding-top:14px;border-top:1px solid var(--ap-line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 .ap-foot nav{display:flex;flex-wrap:wrap}

@@ -13,10 +13,9 @@ import './styles/tokens.css'
 import './styles/editorial.css'
 import './styles/marketing.css'
 import './styles/polish.css'
-import './styles/green.css'
 import './styles/refresh.css'
 import './styles/dark.css'
-import './styles/contrast.css'
+import './styles/apple-theme.css' // Apple-style theme: loaded last so it wins (replaces green.css and contrast.css)
 import App from './App'
 import { AuthProvider } from './auth/AuthProvider'
 

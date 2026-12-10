@@ -1,6 +1,5 @@
-// A copy of the home page in an Apple.com style, at "/apple", for comparing designs.
-// It uses its own files only (this one and apple.css); the original landing page is unchanged.
-// Every style is scoped under .ap so nothing leaks into the rest of the site.
+// The home page at "/", in the Apple.com style (the site frame's top bar and footer surround it).
+// Its styles are in apple.css, scoped under .ap. The older landing page is src/pages/Landing.tsx (no longer routed).
 // Motion: a scroll-linked hero screenshot, a word-by-word statement, a pinned "how it works" sequence,
 // fade-ups as sections enter, and videos that play only while on screen. All of it switches off with reduced motion.
 // Screenshots and recordings show the real app with a sample student; captions and the footer say so.
@@ -126,8 +125,6 @@ function Clip({ id, label }: { id: string; label: string }) {
 export default function AppleLanding() {
   const { session } = useAuth()
   const [root, setRoot] = useState<HTMLElement | null>(null)
-  const [scrolled, setScrolled] = useState(false)
-  const [menu, setMenu] = useState(false)
   const [heroShot, setHeroShot] = useState<HTMLElement | null>(null)
   const [statement, setStatement] = useState<HTMLElement | null>(null)
   const [steps, setSteps] = useState<HTMLElement | null>(null)
@@ -142,14 +139,6 @@ export default function AppleLanding() {
     const before = document.title
     document.title = 'Career Coach – Recruitment season, sorted.'
     return () => { document.title = before }
-  }, [])
-
-  // The bar gets its hairline and frosted fill once you scroll
-  useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 8)
-    on()
-    window.addEventListener('scroll', on, { passive: true })
-    return () => window.removeEventListener('scroll', on)
   }, [])
 
   // Hero screenshot: tilted back and smaller, it flattens and grows as it scrolls in
@@ -170,37 +159,10 @@ export default function AppleLanding() {
   }, 'through')
 
   const cta = session ? { to: '/dashboard', label: 'Open your dashboard' } : { to: '/signup', label: 'Get started free' }
-  const links: [string, string][] = [['#overview', 'Overview'], ['#how', 'How it works'], ['#features', 'Features'], ['#plans', 'Plans'], ['#faq', 'FAQ']]
 
   return (
     <div className="ap" ref={setRoot}>
-      {/* ---------- global bar ---------- */}
-      <header className={`ap-nav${scrolled ? ' is-scrolled' : ''}${menu ? ' is-open' : ''}`}>
-        <nav className="ap-nav-in" aria-label="Main">
-          <Link to="/apple" className="ap-brand" onClick={() => setMenu(false)}>
-            <img src="/logo-mark.png" alt="" width={22} height={22} />
-            <span>Career Coach</span>
-          </Link>
-          <ul className="ap-nav-links">
-            {links.map(([h, t]) => <li key={h}><a href={h}>{t}</a></li>)}
-          </ul>
-          <div className="ap-nav-end">
-            {!session && <Link to="/signin" className="ap-nav-signin">Sign in</Link>}
-            <Link to={cta.to} className="ap-pill ap-pill-s">{session ? 'Dashboard' : 'Get started'}</Link>
-            <button type="button" className="ap-burger" aria-expanded={menu} aria-controls="ap-menu" aria-label={menu ? 'Close menu' : 'Open menu'} onClick={() => setMenu((m) => !m)}>
-              <span /><span />
-            </button>
-          </div>
-        </nav>
-        <div id="ap-menu" className="ap-menu" hidden={!menu}>
-          <ul>
-            {links.map(([h, t], i) => <li key={h} style={{ ['--i' as string]: i }}><a href={h} onClick={() => setMenu(false)}>{t}</a></li>)}
-            {!session && <li style={{ ['--i' as string]: links.length }}><Link to="/signin">Sign in</Link></li>}
-          </ul>
-        </div>
-      </header>
-
-      <main>
+      <div className="ap-main">
         {/* ---------- hero ---------- */}
         <section id="overview" className="ap-hero" aria-labelledby="ap-h1">
           <p className="ap-eyebrow ap-load" style={{ ['--d' as string]: '0ms' }}>Career Coach</p>
@@ -341,22 +303,13 @@ export default function AppleLanding() {
             <Link to="/walkthrough" className="ap-link">See how it works</Link>
           </div>
         </section>
-      </main>
+      </div>
 
-      {/* ---------- footer ---------- */}
+      {/* ---------- disclaimers (the site footer follows) ---------- */}
       <footer className="ap-foot">
         <div className="ap-wrap">
           <p>Screenshots and recordings show the real app with a sample student we made up. Organisations are sample names and AI suggestions are examples.</p>
           <p>Career Coach isn’t professional career advice or mental-health support. In an emergency, call Rescue 1122.</p>
-          <div className="ap-foot-row">
-            <span>Career Coach, a student project made in Pakistan.</span>
-            <nav aria-label="Footer">
-              <Link to="/pricing">Pricing</Link>
-              <Link to="/walkthrough">Walkthrough</Link>
-              <Link to="/privacy">Privacy</Link>
-              <Link to="/">Current design</Link>
-            </nav>
-          </div>
         </div>
       </footer>
     </div>

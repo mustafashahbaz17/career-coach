@@ -33,7 +33,7 @@ export const INTERVIEW_TIPS: Tip[] = [
   { art: 'numbers', title: 'Name real numbers', text: 'Name real numbers and outcomes from your experience.' },
 ]
 
-const G = '#3A4534', O = '#FF8C2F', P = '#F1EBDF', INK = '#1f2a22'
+const G = '#1d1d1f', O = '#0071e3', P = '#f5f5f7', INK = '#1d1d1f'
 
 function Art({ kind }: { kind: ArtKind }) {
   if (kind === 'doc') return (
@@ -96,26 +96,26 @@ function Art({ kind }: { kind: ArtKind }) {
     <svg viewBox="0 0 220 120" aria-hidden="true" focusable="false">
       <circle className="ts-ring ts-ring-a" cx="110" cy="58" r="30" />
       <circle className="ts-ring ts-ring-b" cx="110" cy="58" r="30" />
-      <circle cx="110" cy="58" r="30" fill="#3A4534" />
-      <rect x="102" y="40" width="16" height="26" rx="8" fill="#F1EBDF" />
-      <path d="M96 58a14 14 0 0 0 28 0M110 72v8" fill="none" stroke="#F1EBDF" strokeWidth="3" strokeLinecap="round" />
-      <g className="ts-chip"><rect x="146" y="14" width="68" height="24" rx="12" fill="#FF8C2F" /><text x="180" y="30" textAnchor="middle" fontSize="12" fontWeight="700" fill="#1f2a22">Allow mic</text></g>
+      <circle cx="110" cy="58" r="30" fill="#1d1d1f" />
+      <rect x="102" y="40" width="16" height="26" rx="8" fill="#f5f5f7" />
+      <path d="M96 58a14 14 0 0 0 28 0M110 72v8" fill="none" stroke="#f5f5f7" strokeWidth="3" strokeLinecap="round" />
+      <g className="ts-chip"><rect x="146" y="14" width="68" height="24" rx="12" fill="#0071e3" /><text x="180" y="30" textAnchor="middle" fontSize="12" fontWeight="700" fill="#1d1d1f">Allow mic</text></g>
     </svg>
   )
   if (kind === 'timer') return (
     <svg viewBox="0 0 220 120" aria-hidden="true" focusable="false">
       <circle cx="110" cy="60" r="40" fill="none" stroke="#D3DAC8" strokeWidth="9" />
-      <circle className="ts-timer" cx="110" cy="60" r="40" fill="none" stroke="#3A4534" strokeWidth="9" strokeLinecap="round" transform="rotate(-90 110 60)" />
-      <text x="110" y="66" textAnchor="middle" fontSize="20" fontWeight="700" fill="#1f2a22">2:00</text>
-      <g className="ts-dots" fill="#FF8C2F"><circle cx="98" cy="86" r="4" /><circle cx="110" cy="86" r="4" /><circle cx="122" cy="86" r="4" /></g>
+      <circle className="ts-timer" cx="110" cy="60" r="40" fill="none" stroke="#1d1d1f" strokeWidth="9" strokeLinecap="round" transform="rotate(-90 110 60)" />
+      <text x="110" y="66" textAnchor="middle" fontSize="20" fontWeight="700" fill="#1d1d1f">2:00</text>
+      <g className="ts-dots" fill="#0071e3"><circle cx="98" cy="86" r="4" /><circle cx="110" cy="86" r="4" /><circle cx="122" cy="86" r="4" /></g>
     </svg>
   )
   if (kind === 'star') return (
     <svg viewBox="0 0 220 120" aria-hidden="true" focusable="false">
       {['S', 'T', 'A', 'R'].map((l, i) => (
         <g key={l} className="ts-pop" style={{ animationDelay: `${0.25 + i * 0.35}s` }}>
-          <rect x={20 + i * 46} y="40" width="40" height="40" rx="10" fill={i === 3 ? '#FF8C2F' : '#3A4534'} />
-          <text x={40 + i * 46} y="68" textAnchor="middle" fontSize="22" fontWeight="800" fill={i === 3 ? '#1f2a22' : '#F1EBDF'}>{l}</text>
+          <rect x={20 + i * 46} y="40" width="40" height="40" rx="10" fill={i === 3 ? '#0071e3' : '#1d1d1f'} />
+          <text x={40 + i * 46} y="68" textAnchor="middle" fontSize="22" fontWeight="800" fill={i === 3 ? '#1d1d1f' : '#f5f5f7'}>{l}</text>
         </g>
       ))}
     </svg>
@@ -123,9 +123,9 @@ function Art({ kind }: { kind: ArtKind }) {
   return (
     <svg viewBox="0 0 220 120" aria-hidden="true" focusable="false">
       {[34, 58, 82].map((h, i) => (
-        <rect key={h} className="ts-bar" style={{ animationDelay: `${i * 0.2}s`, height: h, y: 100 - h }} x={30 + i * 30} width="22" rx="5" fill={i === 2 ? '#FF8C2F' : '#3A4534'} />
+        <rect key={h} className="ts-bar" style={{ animationDelay: `${i * 0.2}s`, height: h, y: 100 - h }} x={30 + i * 30} width="22" rx="5" fill={i === 2 ? '#0071e3' : '#1d1d1f'} />
       ))}
-      <text x="170" y="62" textAnchor="middle" fontSize="30" fontWeight="800" fill="#1f2a22"><Count to={120} /></text>
+      <text x="170" y="62" textAnchor="middle" fontSize="30" fontWeight="800" fill="#1d1d1f"><Count to={120} /></text>
       <text className="ts-fade" x="170" y="82" textAnchor="middle" fontSize="12" fill="#4d5a50">people reached</text>
     </svg>
   )
