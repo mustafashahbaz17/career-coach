@@ -446,36 +446,6 @@ html,html body *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 html body :is(a,button,summary,select,label,[role=button],[role=tab],[role=menuitem],.btn,.chip,.tool-tile,.oc-mode,.oc-drop,input[type=checkbox],input[type=file],input[type=range]){cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 450 450' stroke-linejoin='round'%3E%3Cpolygon points='33,33 412,170 240,240 172,398' fill='%232f3a2b' stroke='%232f3a2b' stroke-width='84'/%3E%3Cpolygon points='33,33 412,170 240,240 172,398' fill='%23FFA500' stroke='%23FFA500' stroke-width='44'/%3E%3C/svg%3E") 4 3,pointer!important}
 html body :is(input:not([type=checkbox],[type=file],[type=range],[type=radio],[type=submit],[type=button]),textarea,[contenteditable=true]){cursor:text!important}
 
-/* ---------- Landing page scroll story ---------- */
-.story{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:start;margin-top:clamp(24px,3vw,40px)}
-.story-stage{position:sticky;top:max(72px,calc(50vh - 250px))}
-.story-stage .demo{margin:0}
-.story-stage .demo-screen{position:relative;aspect-ratio:16/10;overflow:hidden;background:#111}
-.story-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s ease;pointer-events:none}
-.story-vid.on{opacity:1}
-.story-stage figcaption{margin-top:10px;font-size:13.5px;color:var(--on-green-2)}
-.story-steps{list-style:none;margin:0;padding:0 0 0 30px;position:relative}
-.story-steps::before,.story-steps::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:3px}
-.story-steps::before{background:rgba(255,255,255,.22)}
-.story-steps::after{background:var(--accent);transform-origin:top;transform:scaleY(var(--story-p,0));transition:transform .12s linear}
-.story-step{min-height:64vh;display:flex;flex-direction:column;justify-content:center;opacity:.38;transition:opacity .45s ease}
-.story-step.on{opacity:1}
-.story-step h3{font-size:clamp(24px,2.6vw,32px);margin:0 0 8px}
-.story-step p{max-width:46ch}
-.story-inline{display:none}
-@media (max-width:900px){
-  .story{grid-template-columns:1fr}
-  .story-stage{display:none}
-  .story-steps{padding-left:0}
-  .story-steps::before,.story-steps::after{display:none}
-  .story-step{min-height:0;opacity:1;padding:26px 0;border-top:2px solid var(--pear)}
-  .story-inline{display:block;margin-top:16px}
-}
-@media (prefers-reduced-motion:reduce){.story-vid{transition:none}.story-step{transition:none}.story-steps::after{transition:none}}
-.scroll-text span{opacity:.3;transition:opacity .3s ease}
-.scroll-text span.on{opacity:1}
-@media (prefers-reduced-motion:reduce){.scroll-text span{opacity:1;transition:none}}
-
 /* ---------- 3D tool carousel ---------- */
 .c3d{--w:min(540px,74vw);margin-top:clamp(20px,3vw,36px)}
 .c3d-stage{perspective:1700px;overflow:hidden;padding:26px 0 34px;height:calc(var(--w)*.625 + 60px + 30px);position:relative;touch-action:pan-y;user-select:none}
