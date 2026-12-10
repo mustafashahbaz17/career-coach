@@ -238,12 +238,12 @@ addEventListener('DOMContentLoaded', () => {
   const st = document.createElement('style');
   st.textContent = `#demo-cur{position:fixed;z-index:2147483647;left:0;top:0;width:22px;height:22px;pointer-events:none;transform:translate(-3px,-2px);transition:transform .05s}
   #demo-cur svg{filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
-  .demo-ripple{position:fixed;z-index:2147483646;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:3px solid #0071e3;pointer-events:none;animation:demo-r .5s ease-out forwards}
+  .demo-ripple{position:fixed;z-index:2147483646;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:3px solid #FF7A1A;pointer-events:none;animation:demo-r .5s ease-out forwards}
   @keyframes demo-r{from{transform:scale(.3);opacity:1}to{transform:scale(1.4);opacity:0}}
-  #demo-badge{position:fixed;z-index:2147483645;right:14px;bottom:12px;padding:5px 10px;border-radius:8px;background:rgba(29,29,31,.78);color:#f5f5f7;font:500 12px/1.2 -apple-system,system-ui,sans-serif;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:980px;pointer-events:none}`;
+  #demo-badge{position:fixed;z-index:2147483645;right:14px;bottom:12px;padding:5px 10px;border-radius:8px;background:rgba(8,38,32,.86);color:#E9F7F1;font:600 12px/1.2 'Plus Jakarta Sans',system-ui,sans-serif;pointer-events:none}`;
   document.head.appendChild(st);
   const c = document.createElement('div'); c.id = 'demo-cur';
-  c.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24"><path d="M3 2l7.5 19 2.6-7.4L20.5 11z" fill="#fff" stroke="#1d1d1f" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+  c.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24"><path d="M3 2l7.5 19 2.6-7.4L20.5 11z" fill="#fff" stroke="#0B2E27" stroke-width="1.6" stroke-linejoin="round"/></svg>';
   document.body.appendChild(c);
   const b = document.createElement('div'); b.id = 'demo-badge'; b.textContent = window.__demoBadge || 'Demo · sample student'; document.body.appendChild(b);
   addEventListener('mousemove', e => { c.style.left = e.clientX + 'px'; c.style.top = e.clientY + 'px' }, true);
