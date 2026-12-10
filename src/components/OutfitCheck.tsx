@@ -171,7 +171,26 @@ export default function OutfitCheck() {
   }
   function restart() { again(); setPrevScore(null); setMode(null); setRole(''); setOrg(''); setIndustry(''); setInterviewType(''); setDressCode(''); setDetailsSeen(false) }
 
-  const left = allowanceText(allowance, 'checks')
+  // The workflow's own numbers win once a check is back (usage.limit is the plan's limit); before that, read plan_limits
+  const left = result?.usage
+    ? `${Math.max(0, result.usage.limit - result.usage.used)} of ${result.usage.limit} checks left this month`
+    : allowanceText(allowance, 'checks')
+  // A plan with a limit of 0 (Free) sees the upgrade card up front, not a form that can only fail
+  const notOnPlan = !allowance.loading && allowance.limit === 0
+
+  if (notOnPlan) {
+    return (
+      <div className="card stack-m premium-gate pro-gate flexcol" style={{ alignItems: 'center', textAlign: 'center', padding: 'clamp(24px,4vw,40px)' }}>
+        <span className="pro-pill">Pro</span>
+        <h2 style={{ fontSize: 22, margin: 0 }}>Outfit &amp; Photo Check is part of the Pro plan</h2>
+        <p className="muted" style={{ margin: 0 }}>Upgrade to get a kind checklist review of your interview outfit or LinkedIn photo. Your photo is never saved.</p>
+        <div className="row" style={{ gap: 8, justifyContent: 'center' }}>
+          <Link className="btn pri" to="/pricing/upgrade">Upgrade to Pro</Link>
+          <Link className="btn" to="/pricing">Compare plans</Link>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="oc stack-m">
@@ -243,7 +262,10 @@ export default function OutfitCheck() {
           {failure && failure.code === 'limit_reached' && failure.limit === 0 && (
             <div className="oc-note" role="alert">This is part of the Pro plan. <Link to="/pricing/upgrade">Upgrade to Pro</Link></div>
           )}
-          {failure && failure.code !== 'bad_image' && failure.code !== 'bad_input' && !(failure.code === 'limit_reached' && failure.limit === 0) && (
+          {failure && failure.code === 'limit_reached' && (failure.limit ?? 0) > 0 && (
+            <div className="oc-note" role="alert">You have used all {failure.limit} checks this month. They reset on the 1st. <Link to="/pricing">Compare plans</Link></div>
+          )}
+          {failure && failure.code !== 'bad_image' && failure.code !== 'bad_input' && failure.code !== 'limit_reached' && (
             <ErrorNotice failure={failure} onRetry={failure.retryable ? () => void check() : undefined} onDismiss={() => setFailure(null)} />
           )}
 
