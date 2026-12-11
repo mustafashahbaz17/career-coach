@@ -114,7 +114,7 @@ const a11y = initA11y({ stage, wake: () => scroll.wake() })
 
 function build() {
   g = measure()
-  walk.style.setProperty('--screens', g.vw >= 640 ? '12.5' : '15')
+  walk.style.setProperty('--screens', g.vw >= 640 ? '11.5' : '13.8')
   const H = g.vhWorld
   const widthOf = (speed: number) => Math.ceil((WORLD - g.vwWorld) * speed + g.vwWorld) + 80
 

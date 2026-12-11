@@ -141,12 +141,12 @@ export function createChapters(world: HTMLElement) {
     card(`<h3>Vent space</h3><p>A private chat for rejections, a week of five deadlines, or pressure from home. Coach Bara is an AI, not a counsellor. Rescue 1122 and the Taskeen helpline (0316-8275336) stay on the page.</p>`, 8300, 215, g, 'sticky pink')
 
     // ---- 06 Plans: the same three plans as the home page ----
-    sign(5, 8760, g, 'Pick a plan')
-    PLANS.forEach((pl, i) => planCard(pl, i, phone ? [8950, 9560, 10170][i] : [9000, 9560, 10120][i], g))
+    sign(5, 8700, g, 'Pick a plan')
+    PLANS.forEach((pl, i) => planCard(pl, i, phone ? [8950, 9330, 9710][i] : [9000, 9310, 9620][i], g))
 
     // ---- 07 Start ----
-    sign(6, 11100, g, 'Your turn')
-    const door = prop(DOOR, 12040, 190, 300, g, 2)
+    sign(6, 10100, g, 'Your turn')
+    const door = prop(DOOR, 11040, 190, 300, g, 2)
     door.classList.add('door-prop')
     const hit = document.createElement('a')
     hit.className = 'door-hit'
@@ -158,7 +158,7 @@ export function createChapters(world: HTMLElement) {
       `<h3 class="big">Create a free account</h3>
        <p>Free covers your profile, career tracks, your top 7 matches, a tracker for 10 applications and 2 CV reviews a month. Prices are early estimates we’re testing with students. No card needed.</p>
        <p class="btns"><a class="btn line" href="/walkthrough">See how it works</a></p>`,
-      phone ? 11880 : 11520,
+      phone ? 10880 : 10520,
       phone ? 350 : 230,
       g,
       'wide',
@@ -177,9 +177,9 @@ export function createChapters(world: HTMLElement) {
        <p class="plan-price"><b>PKR ${pl.price.toLocaleString()}</b> / month${pl.price > 0 ? ', est.' : ''}</p>
        <ul class="diffs">${DIFFS[i].map((t) => `<li>${t}</li>`).join('')}</ul>`,
       x,
-      i === 1 ? 250 : 215,
+      i === 1 ? 240 : 215,
       g,
-      pl.key === 'pro' ? 'sticky yellow' : '',
+      ['sticky mint', 'sticky yellow', 'sticky pink'][i],
     )
     d.setAttribute('role', 'group')
     d.setAttribute('aria-label', `${pl.name} plan`)
