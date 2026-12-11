@@ -449,8 +449,8 @@ html body :is(input:not([type=checkbox],[type=file],[type=range],[type=radio],[t
 .c3d{--w:min(540px,74vw);margin-top:clamp(20px,3vw,36px)}
 .c3d-stage{perspective:1700px;overflow:hidden;padding:26px 0 34px;height:calc(var(--w)*.625 + 60px + 30px);position:relative;touch-action:pan-y;user-select:none}
 .c3d-ring{position:absolute;left:50%;top:26px;width:var(--w);height:calc(var(--w)*.625 + 30px);margin-left:calc(var(--w)/-2);transform-style:preserve-3d;
-  transform:translateZ(calc(var(--w)*-1.04)) rotateY(calc(var(--a)*-1deg));transition:transform .85s cubic-bezier(.2,.7,.2,1)}
-.c3d-card{position:absolute;inset:0;transform:rotateY(calc(var(--i)*51.4286deg)) translateZ(calc(var(--w)*1.04));backface-visibility:hidden;opacity:.5;transition:opacity .5s ease,filter .5s ease;filter:saturate(.75)}
+  transform:translateZ(calc(var(--w)*var(--k,1.04)*-1)) rotateY(calc(var(--a)*-1deg));transition:transform .85s cubic-bezier(.2,.7,.2,1)}
+.c3d-card{position:absolute;inset:0;transform:rotateY(calc(var(--i)*var(--step,51.4286)*1deg)) translateZ(calc(var(--w)*var(--k,1.04)));backface-visibility:hidden;opacity:.5;transition:opacity .5s ease,filter .5s ease;filter:saturate(.75)}
 .c3d-card.on{opacity:1;filter:none}
 .c3d-card .demo-frame{height:100%;display:flex;flex-direction:column;box-shadow:0 18px 40px -16px rgba(30,40,28,.5)}
 .c3d-card .demo-screen{flex:1;min-height:0;position:relative;overflow:hidden;background:#111}

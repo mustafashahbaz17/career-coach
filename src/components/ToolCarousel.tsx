@@ -54,7 +54,7 @@ export default function ToolCarousel({ tools }: { tools: Tool[] }) {
   return (
     <div className="c3d" role="region" aria-roledescription="carousel" aria-label="The tools, as screen recordings" onKeyDown={onKey}>
       <div className="c3d-stage" ref={stageRef} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { drag.current = null }}>
-        <div className="c3d-ring" style={{ ['--a' as string]: (n * 360) / N, ['--n' as string]: N }}>
+        <div className="c3d-ring" style={{ ['--a' as string]: (n * 360) / N, ['--n' as string]: N, ['--step' as string]: 360 / N, ['--k' as string]: (1 / (2 * Math.tan(Math.PI / N))).toFixed(4) }}>
           {tools.map((s, i) => (
             <div key={s.clip} className={`c3d-card${i === active ? ' on' : ''}`} style={{ ['--i' as string]: i }}
               aria-hidden={i === active ? undefined : true}

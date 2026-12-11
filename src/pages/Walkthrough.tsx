@@ -5,6 +5,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import DemoVideo, { type DemoClip } from '../components/DemoVideo'
+import ToolCarousel, { type Tool } from '../components/ToolCarousel'
 import BaraPeek from '../components/mascot/BaraPeek'
 
 const ADDR = 'careercoach-pk.vercel.app'
@@ -89,7 +90,22 @@ const STEPS: Step[] = [
   },
 ]
 
+const BLURB: Record<string, string> = {
+  signup: 'Create a free account with your name, email and a password. No card needed.',
+  profile: 'Upload your CV or paste a LinkedIn link and the fields fill themselves. Check them and continue.',
+  quiz: 'A short quiz with no right answers gives you your top three career tracks, each with a reason.',
+  matches: 'See the openings you qualify for, ranked, with why you qualify and what you are missing.',
+  tracker: 'Every application on one board, with days left to each deadline and email reminders.',
+  cv: 'Paste a job ad and get line-by-line rewordings. You accept, edit or reject each one.',
+  coach: 'Ask what to focus on this week. Answers use your profile, tracks and tracker.',
+  interview: 'Answer timed questions out loud and get scores and feedback that quote your own words.',
+  negotiate: 'Turn an offer into an editable email to HR, with talking points for a call.',
+  vent: 'A private place to talk through rejection and doubt. Helplines are always on the page.',
+  plans: 'Free, Pro and Premium. Prices are early estimates and no payment is taken.',
+}
+
 export default function Walkthrough() {
+  const tools: Tool[] = STEPS.map((s) => ({ clip: s.clip, title: s.title, text: BLURB[s.id] ?? '', premium: s.premium, address: `${ADDR}${s.path}` }))
   return (
     <div className="wrap wt" style={{ paddingTop: 'clamp(16px,3vw,30px)', paddingBottom: 48 }}>
       <div className="page-head">
@@ -102,6 +118,8 @@ export default function Walkthrough() {
         </div>
         <BaraPeek pose="hello" />
       </div>
+
+      <ToolCarousel tools={tools} />
 
       <div className="wt-grid">
         <nav className="wt-toc card flat" aria-label="Steps">
