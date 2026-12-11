@@ -1,7 +1,7 @@
 // Welcome splash: Coach Bara stands by a closed door and says hello. Open it and the story runs (about 8 seconds):
 //  1. the door swings open, Bara steps into the light and the view dives through the doorway (~1.8s)
 //  2. space: a first-person flight through the stars, with "Entering the realm of unlimited possibilities" in white (~4.2s)
-//  3. the stars fade, Bara falls from the top of the screen onto the landing page, bounces, waves, and the splash closes
+//  3. the stars fade, Bara rockets down onto the landing page, touches down, turns round to face us, waves, and the splash closes
 //  - Shows once per browser session (sessionStorage). Returning in the same session goes straight to the site.
 //  - The door, the "click here" hint, the speech bubble, "Skip" and the Escape key all start it; Skip or Escape during it jumps to the site.
 //  - Reduce motion: no animation; clicking enters immediately.
@@ -17,7 +17,7 @@ const SEEN_KEY = 'cc-splash-seen'
 const LINES = ['Hi, I’m your new coach, Coach Bara.', 'Open the door to your future.']
 const QUOTE = 'Entering the realm of unlimited possibilities'
 // the story's clock (ms after the click)
-const T_SPACE = 1750, T_FALL = T_SPACE + 4200, T_LAND = T_FALL + 1700, T_DONE = T_LAND + 1300
+const T_SPACE = 1750, T_FALL = T_SPACE + 4200, T_LAND = T_FALL + 1700, T_TURN = T_LAND + 650, T_FRONT = T_TURN + 320, T_DONE = T_FRONT + 1900
 type Phase = 'idle' | 'door' | 'space' | 'fall' | 'landed'
 const GAP_MS = 1000 // pause between the two speech bubbles
 // Pages people reach from an email link (confirm / reset password) shouldn't be blocked by the splash.
@@ -36,6 +36,7 @@ export function shouldShowSplash(pathname: string): boolean {
 
 export default function Splash({ onDone }: { onDone: () => void }) {
   const [phase, setPhase] = useState<Phase>('idle')
+  const [face, setFace] = useState<'back' | 'turn' | 'front'>('back') // after landing: Bara turns round to face us
   const leaving = phase !== 'idle'
   const timers = useRef<number[]>([])
   const [typed, setTyped] = useState(0)
@@ -83,6 +84,8 @@ export default function Splash({ onDone }: { onDone: () => void }) {
       window.setTimeout(() => setPhase('space'), T_SPACE),
       window.setTimeout(() => setPhase('fall'), T_FALL),
       window.setTimeout(() => setPhase('landed'), T_LAND),
+      window.setTimeout(() => setFace('turn'), T_TURN),
+      window.setTimeout(() => setFace('front'), T_FRONT),
       window.setTimeout(onDone, T_DONE),
     ]
   }, [leaving, onDone])
@@ -169,7 +172,9 @@ export default function Splash({ onDone }: { onDone: () => void }) {
       {(phase === 'fall' || phase === 'landed') && (
         <div className={`capy-fall${phase === 'landed' ? ' landed' : ''}`} aria-hidden="true">
           <div className="capy-fall-body">
-            <BaraPose pose={phase === 'landed' ? 'hello' : 'back'} size="100%" motion="none" noOranges />
+            <div className={`capy-spin face-${face}`}>
+              <BaraPose pose={face === 'front' ? 'hello' : 'back'} size="100%" motion="none" noOranges />
+            </div>
           </div>
           <span className="capy-shadow" /><span className="capy-ring" />
         </div>
