@@ -1,8 +1,7 @@
 // The list of pages (routes). Each URL path shows one page component.
 // Pages wrapped in <RequireAuth> are private: signed-out visitors are sent to /signin.
-import { useState, useEffect } from 'react'
-import { Route, Routes, useLocation } from 'react-router-dom'
-import Splash, { shouldShowSplash } from './components/Splash'
+import { useEffect } from 'react'
+import { Route, Routes } from 'react-router-dom'
 import PublicLayout from './components/PublicLayout'
 import RequireAuth from './auth/RequireAuth'
 import Landing from './pages/Landing'
@@ -32,9 +31,6 @@ import Coach from './pages/app/Coach'
 import Upgrade from './pages/app/Upgrade'
 
 export default function App() {
-  // Welcome splash with Coach Capy: decided once, when the site first loads (first visit this browser session).
-  const { pathname } = useLocation()
-  const [splash, setSplash] = useState(() => shouldShowSplash(pathname))
   // While the tab is in the background, the title invites you back; it returns to normal when you do.
   useEffect(() => {
     let title = document.title
@@ -47,9 +43,6 @@ export default function App() {
 
   return (
     <>
-    {splash && <Splash onDone={() => setSplash(false)} />}
-    {/* while the splash is open, the site behind it can't be focused or read out */}
-    <div inert={splash}>
     <Routes>
       {/* Account pages: full-screen two-column design, no top bar */}
       <Route path="/signin" element={<SignIn />} />
@@ -86,7 +79,6 @@ export default function App() {
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
-    </div>
     </>
   )
 }
