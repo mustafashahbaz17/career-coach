@@ -214,10 +214,13 @@ function goTo(i: number) {
 }
 pills.forEach((b, i) => b.addEventListener('click', () => goTo(i)))
 
-$('#skip').addEventListener('click', (e) => {
-  e.preventDefault()
-  $('#footer').scrollIntoView({ behavior: a11y.reduced() ? 'auto' : 'smooth' })
-})
+// Skip: jump to the end of the walk (the door). The page ends there.
+for (const id of ['#skip', '#skiplink']) {
+  $(id).addEventListener('click', (e) => {
+    e.preventDefault()
+    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: a11y.reduced() ? 'auto' : 'smooth' })
+  })
+}
 
 let rz = 0
 window.addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(build) })
