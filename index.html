@@ -10,6 +10,17 @@
         document.documentElement.setAttribute('data-theme', localStorage.getItem('cc-theme') === 'dark' ? 'dark' : 'light');
       } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
     </script>
+    <script>
+      // Visitors who are not signed in get the walk-through home page at /. Signed-in users and every other path load the app as before.
+      // The previous home page stays at /classic.
+      try {
+        if (location.pathname === '/') {
+          var signedIn = false;
+          for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('sb-') === 0 && k.slice(-11) === '-auth-token') signedIn = true; }
+          if (!signedIn) location.replace('/walk/' + location.search + location.hash);
+        }
+      } catch (e) {}
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Check which management trainee programmes, internships and scholarships you qualify for, track their deadlines in Pakistan time, tailor your CV for each role and practise timed interviews. For university students in Pakistan." />
     <title>Career Coach: eligibility checks, deadline tracker and CV help for students in Pakistan</title>
