@@ -469,3 +469,8 @@ html body :is(input:not([type=checkbox],[type=file],[type=range],[type=radio],[t
 .c3d-chip.on{background:var(--green);color:var(--on-green);border-color:var(--green)}
 @media (max-width:700px){.c3d-controls{grid-template-columns:1fr auto auto;grid-template-areas:"cap cap cap" ". p n"}.c3d-caption{grid-area:cap;order:-1}.c3d-controls .c3d-arrow:first-child{grid-area:p}.c3d-controls .c3d-arrow:last-child{grid-area:n}}
 @media (prefers-reduced-motion:reduce){.c3d-ring,.c3d-card,.c3d-text{transition:none}}
+
+/* larger ring for the walkthrough page: the recordings are the whole point */
+.c3d-lg{--w:min(900px,88vw)}
+.c3d-bare{display:flex;justify-content:center;gap:16px;max-width:none}
+@media (max-width:700px){.c3d-bare{grid-template-areas:none}}

@@ -8,7 +8,7 @@ import type { DemoClip } from './DemoVideo'
 export type Tool = { clip: DemoClip; title: string; text: string; premium?: boolean; address: string; detail?: ReactNode }
 const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
-export default function ToolCarousel({ tools, start = 0 }: { tools: Tool[]; start?: number }) {
+export default function ToolCarousel({ tools, start = 0, large = false }: { tools: Tool[]; start?: number; large?: boolean }) {
   const N = tools.length
   const [n, setN] = useState(start) // unbounded turn count, so going past the last card keeps turning the same way
   const [still] = useState(reduced)
@@ -51,8 +51,9 @@ export default function ToolCarousel({ tools, start = 0 }: { tools: Tool[]; star
     if (d && Math.abs(e.clientX - d.x) > 50) setN(n + (e.clientX < d.x ? 1 : -1))
   }
 
+  const hasCap = tools.some((t) => t.text || t.detail)
   return (
-    <div className="c3d" role="region" aria-roledescription="carousel" aria-label="The tools, as screen recordings" onKeyDown={onKey}>
+    <div className={`c3d${large ? ' c3d-lg' : ''}`} role="region" aria-roledescription="carousel" aria-label="The tools, as screen recordings" onKeyDown={onKey}>
       <div className="c3d-stage" ref={stageRef} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { drag.current = null }}>
         <div className="c3d-ring" style={{ ['--a' as string]: (n * 360) / N, ['--n' as string]: N, ['--step' as string]: 360 / N, ['--k' as string]: (1 / (2 * Math.tan(Math.PI / N))).toFixed(4) }}>
           {tools.map((s, i) => (
@@ -71,21 +72,23 @@ export default function ToolCarousel({ tools, start = 0 }: { tools: Tool[]; star
         </div>
       </div>
 
-      <div className="c3d-controls">
+      <div className={`c3d-controls${hasCap ? '' : ' c3d-bare'}`}>
         <button type="button" className="c3d-arrow" onClick={() => setN(n - 1)} aria-label="Previous tool">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
         </button>
-        {/* every description sits in the same grid cell, so the box is as tall as the longest and nothing jumps when you turn the ring */}
-        <div className="c3d-caption" aria-live="polite">
-          {tools.map((s, i) => (
-            <div key={s.clip} className={`c3d-text${i === active ? ' on' : ''}`} aria-hidden={i === active ? undefined : true}>
-              <h3>{s.title}{s.premium && <span className="ed-prem">Premium</span>}</h3>
-              {s.text && <p>{s.text}</p>}
-              {s.detail}
-              <p className="small muted">Sample student and organisations; the AI suggestions shown are examples.</p>
-            </div>
-          ))}
-        </div>
+        {hasCap && (
+          /* every description sits in the same grid cell, so the box is as tall as the longest and nothing jumps when you turn the ring */
+          <div className="c3d-caption" aria-live="polite">
+            {tools.map((s, i) => (
+              <div key={s.clip} className={`c3d-text${i === active ? ' on' : ''}`} aria-hidden={i === active ? undefined : true}>
+                <h3>{s.title}{s.premium && <span className="ed-prem">Premium</span>}</h3>
+                {s.text && <p>{s.text}</p>}
+                {s.detail}
+                <p className="small muted">Sample student and organisations; the AI suggestions shown are examples.</p>
+              </div>
+            ))}
+          </div>
+        )}
         <button type="button" className="c3d-arrow" onClick={() => setN(n + 1)} aria-label="Next tool">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
         </button>

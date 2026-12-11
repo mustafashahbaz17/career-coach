@@ -93,13 +93,6 @@ const STEPS: Step[] = [
 export default function Walkthrough() {
   const tools: Tool[] = STEPS.map((s) => ({
     clip: s.clip, title: s.title, text: '', premium: s.premium, address: `${ADDR}${s.path}`,
-    detail: (
-      <div className="wt-detail">
-        <p><span className="wt-label">Do this</span>{s.doIt}</p>
-        <p><span className="wt-label">You’ll see</span>{s.see}</p>
-        {s.note && <p className="wt-note small">{s.note}</p>}
-      </div>
-    ),
   }))
   const hash = typeof location !== 'undefined' ? location.hash.slice(1) : ''
   const start = Math.max(0, STEPS.findIndex((s) => s.id === hash))
@@ -109,14 +102,13 @@ export default function Walkthrough() {
         <div>
           <h1 style={{ fontSize: 'clamp(28px,3.6vw,42px)' }}>How to use Career Coach</h1>
           <p className="muted" style={{ maxWidth: 640 }}>
-            Eleven steps, from creating an account to drafting a salary email. Turn the ring or pick a step: each one has a silent recording of the real app
-            with a sample student, and says what to press and what you’ll see.
+            Eleven steps, from creating an account to drafting a salary email. Turn the ring or pick a step: each one is a silent recording of the real app with a sample student.
           </p>
         </div>
         <BaraPeek pose="hello" />
       </div>
 
-      <ToolCarousel tools={tools} start={start} />
+      <ToolCarousel tools={tools} start={start} large />
 
       <section className="mk-close" aria-labelledby="wt-close-h">
         <div className="stack-s">
