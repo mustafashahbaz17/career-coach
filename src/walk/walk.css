@@ -148,3 +148,11 @@ body { margin: 0; font-family: var(--sans); color: #1f2430; background: #0e1433;
 @media (max-width: 639px) { .nav-brand span { display: none; } .nav-brand { padding: 6px; } .bar-right .signin { display: none; } .card.progcard { width: 300px; } }
 
 .hello .w { display: inline-block; white-space: nowrap; }
+
+/* Bara's greeting: types out on load, goes when the walk starts */
+.greet { position: absolute; left: 0; top: 0; margin: 0; width: max-content; max-width: 230px; padding: 10px 14px; border-radius: 16px 16px 16px 4px; background: #fffaf0; color: #1f2430; font: 700 15px/1.3 var(--sans); box-shadow: 0 6px 18px rgba(0, 0, 0, .18); pointer-events: none; transition: opacity .35s ease; z-index: 6; }
+.greet.off { opacity: 0; }
+.greet::after { content: ''; position: absolute; left: 14px; bottom: -9px; border: 9px solid transparent; border-top-color: #fffaf0; border-bottom: 0; border-left-width: 2px; }
+.greet #greet-text::after { content: '|'; margin-left: 1px; opacity: .5; animation: nudge 1s steps(2) infinite; }
+.greet.done #greet-text::after { content: none; }
+@media (min-width: 1024px) { .greet { font-size: 17px; max-width: 270px; } }

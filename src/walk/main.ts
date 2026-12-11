@@ -85,6 +85,30 @@ function cloudsArt(width: number, H: number) {
 const scroll = createScroll(walk)
 const sky = createSky(stage)
 const heroCtl = createHero(hero)
+
+// ---- Bara's hello: types out on load, then goes once you start walking ----
+const greetEl = $('#greet')
+const greetText = $('#greet-text')
+const GREETING = "Hi, I'm Coach Bara. Shall we take a walk?"
+let greetN = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? GREETING.length : 0
+let greetTimer = 0
+const typeGreet = () => {
+  greetText.textContent = GREETING.slice(0, ++greetN)
+  scroll.wake()
+  if (greetN < GREETING.length) greetTimer = window.setTimeout(typeGreet, 38)
+  else greetEl.classList.add('done')
+}
+greetText.textContent = GREETING.slice(0, greetN)
+if (greetN < GREETING.length) greetTimer = window.setTimeout(typeGreet, 900)
+else greetEl.classList.add('done')
+let greetOff = false
+function greetPlace(y: number, x: number, vw: number, s: number, p: number) {
+  const off = p > 0.012
+  if (off !== greetOff) { greetOff = off; greetEl.classList.toggle('off', off); if (off) { clearTimeout(greetTimer); greetText.textContent = GREETING; greetEl.classList.add('done') } }
+  if (off) return
+  const left = Math.max(10, Math.min(x - 30, vw - greetEl.offsetWidth - 10))
+  greetEl.style.transform = `translate3d(${left}px,${(y - 150 * s - greetEl.offsetHeight).toFixed(1)}px,0)`
+}
 const chapters = createChapters(world)
 const a11y = initA11y({ stage, wake: () => scroll.wake() })
 
@@ -150,6 +174,7 @@ function update(p: number, _dt: number, force = false) {
 
   sky.update(p, force)
   chapters.update(heroWorldX, g)
+  greetPlace(h.y * s, g.heroScreenX, g.vw, s, p)
 
   let ci = CHAPTERS.findIndex((c) => heroWorldX >= c.start && heroWorldX < c.end)
   if (ci < 0) ci = heroWorldX < 0 ? 0 : CHAPTERS.length - 1
