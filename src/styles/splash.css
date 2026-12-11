@@ -221,9 +221,9 @@
 @media (prefers-reduced-motion:reduce){.space,.capy-fall{display:none}}
 
 .space-bara{--bw:clamp(130px,19vw,230px);position:absolute;left:50%;top:56%;width:var(--bw);margin:calc(var(--bw)*-.5) 0 0 calc(var(--bw)/-2);z-index:3;
-  animation:bara-emerge 1.3s cubic-bezier(.2,.7,.2,1) both}
-@keyframes bara-emerge{from{transform:scale(.04);opacity:0}25%{opacity:1}to{transform:scale(1)}}
-.space-bara-fly{animation:bara-glide 3.2s ease-in-out 1.3s infinite alternate,bara-roll 4.4s ease-in-out 1.3s infinite alternate;filter:drop-shadow(0 0 22px rgba(255,160,70,.55))}
+  animation:bara-away 4.4s cubic-bezier(.3,.1,.5,1) both}
+@keyframes bara-away{0%{transform:scale(1.55) translateY(8vh);opacity:0}12%{opacity:1}100%{transform:scale(.62) translateY(-2vh)}}
+.space-bara-fly{animation:bara-glide 2.6s ease-in-out infinite alternate,bara-roll 3.4s ease-in-out infinite alternate;filter:drop-shadow(0 0 22px rgba(255,160,70,.55))}
 @keyframes bara-glide{from{transform:translate(-5vw,-2.4vh)}to{transform:translate(5vw,2.6vh)}}
 @keyframes bara-roll{from{rotate:-9deg}to{rotate:9deg}}
 .space-bara-trail{position:absolute;left:50%;top:50%;width:140%;height:140%;margin:-70% 0 0 -70%;border-radius:50%;z-index:-1;

@@ -158,8 +158,8 @@ export default function Splash({ onDone }: { onDone: () => void }) {
         <div className="space" aria-hidden={phase !== 'space'}>
           {phase === 'space' && <SpaceWarp />}
           <div className="space-glow" aria-hidden="true"><i /><i /><i /></div>
-          {/* Bara flies on ahead of us, just through the door */}
-          {phase === 'space' && <div className="space-bara"><div className="space-bara-fly"><BaraPose pose="offer" size="100%" motion="none" noOranges /></div><span className="space-bara-trail" /></div>}
+          {/* Bara flies on ahead of us, seen from behind, getting smaller as he races into the distance */}
+          {phase === 'space' && <div className="space-bara"><div className="space-bara-fly"><BaraPose pose="back" size="100%" motion="none" /></div><span className="space-bara-trail" /></div>}
           <div className="space-vignette" aria-hidden="true" />
           <p className="space-quote">{QUOTE}</p>
         </div>
