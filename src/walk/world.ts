@@ -1,6 +1,6 @@
 // The world: its size, the ground curve, and layer geometry. Everything that needs to know where the ground is
 // (the drawn hill, the hero's feet, props) calls groundY(), so nothing can float.
-export const WORLD = 10000 // world px at 1440 wide
+export const WORLD = 12500 // world px at 1440 wide
 
 export type Chapter = { id: string; label: string; start: number; end: number }
 export const CHAPTERS: Chapter[] = [
@@ -9,7 +9,8 @@ export const CHAPTERS: Chapter[] = [
   { id: 'plan', label: 'Plan', start: 3000, end: 4800 },
   { id: 'tailor', label: 'Tailor', start: 4800, end: 6600 },
   { id: 'practise', label: 'Practise', start: 6600, end: 8500 },
-  { id: 'start', label: 'Start', start: 8500, end: 10000 },
+  { id: 'plans', label: 'Plans', start: 8500, end: 11000 },
+  { id: 'start', label: 'Start', start: 11000, end: 12500 },
 ]
 
 /** Where the ground sits, as a fraction of the stage height (in world px: baseline = stageH * BASE). */
@@ -69,4 +70,4 @@ export const smooth = (a: number, b: number, v: number) => { const t = clamp((v 
 export const easeOutBack = (t: number) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2) }
 
 /** Rocks the hero hops over (world x). */
-export const ROCKS = [2100, 4200, 5900, 7600]
+export const ROCKS = [2100, 4200, 5900, 7600, 11000]

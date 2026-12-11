@@ -183,5 +183,28 @@ body { margin: 0; font-family: var(--sans); color: #1f2430; background: #0e1433;
 .note.sticky.yellow { background: #ffe98a; }
 .note.sticky.pink { background: #ffc4d0; rotate: 2deg; }
 .note.sticky.mint { background: #bdeedb; rotate: -1.5deg; }
-.prop .door-cta { position: absolute; left: 50%; top: 52%; translate: -50% 0; z-index: 3; pointer-events: auto; background: #3a4534; color: #fff8ec; font: 700 15px var(--sans); padding: 11px 16px; border-radius: 999px; text-decoration: none; white-space: nowrap; box-shadow: 0 6px 14px rgba(0, 0, 0, .35); }
-.prop .door-cta:hover, .prop .door-cta:focus-visible { background: #1f2a1c; }
+
+/* the door is the button */
+.door-hit { position: absolute; z-index: 4; border-radius: 95px 95px 0 0; cursor: pointer; pointer-events: auto; outline-offset: 6px; }
+.door-prop .leaf { transition: transform .35s ease, filter .35s ease; }
+.door-prop:has(+ .door-hit:hover) .leaf, .door-prop:has(+ .door-hit:focus-visible) .leaf { transform: perspective(600px) rotateY(-32deg) !important; filter: brightness(1.08); }
+
+/* plan cards: the same plans as the home page */
+.note.plan { width: 400px; padding: 18px 20px 20px; background: #fff8ec; color: #2b2f3a; border: 1.5px solid rgba(0, 0, 0, .12); border-radius: 14px; text-shadow: none; box-shadow: 0 14px 28px -12px rgba(0, 0, 0, .45); font-size: 14px; line-height: 1.35; }
+.note.plan h3 { font-size: 27px; margin: 0; }
+.note.plan h4 { margin: 12px 0 4px; font: 700 12px var(--sans); }
+.note.plan ul { list-style: none; margin: 8px 0 0; padding: 0; }
+.note.plan li { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-top: 1px solid rgba(0, 0, 0, .1); }
+.note.plan li b { text-align: right; flex: none; max-width: 48%; }
+.note.plan li.off { opacity: .55; }
+.note.plan .plan-price { margin: 2px 0 6px; color: #5a5f6b; }
+.note.plan .plan-price b { color: #2b2f3a; font: 800 22px var(--serif); }
+.note.plan .soft, .note.plan .linkish { color: #5a5f6b; }
+.note.plan .linkish { background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; font: inherit; }
+.plan-badge { display: inline-block; float: right; margin-top: 4px; padding: 2px 9px; border-radius: 999px; background: #ff8c2f; color: #1f1408; font: 700 11px var(--sans); }
+.note.plan .btn.full { display: block; margin-top: 14px; text-align: center; color: #2b2f3a; box-shadow: inset 0 0 0 2px #2b2f3a; background: transparent; }
+.note.plan .btn.full.go { background: #ff8c2f; color: #1f1408; box-shadow: none; }
+.note.plan.rec { background: #3a4534; color: #f3eddd; border-color: #3a4534; }
+.note.plan.rec .plan-price, .note.plan.rec .plan-price b, .note.plan.rec .soft, .note.plan.rec .linkish { color: #f3eddd; }
+.note.plan.rec li { border-color: rgba(241, 235, 223, .2); }
+@media (max-width: 639px) { .note.plan { width: 500px; font-size: 18px; padding: 22px 24px 24px; } .note.plan h3 { font-size: 34px; } .note.plan .plan-price b { font-size: 28px; } .note.plan h4 { font-size: 15px; } }

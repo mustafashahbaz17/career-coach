@@ -1,8 +1,51 @@
 // Career Coach's six chapters, told as a walk. Props are inline SVG; cards are real HTML with real text and links.
 // Reveals are tied to where Bara is, so they reverse when you scroll back. Sample programmes are labelled as samples.
-import { CHAPTERS, ROCKS, clamp, easeOutBack, groundY, type Geometry } from './world'
+import { CHAPTERS, ROCKS, WORLD, clamp, easeOutBack, groundY, type Geometry } from './world'
 
 const NS = 'http://www.w3.org/2000/svg'
+
+type PlanKey = 'free' | 'pro' | 'premium'
+const PLANS: { key: PlanKey; name: string; price: number }[] = [
+  { key: 'free', name: 'Free', price: 0 },
+  { key: 'pro', name: 'Pro', price: 499 },
+  { key: 'premium', name: 'Premium', price: 999 },
+]
+const PLAN_KEYS: PlanKey[] = ['free', 'pro', 'premium']
+const LIMIT_ROWS: [string, string][] = [
+  ['cv-review', 'CV reviews'],
+  ['coach-message', 'Coach messages'],
+  ['interview-voice', 'Voice interview practice'],
+  ['negotiation-draft', 'Negotiation email drafts'],
+  ['vent-message', 'Vent space messages'],
+  ['linkedin-import', 'LinkedIn imports'],
+  ['cv-import', 'CV imports'],
+  ['onboard-tracks', 'Career track reports'],
+  ['opportunity-matches', 'Match refreshes'],
+]
+// Monthly limits come from the same plan_limits table the home page reads (public, read-only).
+let limits: Record<PlanKey, Record<string, number>> | null = null
+let limitsState: 'idle' | 'loading' | 'ok' | 'failed' = 'idle'
+let onLimits: () => void = () => {}
+async function loadLimits() {
+  limitsState = 'loading'
+  onLimits()
+  try {
+    const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
+    const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
+    if (!url || !key) throw new Error('not configured')
+    const r = await fetch(`${url}/rest/v1/plan_limits?select=plan,feature,monthly_limit`, { headers: { apikey: key, Authorization: `Bearer ${key}` } })
+    if (!r.ok) throw new Error(String(r.status))
+    const data = (await r.json()) as { plan: PlanKey; feature: string; monthly_limit: number }[]
+    if (!data.length) throw new Error('empty')
+    const l: Record<PlanKey, Record<string, number>> = { free: {}, pro: {}, premium: {} }
+    for (const row of data) if (l[row.plan]) l[row.plan][row.feature] = row.monthly_limit
+    limits = l
+    limitsState = 'ok'
+  } catch {
+    limitsState = 'failed'
+  }
+  onLimits()
+}
 
 type Reveal =
   | { kind: 'grow'; el: HTMLElement; x: number; delay?: number }
@@ -80,10 +123,10 @@ export function createChapters(world: HTMLElement) {
 
     // ground
     const pts: string[] = []
-    for (let x = 0; x <= 10040; x += 20) pts.push(`${x},${groundY(x, B).toFixed(1)}`)
+    for (let x = 0; x <= WORLD + 40; x += 20) pts.push(`${x},${groundY(x, B).toFixed(1)}`)
     const ground = document.createElement('div')
     ground.className = 'ground'
-    ground.innerHTML = `<svg xmlns="${NS}" width="10000" height="${H}" viewBox="0 0 10000 ${H}" aria-hidden="true" focusable="false"><path d="M0,${H} L${pts.join(' L')} L10000,${H} Z" fill="var(--ground)"/></svg>`
+    ground.innerHTML = `<svg xmlns="${NS}" width="${WORLD}" height="${H}" viewBox="0 0 ${WORLD} ${H}" aria-hidden="true" focusable="false"><path d="M0,${H} L${pts.join(' L')} L10000,${H} Z" fill="var(--ground)"/></svg>`
     world.appendChild(ground)
 
     for (const r of ROCKS) prop(`<svg xmlns="${NS}" viewBox="0 0 60 30" width="60" height="30" aria-hidden="true"><path d="M2 30 Q4 12 20 8 Q34 2 46 10 Q58 16 58 30Z" fill="#8c8a91"/><path d="M14 30 Q16 18 28 15 Q22 22 24 30Z" fill="#a7a5ad"/></svg>`, r - 30, 60, 30, g, 2)
@@ -134,22 +177,70 @@ export function createChapters(world: HTMLElement) {
     growProp(BENCH, 8250, 230, 190, g)
     card(`<h3>Vent space</h3><p>A private chat for rejections, a week of five deadlines, or pressure from home. Coach Bara is an AI, not a counsellor. Rescue 1122 and the Taskeen helpline (0316-8275336) stay on the page.</p>`, 8300, 215, g, 'sticky pink')
 
-    // ---- 06 Start ----
-    sign(5, 8700, g, 'Your turn')
-    const door = prop(DOOR, 9560, 190, 300, g, 2)
+    // ---- 06 Plans: the same three plans as the home page ----
+    sign(5, 8760, g, 'Pick a plan')
+    PLANS.forEach((pl, i) => planCard(pl, i, phone ? [8950, 9560, 10170][i] : [9000, 9560, 10120][i], g))
+    fillLimits()
+
+    // ---- 07 Start ----
+    sign(6, 11100, g, 'Your turn')
+    const door = prop(DOOR, 12040, 190, 300, g, 2)
     door.classList.add('door-prop')
-    door.insertAdjacentHTML('beforeend', '<a class="door-cta" href="/signup">Get started free</a>')
-    reveals.push({ kind: 'door', el: door.querySelector<HTMLElement>('.leaf') ?? door, x: 9560 })
+    const hit = document.createElement('a')
+    hit.className = 'door-hit'
+    hit.href = '/signup'
+    hit.setAttribute('aria-label', 'Get started free: create an account')
+    hit.style.cssText = door.style.cssText
+    world.appendChild(hit)
     card(
       `<h3 class="big">Create a free account</h3>
        <p>Free covers your profile, career tracks, your top 7 matches, a tracker for 10 applications and 2 CV reviews a month. Prices are early estimates we’re testing with students. No card needed.</p>
        <p class="btns"><a class="btn line" href="/walkthrough">See how it works</a></p>`,
-      phone ? 9380 : 9040,
+      phone ? 11880 : 11520,
       phone ? 350 : 230,
       g,
       'wide',
     )
   }
+
+  // ---- plan cards (same plans, rows and limits as the home page) ----
+  const INCLUDED: [string, [string, string, string]][] = [
+    ['Profile, interest quiz and career tracks', ['✓', '✓', '✓']],
+    ['Matches you’re eligible for', ['Top 7', 'All, with what you’re missing', 'All, with what you’re missing']],
+    ['Application tracker', ['Up to 10', 'Unlimited', 'Unlimited']],
+    ['Deadline reminder emails', ['✓', '✓', '✓']],
+    ['Monday digest email', ['—', '✓', '✓']],
+  ]
+  function planCard(pl: { key: PlanKey; name: string; price: number }, i: number, x: number, g: Geometry) {
+    const rec = pl.key === 'pro'
+    const d = card(
+      `${rec ? '<span class="plan-badge">Recommended</span>' : ''}<h3>${pl.name}</h3>
+       <p class="plan-price"><b>PKR ${pl.price.toLocaleString()}</b> / month${pl.price > 0 ? ', est.' : ''}</p>
+       <ul>${INCLUDED.map(([l, v]) => `<li><span>${l}</span><b>${v[i]}</b></li>`).join('')}</ul>
+       <h4>Each month</h4><div class="plan-month" data-plan="${pl.key}"></div>
+       <a class="btn ${rec ? 'go' : 'line'} full" href="/signup">${pl.key === 'free' ? 'Start free' : 'Start free, upgrade later'}</a>`,
+      x,
+      168,
+      g,
+      `plan plan-${pl.key}${rec ? ' rec' : ''}`,
+    )
+    d.setAttribute('role', 'group')
+    d.setAttribute('aria-label', `${pl.name} plan`)
+  }
+  function fillLimits() {
+    for (const el of world.querySelectorAll<HTMLElement>('.plan-month')) {
+      const k = el.dataset.plan as PlanKey
+      if (limitsState === 'ok' && limits) {
+        const rows = LIMIT_ROWS.filter(([f]) => PLAN_KEYS.some((pk) => f in limits![pk]))
+        el.innerHTML = `<ul>${rows.map(([f, label]) => { const n = limits![k][f]; return `<li class="${n ? '' : 'off'}"><span>${label}</span><b>${n ? n.toLocaleString() : '—'}</b></li>` }).join('')}</ul>`
+      } else if (limitsState === 'failed') {
+        el.innerHTML = '<p class="soft">We couldn’t load the monthly limits just now. <button type="button" class="linkish">Try again</button></p>'
+        el.querySelector('button')?.addEventListener('click', () => void loadLimits())
+      } else el.innerHTML = '<p class="soft">Loading the monthly limits…</p>'
+    }
+  }
+  onLimits = fillLimits
+  if (limitsState === 'idle') void loadLimits()
 
   function update(heroX: number, g: Geometry) {
     const phone = g.vw < 640
@@ -264,4 +355,4 @@ const BENCH = `<svg xmlns="${NS}" viewBox="0 0 230 190" width="230" height="190"
 const DOOR = `<svg xmlns="${NS}" viewBox="0 0 190 300" width="190" height="300" aria-hidden="true" focusable="false">
  <path d="M10 300 V96 a85 85 0 0 1 170 0 V300z" fill="#FFE9B0"/><circle cx="95" cy="190" r="70" fill="#FFF6D6" opacity=".8"/>
  <path d="M10 300 V96 a85 85 0 0 1 170 0 V300" fill="none" stroke="#3A4534" stroke-width="12"/>
- <foreignObject x="10" y="10" width="170" height="290"><div xmlns="http://www.w3.org/1999/xhtml" class="leaf" style="width:100%;height:100%;transform-origin:0 50%;background:#FF8C2F;border-radius:80px 80px 0 0;box-shadow:inset 0 0 0 5px rgba(0,0,0,.12);position:relative"><span style="position:absolute;right:20px;top:55%;width:16px;height:16px;border-radius:50%;background:#FFE9B0"></span></div></foreignObject></svg>`
+ <foreignObject x="10" y="10" width="170" height="290"><div xmlns="http://www.w3.org/1999/xhtml" class="leaf" style="width:100%;height:100%;transform-origin:0 50%;background:#FF8C2F;border-radius:80px 80px 0 0;box-shadow:inset 0 0 0 5px rgba(0,0,0,.12);position:relative"><span style="position:absolute;left:0;right:0;top:34%;text-align:center;font:800 27px/1.05 'Bricolage Grotesque Variable',system-ui,sans-serif;color:#3a2210">Get<br>started</span><span style="position:absolute;right:20px;top:62%;width:16px;height:16px;border-radius:50%;background:#FFE9B0"></span></div></foreignObject></svg>`
