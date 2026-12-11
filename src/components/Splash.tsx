@@ -17,7 +17,7 @@ const SEEN_KEY = 'cc-splash-seen'
 const LINES = ['Hi, I’m your new coach, Coach Bara.', 'Open the door to your future.']
 const QUOTE = 'Entering the realm of unlimited possibilities'
 // the story's clock (ms after the click)
-const T_SPACE = 1750, T_FALL = T_SPACE + 4200, T_LAND = T_FALL + 1050, T_DONE = T_LAND + 1300
+const T_SPACE = 1750, T_FALL = T_SPACE + 4200, T_LAND = T_FALL + 1700, T_DONE = T_LAND + 1300
 type Phase = 'idle' | 'door' | 'space' | 'fall' | 'landed'
 const GAP_MS = 1000 // pause between the two speech bubbles
 // Pages people reach from an email link (confirm / reset password) shouldn't be blocked by the splash.
@@ -131,7 +131,7 @@ export default function Splash({ onDone }: { onDone: () => void }) {
             <div className="bara-rise" ref={baraRef}>
               <div className="bara-walk" style={{ ['--walk' as string]: `${walk}px` }}>
                 <div className="bara-idle">
-                  <Bara happy={leaving} />
+                  <Bara rocket happy={leaving} />
                 </div>
               </div>
               <div className="bara-shadow" aria-hidden="true" />
@@ -159,7 +159,7 @@ export default function Splash({ onDone }: { onDone: () => void }) {
           {phase === 'space' && <SpaceWarp />}
           <div className="space-glow" aria-hidden="true"><i /><i /><i /></div>
           {/* Bara flies on ahead of us, seen from behind, getting smaller as he races into the distance */}
-          {phase === 'space' && <div className="space-bara"><div className="space-bara-fly"><BaraPose pose="back" size="100%" motion="none" /></div><span className="space-bara-trail" /></div>}
+          {phase === 'space' && <div className="space-bara"><div className="space-bara-fly"><BaraPose pose="back" size="100%" motion="none" noOranges /></div><span className="space-bara-trail" /></div>}
           <div className="space-vignette" aria-hidden="true" />
           <p className="space-quote">{QUOTE}</p>
         </div>
@@ -169,7 +169,7 @@ export default function Splash({ onDone }: { onDone: () => void }) {
       {(phase === 'fall' || phase === 'landed') && (
         <div className={`capy-fall${phase === 'landed' ? ' landed' : ''}`} aria-hidden="true">
           <div className="capy-fall-body">
-            <BaraPose pose={phase === 'landed' ? 'hello' : 'oops'} size="100%" motion="none" />
+            <BaraPose pose={phase === 'landed' ? 'hello' : 'back'} size="100%" motion="none" noOranges />
           </div>
           <span className="capy-shadow" /><span className="capy-ring" />
         </div>

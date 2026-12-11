@@ -21,7 +21,7 @@ type Props = {
 export default function BaraPose({ pose, size = 120, label, motion = 'idle', className, noOranges }: Props) {
   const p = POSES[pose]
   // each orange is its own <g transform="translate(…)"> group that uses the pose's orange shading gradient
-  const art = noOranges ? p.svg.replace(/<g transform="translate\([^"]*\)[^"]*">(?:(?!<\/g>)[\s\S])*?bara-offer-o(?:(?!<\/g>)[\s\S])*?<\/g>/g, '') : p.svg
+  const art = noOranges ? p.svg.replace(/<g transform="translate\(120 40\)[^"]*">\s*<circle r="\d+" fill="#FF8A1F"\/>(?:(?!<\/g>)[\s\S])*?<\/g>/g, '').replace(/<g transform="translate\([^"]*\)[^"]*">(?:(?!<\/g>)[\s\S])*?bara-offer-o(?:(?!<\/g>)[\s\S])*?<\/g>/g, '') : p.svg
   return (
     <span className={`bara-pose bara-${motion} ${className || ''}`} style={{ width: typeof size === 'number' ? `${size}px` : size }}>
       <svg

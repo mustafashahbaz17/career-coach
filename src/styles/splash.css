@@ -206,13 +206,13 @@
 @keyframes quote-out{from{opacity:1}to{opacity:0;transform:translateY(-50%) scale(1.07)}}
 
 .capy-fall{--cw:clamp(150px,21vw,250px);position:absolute;left:50%;bottom:16vh;width:var(--cw);margin-left:calc(var(--cw)/-2);z-index:7;pointer-events:none}
-.capy-fall-body{transform-origin:50% 100%;animation:capy-drop 1s cubic-bezier(.5,0,.9,.55) both}
-@keyframes capy-drop{0%{transform:translateY(-115vh) rotate(-200deg)}85%{transform:translateY(0) rotate(-10deg)}100%{transform:translateY(0) rotate(0)}}
-.capy-fall.landed .capy-fall-body{animation:capy-land .75s ease-out both}
-@keyframes capy-land{0%{transform:scale(1.2,.76)}35%{transform:translateY(-5vh) scale(.95,1.06)}65%{transform:scale(1.07,.94)}100%{transform:none}}
+.capy-fall-body{transform-origin:50% 100%;animation:capy-drop 1.7s cubic-bezier(.22,.6,.3,1) both}
+@keyframes capy-drop{0%{transform:translateY(-110vh) rotate(-3deg)}55%{transform:translateY(-22vh) rotate(3deg)}85%{transform:translateY(-2.5vh) rotate(-1deg)}100%{transform:translateY(0) rotate(0)}}
+.capy-fall.landed .capy-fall-body{animation:capy-land .6s ease-out both}
+@keyframes capy-land{0%{transform:scale(1.04,.95)}60%{transform:scale(.99,1.02)}100%{transform:none}}
 .capy-fall.landed{animation:capy-out .4s ease-in .9s forwards}
 @keyframes capy-out{to{opacity:0;transform:translateY(-14px)}}
-.capy-shadow{position:absolute;left:8%;right:8%;bottom:-6px;height:18px;border-radius:50%;background:radial-gradient(closest-side,rgba(20,35,31,.38),transparent);opacity:0;animation:cshadow 1s ease-in both}
+.capy-shadow{position:absolute;left:8%;right:8%;bottom:-6px;height:18px;border-radius:50%;background:radial-gradient(closest-side,rgba(20,35,31,.38),transparent);opacity:0;animation:cshadow 1.7s ease-in both}
 @keyframes cshadow{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}
 .capy-ring{position:absolute;left:50%;bottom:-4px;width:70%;height:22px;margin-left:-35%;border-radius:50%;border:3px solid rgba(255,140,47,.7);opacity:0}
 .capy-fall.landed .capy-ring{animation:cring .7s ease-out both}
@@ -230,3 +230,10 @@
   background:radial-gradient(circle,rgba(255,170,90,.38),rgba(255,140,47,.12) 45%,transparent 68%);animation:trail-pulse 1.6s ease-in-out infinite alternate}
 @keyframes trail-pulse{from{transform:scale(.9);opacity:.7}to{transform:scale(1.12);opacity:1}}
 @media (prefers-reduced-motion:reduce){.space-bara{display:none}}
+
+/* rocket flames flicker */
+.rk-flame{transform-box:fill-box;transform-origin:50% 0;animation:rk-flick .14s ease-in-out infinite alternate}
+.rk-flame.rk-core{animation-duration:.1s}
+@keyframes rk-flick{from{transform:scaleY(.82) scaleX(.92)}to{transform:scaleY(1.18) scaleX(1.05)}}
+.space-bara-fly .bara-pose{filter:none}
+@media (prefers-reduced-motion:reduce){.rk-flame{animation:none}}
