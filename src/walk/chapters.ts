@@ -10,43 +10,6 @@ const PLANS: { key: PlanKey; name: string; price: number }[] = [
   { key: 'pro', name: 'Pro', price: 499 },
   { key: 'premium', name: 'Premium', price: 999 },
 ]
-const PLAN_KEYS: PlanKey[] = ['free', 'pro', 'premium']
-const LIMIT_ROWS: [string, string][] = [
-  ['cv-review', 'CV reviews'],
-  ['coach-message', 'Coach messages'],
-  ['interview-voice', 'Voice interview practice'],
-  ['negotiation-draft', 'Negotiation email drafts'],
-  ['vent-message', 'Vent space messages'],
-  ['linkedin-import', 'LinkedIn imports'],
-  ['cv-import', 'CV imports'],
-  ['onboard-tracks', 'Career track reports'],
-  ['opportunity-matches', 'Match refreshes'],
-]
-// Monthly limits come from the same plan_limits table the home page reads (public, read-only).
-let limits: Record<PlanKey, Record<string, number>> | null = null
-let limitsState: 'idle' | 'loading' | 'ok' | 'failed' = 'idle'
-let onLimits: () => void = () => {}
-async function loadLimits() {
-  limitsState = 'loading'
-  onLimits()
-  try {
-    const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
-    const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
-    if (!url || !key) throw new Error('not configured')
-    const r = await fetch(`${url}/rest/v1/plan_limits?select=plan,feature,monthly_limit`, { headers: { apikey: key, Authorization: `Bearer ${key}` } })
-    if (!r.ok) throw new Error(String(r.status))
-    const data = (await r.json()) as { plan: PlanKey; feature: string; monthly_limit: number }[]
-    if (!data.length) throw new Error('empty')
-    const l: Record<PlanKey, Record<string, number>> = { free: {}, pro: {}, premium: {} }
-    for (const row of data) if (l[row.plan]) l[row.plan][row.feature] = row.monthly_limit
-    limits = l
-    limitsState = 'ok'
-  } catch {
-    limitsState = 'failed'
-  }
-  onLimits()
-}
-
 type Reveal =
   | { kind: 'grow'; el: HTMLElement; x: number; delay?: number }
   | { kind: 'drop'; el: HTMLElement; x: number; from: number }
@@ -180,7 +143,6 @@ export function createChapters(world: HTMLElement) {
     // ---- 06 Plans: the same three plans as the home page ----
     sign(5, 8760, g, 'Pick a plan')
     PLANS.forEach((pl, i) => planCard(pl, i, phone ? [8950, 9560, 10170][i] : [9000, 9560, 10120][i], g))
-    fillLimits()
 
     // ---- 07 Start ----
     sign(6, 11100, g, 'Your turn')
@@ -203,44 +165,25 @@ export function createChapters(world: HTMLElement) {
     )
   }
 
-  // ---- plan cards (same plans, rows and limits as the home page) ----
-  const INCLUDED: [string, [string, string, string]][] = [
-    ['Profile, interest quiz and career tracks', ['✓', '✓', '✓']],
-    ['Matches you’re eligible for', ['Top 7', 'All, with what you’re missing', 'All, with what you’re missing']],
-    ['Application tracker', ['Up to 10', 'Unlimited', 'Unlimited']],
-    ['Deadline reminder emails', ['✓', '✓', '✓']],
-    ['Monday digest email', ['—', '✓', '✓']],
+  // ---- plans: name, price and the two or three things that set them apart ----
+  const DIFFS: string[][] = [
+    ['Your top 7 matches', 'A tracker for 10 applications', 'No Monday digest'],
+    ['All your matches, with what you’re missing', 'An unlimited tracker', 'The Monday digest email'],
+    ['Everything in Pro', 'Voice interview practice', 'Negotiation email drafts'],
   ]
   function planCard(pl: { key: PlanKey; name: string; price: number }, i: number, x: number, g: Geometry) {
-    const rec = pl.key === 'pro'
     const d = card(
-      `${rec ? '<span class="plan-badge">Recommended</span>' : ''}<h3>${pl.name}</h3>
+      `<h3>${pl.name}${pl.key === 'pro' ? '<span class="prem">Recommended</span>' : ''}</h3>
        <p class="plan-price"><b>PKR ${pl.price.toLocaleString()}</b> / month${pl.price > 0 ? ', est.' : ''}</p>
-       <ul>${INCLUDED.map(([l, v]) => `<li><span>${l}</span><b>${v[i]}</b></li>`).join('')}</ul>
-       <h4>Each month</h4><div class="plan-month" data-plan="${pl.key}"></div>
-       <a class="btn ${rec ? 'go' : 'line'} full" href="/signup">${pl.key === 'free' ? 'Start free' : 'Start free, upgrade later'}</a>`,
+       <ul class="diffs">${DIFFS[i].map((t) => `<li>${t}</li>`).join('')}</ul>`,
       x,
-      168,
+      i === 1 ? 250 : 215,
       g,
-      `plan plan-${pl.key}${rec ? ' rec' : ''}`,
+      pl.key === 'pro' ? 'sticky yellow' : '',
     )
     d.setAttribute('role', 'group')
     d.setAttribute('aria-label', `${pl.name} plan`)
   }
-  function fillLimits() {
-    for (const el of world.querySelectorAll<HTMLElement>('.plan-month')) {
-      const k = el.dataset.plan as PlanKey
-      if (limitsState === 'ok' && limits) {
-        const rows = LIMIT_ROWS.filter(([f]) => PLAN_KEYS.some((pk) => f in limits![pk]))
-        el.innerHTML = `<ul>${rows.map(([f, label]) => { const n = limits![k][f]; return `<li class="${n ? '' : 'off'}"><span>${label}</span><b>${n ? n.toLocaleString() : '—'}</b></li>` }).join('')}</ul>`
-      } else if (limitsState === 'failed') {
-        el.innerHTML = '<p class="soft">We couldn’t load the monthly limits just now. <button type="button" class="linkish">Try again</button></p>'
-        el.querySelector('button')?.addEventListener('click', () => void loadLimits())
-      } else el.innerHTML = '<p class="soft">Loading the monthly limits…</p>'
-    }
-  }
-  onLimits = fillLimits
-  if (limitsState === 'idle') void loadLimits()
 
   function update(heroX: number, g: Geometry) {
     const phone = g.vw < 640
