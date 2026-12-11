@@ -2,15 +2,15 @@
 // recording; the others show a still. Turn it with the arrow buttons, the chips, the left and right arrow keys, a swipe or a drag,
 // or click a card at the side. Nothing moves by itself. With "reduce motion" it turns instantly and shows stills only.
 // Clips: public/media/<name>.mp4 (+ .jpg), recorded with a sample student. Only the front card is reachable by keyboard and screen readers.
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { DemoClip } from './DemoVideo'
 
-export type Tool = { clip: DemoClip; title: string; text: string; premium?: boolean; address: string }
+export type Tool = { clip: DemoClip; title: string; text: string; premium?: boolean; address: string; detail?: ReactNode }
 const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
-export default function ToolCarousel({ tools }: { tools: Tool[] }) {
+export default function ToolCarousel({ tools, start = 0 }: { tools: Tool[]; start?: number }) {
   const N = tools.length
-  const [n, setN] = useState(0) // unbounded turn count, so going past the last card keeps turning the same way
+  const [n, setN] = useState(start) // unbounded turn count, so going past the last card keeps turning the same way
   const [still] = useState(reduced)
   const [visible, setVisible] = useState(false)
   const stageRef = useRef<HTMLDivElement>(null)
@@ -80,7 +80,8 @@ export default function ToolCarousel({ tools }: { tools: Tool[] }) {
           {tools.map((s, i) => (
             <div key={s.clip} className={`c3d-text${i === active ? ' on' : ''}`} aria-hidden={i === active ? undefined : true}>
               <h3>{s.title}{s.premium && <span className="ed-prem">Premium</span>}</h3>
-              <p>{s.text}</p>
+              {s.text && <p>{s.text}</p>}
+              {s.detail}
               <p className="small muted">Sample student and organisations; the AI suggestions shown are examples.</p>
             </div>
           ))}

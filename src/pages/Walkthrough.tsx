@@ -4,7 +4,7 @@
 // Anchors (#matches, #tracker, …) are linked from the landing page's feature sections.
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import DemoVideo, { type DemoClip } from '../components/DemoVideo'
+import { type DemoClip } from '../components/DemoVideo'
 import ToolCarousel, { type Tool } from '../components/ToolCarousel'
 import BaraPeek from '../components/mascot/BaraPeek'
 
@@ -90,75 +90,44 @@ const STEPS: Step[] = [
   },
 ]
 
-const BLURB: Record<string, string> = {
-  signup: 'Create a free account with your name, email and a password. No card needed.',
-  profile: 'Upload your CV or paste a LinkedIn link and the fields fill themselves. Check them and continue.',
-  quiz: 'A short quiz with no right answers gives you your top three career tracks, each with a reason.',
-  matches: 'See the openings you qualify for, ranked, with why you qualify and what you are missing.',
-  tracker: 'Every application on one board, with days left to each deadline and email reminders.',
-  cv: 'Paste a job ad and get line-by-line rewordings. You accept, edit or reject each one.',
-  coach: 'Ask what to focus on this week. Answers use your profile, tracks and tracker.',
-  interview: 'Answer timed questions out loud and get scores and feedback that quote your own words.',
-  negotiate: 'Turn an offer into an editable email to HR, with talking points for a call.',
-  vent: 'A private place to talk through rejection and doubt. Helplines are always on the page.',
-  plans: 'Free, Pro and Premium. Prices are early estimates and no payment is taken.',
-}
-
 export default function Walkthrough() {
-  const tools: Tool[] = STEPS.map((s) => ({ clip: s.clip, title: s.title, text: BLURB[s.id] ?? '', premium: s.premium, address: `${ADDR}${s.path}` }))
+  const tools: Tool[] = STEPS.map((s) => ({
+    clip: s.clip, title: s.title, text: '', premium: s.premium, address: `${ADDR}${s.path}`,
+    detail: (
+      <div className="wt-detail">
+        <p><span className="wt-label">Do this</span>{s.doIt}</p>
+        <p><span className="wt-label">You’ll see</span>{s.see}</p>
+        {s.note && <p className="wt-note small">{s.note}</p>}
+      </div>
+    ),
+  }))
+  const hash = typeof location !== 'undefined' ? location.hash.slice(1) : ''
+  const start = Math.max(0, STEPS.findIndex((s) => s.id === hash))
   return (
     <div className="wrap wt" style={{ paddingTop: 'clamp(16px,3vw,30px)', paddingBottom: 48 }}>
       <div className="page-head">
         <div>
           <h1 style={{ fontSize: 'clamp(28px,3.6vw,42px)' }}>How to use Career Coach</h1>
           <p className="muted" style={{ maxWidth: 640 }}>
-            Eleven steps, from creating an account to drafting a salary email. Each has a silent recording of the real app with a sample student.
-            The text says the same thing, so the videos are optional.
+            Eleven steps, from creating an account to drafting a salary email. Turn the ring or pick a step: each one has a silent recording of the real app
+            with a sample student, and says what to press and what you’ll see.
           </p>
         </div>
         <BaraPeek pose="hello" />
       </div>
 
-      <ToolCarousel tools={tools} />
+      <ToolCarousel tools={tools} start={start} />
 
-      <div className="wt-grid">
-        <nav className="wt-toc card flat" aria-label="Steps">
-          <b className="small">Steps</b>
-          <ol>
-            {STEPS.map((s) => <li key={s.id}><a href={`#${s.id}`}>{s.title}</a></li>)}
-          </ol>
-          <Link className="btn pri sm" to="/signup" style={{ marginTop: 6 }}>Get started free</Link>
-        </nav>
-
-        <div className="wt-steps">
-          {STEPS.map((s, i) => (
-            <section key={s.id} id={s.id} className="wt-step card" aria-labelledby={`${s.id}-h`}>
-              <div className="wt-step-head">
-                <span className="mk-n" aria-hidden="true">{i + 1}</span>
-                <h2 id={`${s.id}-h`}><span className="sr-only">Step {i + 1}: </span>{s.title}</h2>
-                {s.premium && <span className="chip gold">Premium</span>}
-              </div>
-              <div className="wt-body">
-                <p><span className="wt-label">Do this</span>{s.doIt}</p>
-                <p><span className="wt-label">You’ll see</span>{s.see}</p>
-                {s.note && <p className="wt-note small">{s.note}</p>}
-              </div>
-              <DemoVideo clip={s.clip} address={`${ADDR}${s.path}`} title={s.title} caption={s.caption} />
-            </section>
-          ))}
-
-          <section className="mk-close" aria-labelledby="wt-close-h">
-            <div className="stack-s">
-              <h2 id="wt-close-h">Ready to try it?</h2>
-              <p className="muted" style={{ margin: 0 }}>The Free plan includes setup, career tracks, your top matches, the tracker and CV reviews.</p>
-            </div>
-            <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
-              <Link className="btn pri" to="/signup">Get started free</Link>
-              <Link className="btn" to="/pricing">Compare plans</Link>
-            </div>
-          </section>
+      <section className="mk-close" aria-labelledby="wt-close-h">
+        <div className="stack-s">
+          <h2 id="wt-close-h">Ready to try it?</h2>
+          <p className="muted" style={{ margin: 0 }}>The Free plan includes setup, career tracks, your top matches, the tracker and CV reviews.</p>
         </div>
-      </div>
+        <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
+          <Link className="btn pri" to="/signup">Get started free</Link>
+          <Link className="btn" to="/pricing">Compare plans</Link>
+        </div>
+      </section>
     </div>
   )
 }
