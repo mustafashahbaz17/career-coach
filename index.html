@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Eliza Fatima · Portfolio</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2714%27 fill=%27%23e0952b%27/%3E%3C/svg%3E" />
+    <meta name="description" content="A walk through Eliza Fatima's education, skills, work and projects." />
+  </head>
+  <body>
+    <header class="bar">
+      <span class="name-pill" id="bar-name"></span>
+      <nav class="chapters" id="chapters" aria-label="Chapters"><span class="nav-line" id="nav-line" aria-hidden="true"></span></nav>
+      <a class="btn-dark" href="/resume/">Plain résumé</a>
+    </header>
+
+    <main>
+      <section id="walk" aria-label="Eliza's walk">
+        <div class="stage">
+          <div class="layer" data-speed="0.40" data-layer="far"></div>
+          <div class="layer" data-speed="0.55" data-layer="mid"></div>
+          <div class="layer" data-speed="0.78" data-layer="near"></div>
+          <div class="layer" id="world" data-speed="1" data-world></div>
+          <div id="hero" aria-hidden="true"><div class="hero-box"></div></div>
+          <div class="layer" id="grass" data-speed="1.28" data-layer="grass"></div>
+          <a class="skip" id="skip" href="#footer">Skip the walk</a>
+          <div class="scroll-cue">Scroll to start the walk</div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer" id="footer">
+      <h2 id="foot-name"></h2>
+      <p id="foot-role"></p>
+      <p id="foot-links"></p>
+      <p><a id="foot-email" href="#"></a></p>
+      <p>© 2026</p>
+    </footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

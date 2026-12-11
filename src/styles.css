@@ -1,0 +1,48 @@
+:root {
+  --sky-top: #9fd6e8; --sky-bottom: #f3f0da;
+  --far: #9fbfae; --mid: #8fbf9a; --near: #6faa7c; --ground: #5e9a6b; --grass: #4d8758;
+  --ink: #1f2430; --paper: #fff8ec; --pill: rgba(255, 248, 236, .85);
+  --sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: auto; }
+body { margin: 0; font-family: var(--sans); color: var(--ink); background: #0e1433; }
+
+/* ---- top bar ---- */
+.bar {
+  position: fixed; inset: 12px 12px auto 12px; z-index: 50; display: flex; align-items: center; gap: 12px; pointer-events: none;
+}
+.bar > * { pointer-events: auto; }
+.name-pill { background: var(--pill); padding: 8px 14px; border-radius: 999px; font-weight: 700; font-size: 14px; backdrop-filter: blur(6px); }
+.chapters { position: relative; display: flex; gap: 4px; background: var(--pill); padding: 4px; border-radius: 999px; backdrop-filter: blur(6px); margin: 0 auto; }
+.pill { position: relative; border: 0; background: transparent; font: 600 13px var(--sans); color: var(--ink); padding: 7px 12px; border-radius: 999px; cursor: pointer; }
+.pill.on { background: var(--ink); color: #fff; }
+.pill:focus-visible, .btn-dark:focus-visible, a:focus-visible { outline: 3px solid #ff8c2f; outline-offset: 2px; }
+.nav-line { position: absolute; left: 0; bottom: 1px; height: 3px; background: #ff8c2f; border-radius: 3px; transform-origin: left; width: 100px; pointer-events: none; }
+.btn-dark { background: var(--ink); color: #fff; text-decoration: none; font: 600 13px var(--sans); padding: 9px 14px; border-radius: 999px; margin-left: auto; }
+
+/* ---- the walk ---- */
+#walk { --screens: 10; position: relative; height: calc(var(--screens) * 100svh); }
+.stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: linear-gradient(var(--sky-top), var(--sky-bottom)); }
+.layer { pointer-events: none; position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.layer svg { display: block; }
+#hero { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.hero-box { position: absolute; left: -28px; bottom: 0; width: 56px; height: var(--hero-h, 130px); background: #e0952b; border-radius: 28px 28px 8px 8px; outline: 3px dashed rgba(0,0,0,.5); }
+.hero-box::after { content: 'hero'; position: absolute; top: 6px; left: 0; right: 0; text-align: center; font: 700 11px var(--sans); color: #fff; }
+#grass { pointer-events: none; }
+
+.scroll-cue { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); font: 600 13px var(--sans); background: var(--pill); padding: 8px 14px; border-radius: 999px; }
+
+/* ---- footer ---- */
+.footer { background: #0e1433; color: #e9ecf8; padding: 56px 24px 64px; text-align: center; }
+.footer h2 { margin: 0 0 4px; font-size: 28px; }
+.footer p { margin: 4px 0; opacity: .8; }
+.footer a { color: #ffd9a0; margin: 0 8px; }
+.skip { position: absolute; right: 16px; bottom: 16px; font: 600 13px var(--sans); color: var(--ink); background: var(--pill); padding: 8px 12px; border-radius: 999px; text-decoration: none; }
+
+@media (max-width: 639px) {
+  .name-pill { display: none; }
+  .chapters { margin: 0; overflow-x: auto; max-width: calc(100vw - 150px); }
+  .pill { white-space: nowrap; }
+  .btn-dark { padding: 8px 10px; }
+}

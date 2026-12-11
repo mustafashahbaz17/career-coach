@@ -1,0 +1,31 @@
+{
+  "name": "Eliza Fatima",
+  "role": "TODO Product, data and AI",
+  "city": "Lahore",
+  "pitch": "TODO One line about what Eliza builds and who it helps.",
+  "email": "TODO eliza@example.com",
+  "links": [
+    { "label": "LinkedIn", "url": "TODO" },
+    { "label": "GitHub", "url": "TODO" }
+  ],
+  "education": [
+    { "school": "Lahore University of Management Sciences (LUMS)", "degree": "TODO BSc (Hons)", "years": "TODO 2021 – 2025", "focus": "TODO Computer science and economics" }
+  ],
+  "skills": [
+    { "name": "TODO Product thinking", "level": 4 },
+    { "name": "TODO Data analysis", "level": 5 },
+    { "name": "TODO Prompting and AI tools", "level": 4 },
+    { "name": "TODO Python", "level": 3 }
+  ],
+  "work": [
+    { "years": "TODO 2025", "company": "TODO Company name", "role": "TODO Product intern", "line": "TODO One line about what she shipped." }
+  ],
+  "projects": [
+    {
+      "title": "Career Coach",
+      "line": "Recruitment-season co-pilot for Pakistani university students; data and product lead.",
+      "url": "https://careercoach-pk.vercel.app"
+    }
+  ],
+  "contact": { "headline": "Let's build something useful.", "line": "TODO Open to internships, projects and good conversations." }
+}

@@ -1,0 +1,50 @@
+// The world: its size, the ground curve, and layer geometry. Everything that needs to know where the ground is
+// (the drawn hill, the hero's feet, props) calls groundY(), so nothing can float.
+export const WORLD = 10000 // world px at 1440 wide
+
+export type Chapter = { id: string; label: string; start: number; end: number }
+export const CHAPTERS: Chapter[] = [
+  { id: 'hello', label: 'Hello', start: 0, end: 1200 },
+  { id: 'education', label: 'Education', start: 1200, end: 2700 },
+  { id: 'skills', label: 'Skills', start: 2700, end: 4500 },
+  { id: 'work', label: 'Work', start: 4500, end: 6600 },
+  { id: 'projects', label: 'Projects', start: 6600, end: 8600 },
+  { id: 'contact', label: 'Contact', start: 8600, end: 10000 },
+]
+
+/** Where the ground sits, as a fraction of the stage height (in world px: baseline = stageH * BASE). */
+export const BASE = 0.8
+
+export type Geometry = {
+  vw: number // viewport width, px
+  vh: number // viewport height, px
+  scale: number // world scale: max(0.6, vw / 1440)
+  vwWorld: number // viewport width in world px
+  vhWorld: number // viewport height in world px
+  baseline: number // ground baseline, world px from the top of the stage
+  heroScreenX: number // hero's x on screen, px
+  maxDist: number // the farthest the world can travel, world px
+}
+
+export function measure(): Geometry {
+  const vw = window.innerWidth
+  const vh = window.innerHeight
+  const scale = Math.max(0.6, vw / 1440)
+  const vwWorld = vw / scale
+  const vhWorld = vh / scale
+  const heroFrac = vw >= 1024 ? 0.3 : vw >= 640 ? 0.25 : 0.18
+  return { vw, vh, scale, vwWorld, vhWorld, baseline: vhWorld * BASE, heroScreenX: vw * heroFrac, maxDist: WORLD - vwWorld }
+}
+
+/** Ground height offset (world px, positive = down) = baseline + three summed sines. Same function draws and plants feet. */
+export function groundY(x: number, baseline: number): number {
+  const t = Math.PI * 2
+  return baseline + 18 * Math.sin((x / 1400) * t) + 9 * Math.sin((x / 520) * t + 1.3) + 4 * Math.sin((x / 210) * t + 2.1)
+}
+
+/** Slope dy/dx of the ground at x. */
+export function slopeAt(x: number, baseline: number): number {
+  return (groundY(x + 4, baseline) - groundY(x - 4, baseline)) / 8
+}
+
+export const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
