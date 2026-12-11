@@ -15,7 +15,6 @@
   --fibre-tex:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .05' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3  0 0 0 0 .27  0 0 0 0 .2  0 0 0 .9 -.42'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.35'/%3E%3C/svg%3E");
 }
 body{font-family:var(--sans);font-size:16px;line-height:1.6;background-color:var(--paper);background-image:var(--paper-tex),var(--fibre-tex);background-attachment:fixed}
-.splash{font-family:var(--sans)}
 .pubnav:not(.appnav){background-color:transparent}
 
 /* Type: numbers in the heading face (Atkinson's slashed zero is for text) */
