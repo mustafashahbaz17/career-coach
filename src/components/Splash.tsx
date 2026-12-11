@@ -1,7 +1,7 @@
-// Welcome splash: Coach Capy stands by a closed door and says hello. Open it and the story runs (about 8 seconds):
-//  1. the door swings open, Capy steps into the light and the view dives through the doorway (~1.8s)
+// Welcome splash: Coach Bara stands by a closed door and says hello. Open it and the story runs (about 8 seconds):
+//  1. the door swings open, Bara steps into the light and the view dives through the doorway (~1.8s)
 //  2. space: a first-person flight through the stars, with "Entering the realm of unlimited possibilities" in white (~4.2s)
-//  3. the stars fade, Capy falls from the top of the screen onto the landing page, bounces, waves, and the splash closes
+//  3. the stars fade, Bara falls from the top of the screen onto the landing page, bounces, waves, and the splash closes
 //  - Shows once per browser session (sessionStorage). Returning in the same session goes straight to the site.
 //  - The door, the "click here" hint, the speech bubble, "Skip" and the Escape key all start it; Skip or Escape during it jumps to the site.
 //  - Reduce motion: no animation; clicking enters immediately.
@@ -14,7 +14,7 @@ import SpaceWarp from './SpaceWarp'
 import '../styles/splash.css'
 
 const SEEN_KEY = 'cc-splash-seen'
-const LINES = ['Hi, I’m your new coach, Coach Capy.', 'Open the door to your future.']
+const LINES = ['Hi, I’m your new coach, Coach Bara.', 'Open the door to your future.']
 const QUOTE = 'Entering the realm of unlimited possibilities'
 // the story's clock (ms after the click)
 const T_SPACE = 1750, T_FALL = T_SPACE + 4200, T_LAND = T_FALL + 1050, T_DONE = T_LAND + 1300
@@ -158,6 +158,8 @@ export default function Splash({ onDone }: { onDone: () => void }) {
         <div className="space" aria-hidden={phase !== 'space'}>
           {phase === 'space' && <SpaceWarp />}
           <div className="space-glow" aria-hidden="true"><i /><i /><i /></div>
+          {/* Bara flies on ahead of us, just through the door */}
+          {phase === 'space' && <div className="space-bara"><div className="space-bara-fly"><BaraPose pose="offer" size="100%" motion="none" noOranges /></div><span className="space-bara-trail" /></div>}
           <div className="space-vignette" aria-hidden="true" />
           <p className="space-quote">{QUOTE}</p>
         </div>
