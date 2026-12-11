@@ -107,7 +107,7 @@ function greetPlace(y: number, x: number, vw: number, s: number, p: number) {
   if (off !== greetOff) { greetOff = off; greetEl.classList.toggle('off', off); if (off) { clearTimeout(greetTimer); greetText.textContent = GREETING; greetEl.classList.add('done') } }
   if (off) return
   const left = Math.max(10, Math.min(x - 30, vw - greetEl.offsetWidth - 10))
-  greetEl.style.transform = `translate3d(${left}px,${(y - 150 * s - greetEl.offsetHeight).toFixed(1)}px,0)`
+  greetEl.style.transform = `translate3d(${left}px,${(y - 140 * s - greetEl.offsetHeight).toFixed(1)}px,0)`
 }
 const chapters = createChapters(world)
 const a11y = initA11y({ stage, wake: () => scroll.wake() })
@@ -170,7 +170,7 @@ function update(p: number, _dt: number, force = false) {
   world.style.transform = `translate3d(${(-dist * s).toFixed(2)}px,0,0) scale(${s})`
 
   const h = heroCtl.update({ p, scrollY: 0, ...frameInfo }, heroWorldX, g)
-  hero.style.transform = `translate3d(${g.heroScreenX}px,${(h.y * s).toFixed(2)}px,0) scale(${s}) rotate(${h.tilt.toFixed(2)}deg)`
+  hero.style.transform = `translate3d(${g.heroScreenX}px,${(h.y * s).toFixed(2)}px,0) scale(${(s * 1.2).toFixed(3)}) rotate(${h.tilt.toFixed(2)}deg)`
 
   sky.update(p, force)
   chapters.update(heroWorldX, g)

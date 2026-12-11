@@ -6,20 +6,20 @@ import { ROCKS, clamp, groundY, slopeAt, smooth, type Geometry } from './world'
 import type { Frame } from './scroll'
 
 const SVGNS = 'http://www.w3.org/2000/svg'
-const THIGH = 24
-const SHIN = 26
+const THIGH = 11
+const SHIN = 17
 const LEG = THIGH + SHIN
 const rad = (d: number) => (d * Math.PI) / 180
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 
 const ART = `
-<svg class="puppet" xmlns="${SVGNS}" viewBox="0 0 64 130" width="64" height="130" aria-hidden="true" focusable="false">
+<svg class="puppet" xmlns="${SVGNS}" viewBox="0 0 64 114" width="64" height="114" aria-hidden="true" focusable="false">
  <g id="bob">
   <g id="breathe">
-   <g id="legBack"><rect x="-4.5" y="0" width="9" height="25" rx="4" fill="#8A5A33"/>
-    <g id="shinBack"><rect x="-4.5" y="22" width="9" height="22" rx="4" fill="#8A5A33"/><path class="shoe" d="M-5.5 42 h13 q4 0 4 4 v2 h-17 z" fill="#4A2F1C"/><rect class="shoe" x="-5.5" y="47" width="17" height="3" rx="1.5" fill="#33200f"/></g></g>
-   <g id="legFront"><rect x="-4.5" y="0" width="9" height="25" rx="4" fill="#9A6A40"/>
-    <g id="shinFront"><rect x="-4.5" y="22" width="9" height="22" rx="4" fill="#9A6A40"/><path class="shoe" d="M-5.5 42 h13 q4 0 4 4 v2 h-17 z" fill="#5A3A22"/><rect class="shoe" x="-5.5" y="47" width="17" height="3" rx="1.5" fill="#33200f"/></g></g>
+   <g id="legBack"><rect x="-6" y="0" width="12" height="16" rx="6" fill="#8A5A33"/>
+    <g id="shinBack"><rect x="-6" y="9" width="12" height="16" rx="6" fill="#8A5A33"/><path class="shoe" d="M-6.5 22 h14 q4 0 4 4 v2 h-18 z" fill="#4A2F1C"/></g></g>
+   <g id="legFront"><rect x="-6" y="0" width="12" height="16" rx="6" fill="#9A6A40"/>
+    <g id="shinFront"><rect x="-6" y="9" width="12" height="16" rx="6" fill="#9A6A40"/><path class="shoe" d="M-6.5 22 h14 q4 0 4 4 v2 h-18 z" fill="#5A3A22"/></g></g>
    <g id="armBack"><rect x="-3.5" y="-2" width="7" height="30" rx="3.5" fill="#8A5A33"/><rect x="-3.5" y="-2" width="7" height="16" rx="3.5" fill="#0B5847"/><circle cx="0" cy="28" r="4" fill="#8A5A33"/></g>
    <g id="torso"><ellipse cx="28" cy="66" rx="22" ry="28" fill="#B57E4B"/><path d="M8 52 Q28 40 48 52 L52 90 Q28 96 5 90 Z" fill="#0F6E5A"/><path d="M36 46 L44 66 L50 52 Z" fill="#0B5847"/><path d="M20 90 Q28 93 50 90" stroke="#0B5847" stroke-width="2" fill="none" opacity=".5"/></g>
    <g id="tote"><path d="M0 0 L6 20" stroke="#FF8A1F" stroke-width="2.6" stroke-linecap="round" fill="none"/><g class="tote-sway"><rect x="1" y="18" width="11" height="14" rx="2.5" fill="#fff" stroke="#DCE6E1"/><rect x="3.5" y="22" width="6" height="2" rx="1" fill="#0F6E5A"/><rect x="3.5" y="26" width="4" height="1.6" rx=".8" fill="#B9C7C0"/></g></g>
@@ -49,7 +49,7 @@ export function createHero(el: HTMLElement) {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
 
   // pivots in the puppet's own 56 x 130 box
-  const HIP_Y = 80
+  const HIP_Y = 84
   legB.setAttribute('transform', `translate(26 ${HIP_Y})`)
   legF.setAttribute('transform', `translate(38 ${HIP_Y})`)
   armB.setAttribute('transform', 'translate(26 46)')
@@ -80,10 +80,10 @@ export function createHero(el: HTMLElement) {
     const phase = (heroWorldX / 70) * Math.PI * 2
     const A = amp
     // swing angles (deg, positive = clockwise = foot swings backward)
-    let aF = Math.sin(phase) * 22 * A
-    let aB = Math.sin(phase + Math.PI) * 22 * A
-    let bF = Math.max(0, -Math.cos(phase)) * 28 * A
-    let bB = Math.max(0, -Math.cos(phase + Math.PI)) * 28 * A
+    let aF = Math.sin(phase) * 34 * A
+    let aB = Math.sin(phase + Math.PI) * 34 * A
+    let bF = Math.max(0, -Math.cos(phase)) * 14 * A
+    let bB = Math.max(0, -Math.cos(phase + Math.PI)) * 14 * A
     let armFa = -Math.sin(phase) * 18 * A
     let armBa = Math.sin(phase) * 18 * A
     const toteA = Math.sin(phase + 0.8) * 8 * A

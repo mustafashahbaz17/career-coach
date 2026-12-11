@@ -37,7 +37,7 @@ body { margin: 0; font-family: var(--sans); color: #1f2430; background: #0e1433;
 #world { pointer-events: none; }
 #world a, #world button { pointer-events: auto; }
 #hero { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; }
-.hero-flip { position: absolute; left: -32px; top: -130px; width: 64px; height: 130px; transform-origin: 50% 100%; }
+.hero-flip { position: absolute; left: -32px; top: -114px; width: 64px; height: 114px; transform-origin: 50% 100%; }
 .puppet { display: block; overflow: visible; }
 
 .orb { position: absolute; left: 0; top: 0; width: 84px; height: 84px; margin: -42px 0 0 -42px; border-radius: 50%; will-change: transform; pointer-events: none; }
@@ -156,3 +156,17 @@ body { margin: 0; font-family: var(--sans); color: #1f2430; background: #0e1433;
 .greet #greet-text::after { content: '|'; margin-left: 1px; opacity: .5; animation: nudge 1s steps(2) infinite; }
 .greet.done #greet-text::after { content: none; }
 @media (min-width: 1024px) { .greet { font-size: 17px; max-width: 270px; } }
+
+/* Text sits straight on the scenery: no boxes. Editorial: left-aligned, a hairline above each item. */
+.note { position: absolute; width: 330px; color: var(--ink); font-size: 17px; line-height: 1.45; border-top: 1.5px solid currentColor; padding-top: 10px; transform-origin: 0 100%; text-shadow: 0 0 14px rgba(255, 255, 255, calc(.5 - var(--night, 0) * .5)), 0 0 14px rgba(14, 20, 51, calc(var(--night, 0) * .7)); }
+.note h3 { margin: 0 0 5px; font-family: var(--serif); font-size: 25px; line-height: 1.12; font-weight: 700; }
+.note h3.big { font-size: 32px; }
+.note p { margin: 0 0 8px; }
+.note.wide { width: 400px; }
+.note .btns { margin-top: 12px; }
+.prem { display: inline-block; margin-left: 6px; font: 700 12px var(--sans); color: color-mix(in srgb, #b24a00, #ffb36b calc(var(--night, 0) * 100%)); border-bottom: 2px solid #ff8c2f; vertical-align: 3px; }
+.sign-card { border-radius: 2px; padding: 8px 14px; box-shadow: none; }
+.sign-card h2 { font-size: 22px; }
+@media (max-width: 639px) { .note { width: 270px; font-size: 16px; } .note h3 { font-size: 22px; } .note.wide { width: 290px; } }
+.note .btn.line { color: var(--ink); background: transparent; box-shadow: inset 0 0 0 2px currentColor; }
+.note .btn:not(.line):not(.go) { color: var(--ink); }

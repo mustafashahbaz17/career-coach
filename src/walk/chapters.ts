@@ -42,7 +42,7 @@ export function createChapters(world: HTMLElement) {
   }
   const card = (html: string, x: number, bottomFromBase: number, g: Geometry, cls = '') => {
     const d = document.createElement('div')
-    d.className = `card ${cls}`
+    d.className = `note ${cls}`
     d.style.left = `${x}px`
     d.style.bottom = `${g.vhWorld - g.baseline + bottomFromBase}px`
     d.innerHTML = html
@@ -51,8 +51,7 @@ export function createChapters(world: HTMLElement) {
     reveals.push({ kind: 'card', el: d, x })
     return d
   }
-  const lab = (n: number, name: string) => `<span class="lab">${String(n).padStart(2, '0')} · ${name}</span>`
-  const pro = (t: 'Pro' | 'Premium') => `<span class="pro-pill">${t}</span>`
+    const pro = () => `<span class="prem">Premium</span>`
   const growProp = (html: string, x: number, w: number, h: number, g: Geometry, lift = 6, delay = 0) => {
     const el = prop(html, x, w, h, g, lift)
     el.classList.add('grow')
@@ -61,12 +60,12 @@ export function createChapters(world: HTMLElement) {
   }
 
   function sign(i: number, x: number, g: Geometry, heading: string) {
-    const c = CHAPTERS[i]
+    void CHAPTERS[i]
     const d = document.createElement('div')
     d.className = 'signpost'
     d.style.left = `${x}px`
     d.style.top = `${groundY(x, g.baseline) - 210}px`
-    d.innerHTML = `<div class="sign-card"><span class="lab">${String(i + 1).padStart(2, '0')} · ${c.label}</span><h2>${heading}</h2></div><div class="sign-post"></div>`
+    d.innerHTML = `<div class="sign-card"><h2>${heading}</h2></div><div class="sign-post"></div>`
     world.appendChild(d)
     reveals.push({ kind: 'card', el: d, x })
   }
@@ -98,8 +97,8 @@ export function createChapters(world: HTMLElement) {
     const letters = 'Career Coach'.split(' ').map((w) => `<span class="w">${[...w].map((ch) => `<span class="l" style="animation-delay:${(0.15 + li++ * 0.06).toFixed(2)}s">${ch}</span>`).join('')}</span>`).join(' ')
     hello.innerHTML = `<h1 aria-label="Career Coach"><span aria-hidden="true">${letters}</span></h1>
       <p class="role">See which programmes you qualify for, and when they close.</p>
-      <p class="pitch">A recruitment-season co-pilot for university students in Pakistan: eligibility checks, a deadline tracker, CV tailoring and interview practice.</p>
-      <p class="cta-row"><a class="btn go" href="/signup">Get started free</a><a class="btn" href="/">The classic home page</a></p>
+      <p class="pitch">Career Coach checks your CGPA, degree and graduation year against management trainee programmes, internships and scholarships, keeps the ones you save on a deadline board, and helps you tailor your CV and practise the interview.</p>
+      <p class="cta-row"><a class="btn go" href="/signup">Get started free</a><a class="btn" href="/walkthrough">See how it works</a></p>
       <p class="cue"><span aria-hidden="true">↓</span> Scroll to start the walk with Bara</p>`
     world.appendChild(hello)
     prop(GATE, 700, 460, 330, g)
@@ -107,45 +106,34 @@ export function createChapters(world: HTMLElement) {
     // ---- 02 Check: eligibility ----
     sign(1, 1330, g, 'What you qualify for')
     growProp(DESK, 1760, 300, 190, g)
-    const list = card(
-      `${lab(2, 'Eligibility matches')}<h3>Rules first, ranking second</h3>
-       <p>Programmes set a minimum CGPA, accepted degrees and a graduation year. Your details are checked against those rules before anything is ranked.</p>
-       <ul class="progs">
-         <li class="yes"><span class="ic">✓</span><span><b>Management Trainee Programme</b><small>You meet the CGPA, degree and graduation year.</small></span></li>
-         <li class="no"><span class="ic">✗</span><span><b>Finance Graduate Scheme</b><small>Needs a CGPA of 3.2, you have 3.1.</small></span></li>
-         <li class="no"><span class="ic">✗</span><span><b>Summer Internship</b><small>For students graduating in 2027 or 2028.</small></span></li>
-       </ul><p class="soft">Sample programmes with example rules. <a class="link" href="/signup">Sign up</a> to check real openings.</p>`,
-      2180,
-      230,
-      g,
-      'progcard',
-    )
-    reveals.push({ kind: 'lights', els: [...list.querySelectorAll('.progs li')], x: 2200 })
+    card(`<h3>Eligibility matches</h3>
+       <p>Programmes set rules: a minimum CGPA, accepted degrees, a graduation year. Your details are checked against them before anything is ranked, so a 2.9 CGPA won’t be shown a programme that asks for 3.0.</p>
+       <p>Each match says why you qualify and what you’re missing.</p>`, 2180, 215, g)
 
     // ---- 03 Plan: career tracks + tracker ----
     sign(2, 3030, g, 'Plan your applications')
     growProp(PODIUM, 3420, 250, 190, g)
-    card(`${lab(3, 'Career-track quiz')}<h3>Your top three tracks</h3><p>A few questions about what you enjoy. You get your three best-fitting career tracks, each with a reason.</p>`, 3560, 205, g, '')
+    card(`<h3>Take the interest quiz</h3><p>A few questions about what you enjoy. You get your top three career tracks, each with a reason.</p>`, 3560, 205, g)
     growProp(BOARD, 3950, 360, 250, g)
-    card(`${lab(3, 'Application tracker')}<h3>Six columns, one deadline clock</h3><p>From Saved to Withdrawn. Each card counts the days to its deadline in Pakistan time, and a card still in Saved turns red as the date nears.</p>`, 4180, 275, g, '')
+    card(`<h3>Application tracker</h3><p>Six columns, from Saved to Withdrawn. Each card counts the days to its deadline in Pakistan time, and a card still in Saved turns red three days out. We email you 3 days and 1 day before each deadline.</p>`, 4180, 275, g)
 
     // ---- 04 Tailor: CV ----
     sign(3, 4850, g, 'Tailor your CV')
     const cv = growProp(CV, 5300, 300, 300, g)
     reveals.push({ kind: 'lights', els: [...cv.querySelectorAll('.hi')], x: 5300 })
-    card(`${lab(4, 'CV tailoring')}<h3>Reworded for each role</h3><p>Upload your CV once. Your browser reads the PDF and we keep the text, not the file. Pick a role from your tracker, paste the job ad, and get rewordings line by line.</p>`, 5560, 280, g, '')
-    card(`${lab(4, 'You stay in charge')}<h3>Suggestions wait for you</h3><p>A suggestion sits next to your original line until you accept, edit or reject it.</p>`, 5930, 215, g, 'small-wide')
+    card(`<h3>CV tailoring</h3><p>Upload your CV once. Your browser reads the PDF, and we keep the text, not the file. Pick a role from your tracker, paste the job ad, and you get rewordings line by line, each with a reason.</p>`, 5560, 280, g)
+    card(`<h3>Suggestions wait for you</h3><p>A suggestion sits next to your original line until you accept, edit or reject it.</p>`, 5930, 215, g)
 
     // ---- 05 Practise ----
     sign(4, 6630, g, 'Practise and prepare')
     growProp(STAGE, 6980, 260, 220, g)
-    card(`${lab(5, 'Voice interview practice')}${pro('Pro')}<h3>Timed rounds, read aloud</h3><p>Pick a company round (Unilever, Reckitt, P&amp;G, Nestlé or BAT), a consulting case or any role. Bara reads each question aloud, then you answer against the clock.</p>`, 7120, 250, g, '')
+    card(`<h3>Voice interview practice ${pro()}</h3><p>Pick a company round (Unilever, Reckitt, P&amp;G, Nestlé or BAT), a consulting case or any role. Coach Bara reads each question aloud and you answer out loud. Three AI raters score each answer, and the feedback quotes your own words.</p>`, 7120, 250, g)
     growProp(BUBBLES, 7480, 220, 170, g)
-    card(`${lab(5, 'Coach chat')}<h3>Ask before you apply</h3><p>How to prepare for an assessment centre, how to explain a low CGPA, which card to work on first. The coach reads your profile and tracker first.</p>`, 7580, 215, g, '')
+    card(`<h3>Coach chat</h3><p>Ask how to prepare for an assessment centre, how to explain a low CGPA, or which tracker card to work on first.</p>`, 7580, 215, g)
     growProp(LETTER, 7900, 220, 150, g)
-    card(`${lab(5, 'Negotiation drafts')}${pro('Premium')}<h3>An email to HR, ready to edit</h3><p>Enter the role, the offer in PKR and what you would like. Get an email in a warm or direct tone and talking points for a call.</p>`, 8010, 170, g, '')
+    card(`<h3>Negotiation email drafts ${pro()}</h3><p>Enter the role, the offer in PKR and what you’d like instead. You get an email to HR in a warm or direct tone, and talking points for a phone call.</p>`, 8010, 170, g)
     growProp(BENCH, 8250, 230, 190, g)
-    card(`${lab(5, 'Vent space')}<h3>For a hard week</h3><p>A private chat for rejections and pressure from home. Bara is an AI, not a counsellor. Rescue 1122 and the Taskeen helpline (0316-8275336) are always one tap away.</p>`, 8330, 200, g, '')
+    card(`<h3>Vent space</h3><p>A private chat for rejections, a week of five deadlines, or pressure from home. Coach Bara is an AI, not a counsellor. Rescue 1122 and the Taskeen helpline (0316-8275336) stay on the page.</p>`, 8330, 200, g)
 
     // ---- 06 Start ----
     sign(5, 8700, g, 'Your turn')
@@ -153,14 +141,13 @@ export function createChapters(world: HTMLElement) {
     door.classList.add('door-prop')
     reveals.push({ kind: 'door', el: door.querySelector<HTMLElement>('.leaf') ?? door, x: 9560 })
     card(
-      `${lab(6, 'Start')}<h3 class="big">Check what you qualify for. Free.</h3>
-       <p>No card needed. Pro and Premium add voice interviews, negotiation drafts and more checks. Prices are early estimates we are testing with students.</p>
-       <p class="btns"><a class="btn go" href="/signup">Get started free</a><a class="btn line" href="/pricing">See plans</a><a class="btn line" href="/signin">Sign in</a></p>
-       <p class="soft"><a class="link" href="/walkthrough">Watch the walkthrough</a></p>`,
+      `<h3 class="big">Create a free account</h3>
+       <p>Free covers your profile, career tracks, your top 7 matches, a tracker for 10 applications and 2 CV reviews a month. Prices are early estimates we’re testing with students. No card needed.</p>
+       <p class="btns"><a class="btn go" href="/signup">Get started free</a><a class="btn line" href="/pricing">See plans</a><a class="btn line" href="/signin">Sign in</a></p>`,
       phone ? 9380 : 9040,
       230,
       g,
-      'night wide',
+      'wide',
     )
   }
 
