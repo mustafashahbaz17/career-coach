@@ -88,36 +88,43 @@ export function createSky(stage: HTMLElement) {
   function buildStars() {
     w = window.innerWidth; h = window.innerHeight
     const r = rng(7)
-    let s = ''
-    for (let i = 0; i < 110; i++) {
-      const x = r() * w, y = r() * h * 0.62, rr = 0.6 + r() * 1.5
-      s += `<circle class="tw" style="animation-delay:${(r() * 4).toFixed(2)}s" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rr.toFixed(2)}" fill="#fff"/>`
+    // three sheets of stars; each sheet twinkles as a whole (cheap) with its own timing
+    let html = ''
+    for (let k = 0; k < 3; k++) {
+      let s = ''
+      for (let i = 0; i < 38; i++) {
+        const x = r() * w, y = r() * h * 0.62, rr = 0.6 + r() * 1.5
+        s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rr.toFixed(2)}" fill="#fff"/>`
+      }
+      html += `<div class="star-sheet" style="animation-delay:${-k * 1.2}s"><svg xmlns="${NS}" width="${w}" height="${h}" aria-hidden="true">${s}</svg></div>`
     }
-    starsEl.innerHTML = `<svg xmlns="${NS}" width="${w}" height="${h}" aria-hidden="true">${s}</svg>`
+    starsEl.innerHTML = html
   }
   buildStars()
 
   function update(p: number, force = false) {
-    if (!force && Math.abs(p - last) < 0.0004) return
-    last = p
-    const c = colours(p)
-    for (const [k, v] of Object.entries(c)) if (k.startsWith('--')) stage.style.setProperty(k, v as string)
-    stage.style.setProperty('--night', c.night.toFixed(3))
-    const stars = smooth(0.75, 0.9, p)
-    starsEl.style.opacity = stars.toFixed(3)
-    // sun: an arc from the left to the right; it sets behind the hills at p ~ 0.78
+    // colours: changing them repaints the big hill layers, so apply them in small fixed steps instead of every frame
+    // (a fixed grid, so the same position always gives the same colours whichever way you got there)
+    const q = clamp(Math.round(p / 0.004) * 0.004, 0, 1)
+    if (force || q !== last) {
+      last = q
+      const c = colours(q)
+      for (const [k, v] of Object.entries(c)) if (k.startsWith('--')) stage.style.setProperty(k, v as string)
+      stage.style.setProperty('--night', c.night.toFixed(3))
+      starsEl.style.opacity = smooth(0.75, 0.9, q).toFixed(3)
+      shoot.classList.toggle('on', q > 0.9)
+    }
+    // sun and moon move smoothly (transform only, so they are cheap)
     const hz = h * 0.5
     const t = clamp(p / 0.78, 0, 1)
     const sx = w * (0.1 + 0.8 * t)
     const sy = hz + 70 - (hz - 30) * Math.sin(Math.PI * t) * 0.95
     sun.style.transform = `translate3d(${sx.toFixed(1)}px,${sy.toFixed(1)}px,0)`
     sun.style.opacity = p < 0.8 ? '1' : '0'
-    // moon rises from p ~ 0.82
     const m = clamp((p - 0.82) / 0.18, 0, 1)
     const mx = w * (0.78 - 0.2 * m), my = hz + 80 - (hz - 20) * smooth(0, 1, m) * 0.85
     moon.style.transform = `translate3d(${mx.toFixed(1)}px,${my.toFixed(1)}px,0)`
     moon.style.opacity = m > 0 ? '1' : '0'
-    shoot.classList.toggle('on', p > 0.9)
   }
 
   return { update, rebuild: () => { buildStars(); update(last < 0 ? 0 : last, true) } }

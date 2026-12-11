@@ -17,9 +17,9 @@ const ART = `
  <g id="bob">
   <g id="breathe">
    <g id="legBack"><rect x="-4.5" y="0" width="9" height="25" rx="4" fill="#33507C"/>
-    <g id="shinBack"><rect x="-4.5" y="22" width="9" height="22" rx="4" fill="#33507C"/><path class="shoe" d="M-5.5 42 h13 q4 0 4 4 v2 h-17 z" fill="#F7F7F2"/><rect x="-5.5" y="47" width="17" height="3" rx="1.5" fill="#CFD3DB"/></g></g>
+    <g id="shinBack"><rect x="-4.5" y="22" width="9" height="22" rx="4" fill="#33507C"/><path class="shoe" d="M-5.5 42 h13 q4 0 4 4 v2 h-17 z" fill="#F7F7F2"/><rect class="shoe" x="-5.5" y="47" width="17" height="3" rx="1.5" fill="#CFD3DB"/></g></g>
    <g id="legFront"><rect x="-4.5" y="0" width="9" height="25" rx="4" fill="#3D5A8C"/>
-    <g id="shinFront"><rect x="-4.5" y="22" width="9" height="22" rx="4" fill="#3D5A8C"/><path class="shoe" d="M-5.5 42 h13 q4 0 4 4 v2 h-17 z" fill="#FFFFFF"/><rect x="-5.5" y="47" width="17" height="3" rx="1.5" fill="#CFD3DB"/></g></g>
+    <g id="shinFront"><rect x="-4.5" y="22" width="9" height="22" rx="4" fill="#3D5A8C"/><path class="shoe" d="M-5.5 42 h13 q4 0 4 4 v2 h-17 z" fill="#FFFFFF"/><rect class="shoe" x="-5.5" y="47" width="17" height="3" rx="1.5" fill="#CFD3DB"/></g></g>
    <g id="armBack"><rect x="-3.5" y="-2" width="7" height="30" rx="3.5" fill="#CF9C78"/><rect x="-3.5" y="-2" width="7" height="15" rx="3.5" fill="#C98F1E"/><circle cx="0" cy="28" r="4" fill="#CF9C78"/></g>
    <g id="torso"><path d="M17 40 Q28 35 39 40 L43 86 Q28 91 13 86 Z" fill="#E2A72E"/><path d="M13.6 82 Q28 87 42.4 82 L43 86 Q28 91 13 86Z" fill="#F0C45A"/><rect x="26" y="38" width="3" height="40" fill="#C98F1E" opacity=".35"/></g>
    <g id="tote"><path d="M-1 0 L10 26" stroke="#B88B54" stroke-width="2.2" stroke-linecap="round" fill="none"/>
@@ -66,9 +66,9 @@ export function createHero(el: HTMLElement) {
     const moving = f.dy !== 0
     if (moving) { lastMove = f.now; dir = f.dy > 0 ? 1 : -1 }
     const sit = smooth(0.97, 1, f.p)
-    const walking = !reduced.matches && sit < 0.5 && f.now - lastMove < 110
+    const walking = !reduced.matches && sit < 0.5 && f.now - lastMove < 90
     const target = walking ? 1 : 0
-    amp += (target - amp) * (1 - Math.exp(-f.dt * 14))
+    amp += (target - amp) * (1 - Math.exp(-f.dt * 26))
     if (Math.abs(amp - target) < 0.002) amp = target
     ampOut = amp
     face += (dir - face) * (1 - Math.exp(-f.dt / 0.04))

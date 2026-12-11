@@ -52,13 +52,12 @@ const dots = CHAPTERS.map((c, i) => {
   return b
 })
 
-type Layer = { el: HTMLElement; speed: number }
+type Layer = { el: HTMLElement; speed: number; top: number } // top = world px the layer's own box starts below the stage top (so each layer is only as tall as its artwork)
 const layers: Layer[] = [...document.querySelectorAll<HTMLElement>('.layer[data-speed]')]
   .filter((el) => el.id !== 'world')
-  .map((el) => ({ el, speed: parseFloat(el.dataset.speed!) }))
+  .map((el) => ({ el, speed: parseFloat(el.dataset.speed!), top: 0 }))
 
 let g: Geometry = measure()
-const svg = (w: number, h: number, inner: string) => `<svg xmlns="${NS}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true" focusable="false">${inner}</svg>`
 
 function hillPath(width: number, height: number, top: number, amp: number, wave: number, seed: number) {
   const pts: string[] = []
@@ -78,17 +77,17 @@ function trees(width: number, top: number, amp: number, wave: number, seed: numb
   return out
 }
 
+// Clouds and birds are HTML boxes (not SVG shapes) so their drifting runs on the compositor and never repaints the layer.
 function cloudsArt(width: number, H: number) {
   const r = rng(5)
   let out = ''
   for (let x = 120; x < width - 120; x += 380 + r() * 380) {
     const y = H * (0.1 + r() * 0.24), s = 0.8 + r() * 0.9
-    out += `<g class="cloud" transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) scale(${s.toFixed(2)})"><g class="drift" style="animation-duration:${(60 + r() * 50).toFixed(0)}s;animation-delay:${(-r() * 60).toFixed(0)}s"><ellipse cx="0" cy="0" rx="70" ry="22" fill="var(--cloud)"/><ellipse cx="-34" cy="-10" rx="34" ry="24" fill="var(--cloud)"/><ellipse cx="14" cy="-20" rx="40" ry="28" fill="var(--cloud)"/><ellipse cx="46" cy="-4" rx="30" ry="18" fill="var(--cloud)"/></g></g>`
+    out += `<div class="cloud-d" style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px;--s:${s.toFixed(2)};animation-duration:${(60 + r() * 50).toFixed(0)}s;animation-delay:${(-r() * 60).toFixed(0)}s"><svg xmlns="${NS}" width="180" height="80" viewBox="-90 -40 180 80" aria-hidden="true"><ellipse cx="0" cy="0" rx="70" ry="22" fill="var(--cloud)"/><ellipse cx="-34" cy="-10" rx="34" ry="24" fill="var(--cloud)"/><ellipse cx="14" cy="-20" rx="40" ry="28" fill="var(--cloud)"/><ellipse cx="46" cy="-4" rx="30" ry="18" fill="var(--cloud)"/></svg></div>`
   }
-  // a few birds that flap across in the daytime
   for (let i = 0; i < 5; i++) {
     const bx = 400 + i * 900 + r() * 300, by = H * (0.22 + r() * 0.18)
-    out += `<g class="bird" style="--d:${(i * 1.3).toFixed(1)}s" transform="translate(${bx.toFixed(0)} ${by.toFixed(0)})"><path d="M-9 0 Q-4.5 -7 0 0 Q4.5 -7 9 0" stroke="#2c2f3a" stroke-width="2" fill="none" stroke-linecap="round"/></g>`
+    out += `<div class="bird-d" style="left:${bx.toFixed(0)}px;top:${by.toFixed(0)}px;--d:${(i * 1.3).toFixed(1)}s"><div class="flap"><svg xmlns="${NS}" width="22" height="12" viewBox="-11 -8 22 12" aria-hidden="true"><path d="M-9 0 Q-4.5 -7 0 0 Q4.5 -7 9 0" stroke="#2c2f3a" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div></div>`
   }
   return out
 }
@@ -108,12 +107,17 @@ function build() {
   for (const L of layers) {
     const id = L.el.dataset.layer
     const w = widthOf(L.speed)
+    // crop each layer to the part of the stage its artwork occupies
+    const T = id === 'far' ? H * 0.36 : id === 'mid' ? H * 0.46 : id === 'near' ? H * 0.58 : id === 'grass' ? H - 110 : 0
+    const hh = id === 'clouds' ? H * 0.5 : H - T
+    L.top = T
     L.el.style.width = `${w}px`
-    L.el.style.height = `${H}px`
-    if (id === 'far') L.el.innerHTML = svg(w, H, `<path d="${hillPath(w, H, H * 0.5, 50, 420, 1)}" fill="var(--far)"/>`)
-    if (id === 'clouds') L.el.innerHTML = svg(w, H, cloudsArt(w, H))
-    if (id === 'mid') L.el.innerHTML = svg(w, H, `<path d="${hillPath(w, H, H * 0.62, 38, 300, 3)}" fill="var(--mid)"/>${trees(w, H * 0.62, 38, 300, 3, 150)}`)
-    if (id === 'near') L.el.innerHTML = svg(w, H, `<path d="${hillPath(w, H, H * 0.72, 26, 240, 5)}" fill="var(--near)"/>`)
+    L.el.style.height = `${hh}px`
+    const crop = (inner: string) => `<svg xmlns="${NS}" width="${w}" height="${hh}" viewBox="0 ${T} ${w} ${hh}" aria-hidden="true" focusable="false">${inner}</svg>`
+    if (id === 'far') L.el.innerHTML = crop(`<path d="${hillPath(w, H, H * 0.5, 50, 420, 1)}" fill="var(--far)"/>`)
+    if (id === 'clouds') L.el.innerHTML = cloudsArt(w, H)
+    if (id === 'mid') L.el.innerHTML = crop(`<path d="${hillPath(w, H, H * 0.62, 38, 300, 3)}" fill="var(--mid)"/>${trees(w, H * 0.62, 38, 300, 3, 150)}`)
+    if (id === 'near') L.el.innerHTML = crop(`<path d="${hillPath(w, H, H * 0.72, 26, 240, 5)}" fill="var(--near)"/>`)
     if (id === 'grass') {
       const r = rng(11)
       let tufts = ''
@@ -122,7 +126,7 @@ function build() {
         tufts += `<path d="M${x},${H} q4,${-hh} 9,0 q4,${-hh * 0.7} 9,0 q5,${-hh * 0.9} 9,0z" fill="var(--grass)"/>`
         if (r() > 0.7) tufts += `<circle cx="${x + 20}" cy="${H - hh - 4}" r="4" fill="#FFE08A"/>`
       }
-      L.el.innerHTML = svg(w, H, tufts)
+      L.el.innerHTML = crop(tufts)
     }
   }
 
@@ -130,6 +134,7 @@ function build() {
   world.style.height = `${H}px`
   chapters.build(g)
   sky.rebuild()
+  measurePills()
   scroll.remeasure()
   update(lastP, 0, true)
 }
@@ -137,6 +142,8 @@ function build() {
 // ---- per-frame update --------------------------------------------------------------------------
 let lastP = 0
 let lastChapter = -1
+let pillBox: { x: number; w: number }[] = []
+const measurePills = () => { pillBox = pills.map((b) => ({ x: b.offsetLeft, w: b.offsetWidth })) }
 let frameInfo = { dy: 0, now: performance.now(), dt: 0.016 }
 
 function update(p: number, _dt: number, force = false) {
@@ -145,7 +152,7 @@ function update(p: number, _dt: number, force = false) {
   const dist = p * g.maxDist
   const heroWorldX = dist + g.heroScreenX / s
 
-  for (const L of layers) L.el.style.transform = `translate3d(${(-dist * L.speed * s).toFixed(2)}px,0,0) scale(${s})`
+  for (const L of layers) L.el.style.transform = `translate3d(${(-dist * L.speed * s).toFixed(2)}px,${(L.top * s).toFixed(1)}px,0) scale(${s})`
   world.style.transform = `translate3d(${(-dist * s).toFixed(2)}px,0,0) scale(${s})`
 
   const h = heroCtl.update({ p, scrollY: 0, ...frameInfo }, heroWorldX, g)
@@ -164,17 +171,25 @@ function update(p: number, _dt: number, force = false) {
     if (lastChapter >= 0) live.textContent = `Chapter ${ci + 1} of ${CHAPTERS.length}: ${c.label}`
     lastChapter = ci
     stage.dataset.chapter = c.id
+    measurePills()
   }
-  const pill = pills[ci]
-  if (pill.offsetWidth) {
-    navLine.style.width = `${pill.offsetWidth}px`
-    navLine.style.transform = `translate3d(${pill.offsetLeft}px,0,0) scaleX(${inCh.toFixed(3)})`
+  // pill sizes are measured once (in build), never inside the frame loop: reading them here would force a layout every frame
+  const m = pillBox[ci]
+  if (m && m.w) {
+    navLine.style.width = `${m.w}px`
+    navLine.style.transform = `translate3d(${m.x}px,0,0) scaleX(${inCh.toFixed(3)})`
   }
   if (heroCtl.busy()) scroll.wake()
 }
 
 // ---- wiring ------------------------------------------------------------------------------------
-scroll.on((f) => { frameInfo = { dy: f.dy, now: f.now, dt: f.dt }; update(f.p, f.dt) })
+let cost = { n: 0, ms: 0 } // time spent in our own per-frame work, for the speed check
+scroll.on((f) => {
+  const t0 = performance.now()
+  frameInfo = { dy: f.dy, now: f.now, dt: f.dt }
+  update(f.p, f.dt)
+  cost.n++; cost.ms += performance.now() - t0
+})
 
 function goTo(i: number) {
   const c = CHAPTERS[i]
@@ -195,4 +210,4 @@ void groundY
 build()
 
 // test hook (read-only numbers for the checks in scripts/checks.mjs)
-;(window as unknown as { __walk: unknown }).__walk = { amp: () => heroCtl.amp(), geom: () => g }
+;(window as unknown as { __walk: unknown }).__walk = { amp: () => heroCtl.amp(), geom: () => g, cost: () => { const c = cost; cost = { n: 0, ms: 0 }; return c } }

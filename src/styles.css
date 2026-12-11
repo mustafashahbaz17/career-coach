@@ -31,11 +31,11 @@ body { margin: 0; font-family: var(--sans); color: #1f2430; background: #0e1433;
 #walk { --screens: 10; position: relative; height: calc(var(--screens) * 100svh); }
 .stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: linear-gradient(var(--sky-top), var(--sky-bottom)); }
 .fixed-layer { position: absolute; inset: 0; pointer-events: none; }
-.layer { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; pointer-events: none; }
+.layer { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; }
 .layer svg { display: block; overflow: visible; }
 #world { pointer-events: none; }
 #world a, #world button { pointer-events: auto; }
-#hero { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; pointer-events: none; }
+#hero { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; }
 .hero-flip { position: absolute; left: -28px; top: -130px; width: 56px; height: 130px; transform-origin: 50% 100%; }
 .puppet { display: block; overflow: visible; }
 

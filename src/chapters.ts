@@ -17,8 +17,19 @@ type Reveal =
   | { kind: 'lights'; els: SVGElement[]; x: number }
   | { kind: 'fade'; el: HTMLElement; x: number }
 
+type WithLast = { last?: number; side?: number }
+// only touch the DOM when a value actually changed
+const written = new WeakMap<HTMLElement, Record<string, string>>()
+function put(el: HTMLElement, prop: 'transform' | 'opacity' | 'visibility', v: string) {
+  let m = written.get(el)
+  if (!m) written.set(el, (m = {}))
+  if (m[prop] === v) return
+  m[prop] = v
+  el.style[prop] = v
+}
+
 export function createChapters(world: HTMLElement) {
-  let reveals: Reveal[] = []
+  let reveals: (Reveal & WithLast)[] = []
   let cards: { el: HTMLElement; x: number; ch: string }[] = []
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
 
@@ -117,9 +128,9 @@ export function createChapters(world: HTMLElement) {
       const kite = prop(
         `<svg xmlns="${NS}" viewBox="0 0 ${W} ${Hh}" width="${W}" height="${Hh}" aria-hidden="true" focusable="false">
           <path d="M20 ${Hh - 4} Q${kx - 10} ${Hh - L / 2} ${kx} ${ky + 34}" stroke="#5b4a3a" stroke-width="1.6" fill="none"/>
-          <g class="kite-sway" style="transform-origin:${kx}px ${ky + 30}px"><path d="M${kx} ${ky - 32} L${kx + 26} ${ky + 4} L${kx} ${ky + 34} L${kx - 26} ${ky + 4}Z" fill="${kiteColors[i % kiteColors.length]}"/>
+          <g><path d="M${kx} ${ky - 32} L${kx + 26} ${ky + 4} L${kx} ${ky + 34} L${kx - 26} ${ky + 4}Z" fill="${kiteColors[i % kiteColors.length]}"/>
             <path d="M${kx} ${ky - 32} L${kx} ${ky + 34} M${kx - 26} ${ky + 4} H${kx + 26}" stroke="rgba(255,255,255,.55)" stroke-width="1.4"/>
-            <path class="kite-tail" d="M${kx} ${ky + 34} q-10 10 0 20 q10 10 0 20 q-10 10 0 20" stroke="${kiteColors[i % kiteColors.length]}" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>
+            <path d="M${kx} ${ky + 34} q-10 10 0 20 q10 10 0 20 q-10 10 0 20" stroke="${kiteColors[i % kiteColors.length]}" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>
           <rect x="16" y="${Hh - 12}" width="8" height="14" rx="2" fill="#6b4a32"/></svg>`,
         x,
         W,
@@ -128,6 +139,7 @@ export function createChapters(world: HTMLElement) {
         6,
       )
       kite.classList.add('kite')
+      kite.innerHTML = `<div class="sway" style="animation-delay:${-i * 0.9}s">${kite.innerHTML}</div>`
       kite.style.transformOrigin = '20px 100%'
       reveals.push({ kind: 'kite', el: kite, x })
       const dots = Array.from({ length: 5 }, (_, k) => `<i class="${k < s.level ? 'on' : ''}"></i>`).join('')
@@ -220,7 +232,7 @@ export function createChapters(world: HTMLElement) {
     let bulbs = ''
     for (let i = 0; i <= 14; i++) {
       const t = i / 14, x = 20 + t * 960, y = 30 + Math.sin(t * Math.PI) * 54 + Math.sin(t * Math.PI * 4) * 6
-      bulbs += `<circle class="bulb" style="animation-delay:${(i * 0.37) % 2}s" cx="${x.toFixed(1)}" cy="${(y + 7).toFixed(1)}" r="5" fill="${['#FFD36B', '#FF9B6B', '#FFE9A8'][i % 3]}"/>`
+      bulbs += `<circle cx="${x.toFixed(1)}" cy="${(y + 7).toFixed(1)}" r="5" fill="${['#FFD36B', '#FF9B6B', '#FFE9A8'][i % 3]}"/>`
     }
     lights.innerHTML = `<svg xmlns="${NS}" viewBox="0 0 1000 150" width="1000" height="150" aria-hidden="true" focusable="false"><path d="M20 24 Q500 130 980 24" stroke="#2b2f3a" stroke-width="2" fill="none"/>${bulbs}<rect x="14" y="20" width="8" height="130" fill="#4a3b36"/><rect x="978" y="20" width="8" height="130" fill="#4a3b36"/></svg>`
     world.appendChild(lights)
@@ -257,6 +269,10 @@ export function createChapters(world: HTMLElement) {
     const phone = g.vw < 640
     for (const r of reveals) {
       const t = clamp((heroX - r.x + 500) / 400, 0, 1)
+      // before / after its reveal window nothing changes, so apply that end state once and then leave the DOM alone
+      const side = heroX < r.x - 520 ? -1 : heroX > r.x + 60 ? 1 : 0
+      if (side !== 0 && r.side === side) continue
+      r.side = side
       const k = easeOutBack(t)
       if (reduced.matches) {
         const el = 'el' in r ? r.el : null
@@ -268,22 +284,22 @@ export function createChapters(world: HTMLElement) {
         case 'grow': {
           const d = r.delay ?? 0
           const tt = clamp((heroX - r.x + 500 - d * 400) / 400, 0, 1)
-          r.el.style.transform = `scaleY(${easeOutBack(tt).toFixed(3)})`
-          r.el.style.opacity = String(Math.min(1, tt * 5))
+          put(r.el, 'transform', `scaleY(${easeOutBack(tt).toFixed(3)})`)
+          put(r.el, 'opacity', String(Math.min(1, tt * 5)))
           break
         }
         case 'drop':
-          r.el.style.transform = `translate3d(0,${(-(1 - k) * r.from).toFixed(1)}px,0)`
-          r.el.style.opacity = String(Math.min(1, t * 4))
+          put(r.el, 'transform', `translate3d(0,${(-(1 - k) * r.from).toFixed(1)}px,0)`)
+          put(r.el, 'opacity', String(Math.min(1, t * 4)))
           break
         case 'kite':
-          r.el.style.transform = `scale(${Math.max(0, k).toFixed(3)})`
-          r.el.style.opacity = String(Math.min(1, t * 4))
+          put(r.el, 'transform', `scale(${Math.max(0, k).toFixed(3)})`)
+          put(r.el, 'opacity', String(Math.min(1, t * 4)))
           break
         case 'swing': {
           const a = (1 - t) * 38 * Math.cos(t * 16) + Math.sin(t * 5) * 0
-          r.el.style.transform = `rotate(${a.toFixed(2)}deg)`
-          r.el.style.opacity = String(Math.min(1, 0.3 + t * 2))
+          put(r.el, 'transform', `rotate(${a.toFixed(2)}deg)`)
+          put(r.el, 'opacity', String(Math.min(1, 0.3 + t * 2)))
           break
         }
         case 'lights': {
@@ -292,13 +308,13 @@ export function createChapters(world: HTMLElement) {
           break
         }
         case 'fade':
-          r.el.style.opacity = String(t)
+          put(r.el, 'opacity', String(t))
           break
         case 'card': {
           const ahead = r.x - heroX
           const near = clamp((340 - ahead) / 80, 0, 1)
-          r.el.style.transform = `translate3d(0,${((1 - k) * 22).toFixed(1)}px,0) scale(${(0.9 + 0.1 * Math.min(k, 1.05)).toFixed(3)})`
-          r.el.style.opacity = String(0.5 + 0.5 * near)
+          put(r.el, 'transform', `translate3d(0,${((1 - k) * 22).toFixed(1)}px,0) scale(${(0.9 + 0.1 * Math.min(k, 1.05)).toFixed(3)})`)
+          put(r.el, 'opacity', String(0.5 + 0.5 * near))
           break
         }
       }
@@ -314,8 +330,8 @@ export function createChapters(world: HTMLElement) {
       let o = 0.5 + 0.5 * clamp((340 - ahead) / 80, 0, 1)
       if (!hanging && !reduced.matches) o = 0.5 + 0.5 * clamp((340 - ahead) / 80, 0, 1)
       if (phone) o = nearest && nearest.el === c.el ? 1 : 0
-      if (hanging || phone) c.el.style.opacity = String(o)
-      c.el.style.visibility = o === 0 ? 'hidden' : 'visible'
+      if (hanging || phone) put(c.el, 'opacity', String(o))
+      put(c.el, 'visibility', o === 0 ? 'hidden' : 'visible')
     }
   }
 
@@ -330,7 +346,7 @@ const HOUSE = `<svg xmlns="${NS}" viewBox="0 0 560 300" width="560" height="300"
  <rect x="118" y="188" width="62" height="112" rx="4" fill="#7A4E3A"/><circle cx="168" cy="246" r="3.4" fill="#E8C66A"/>
  <g fill="#D6336C"><circle cx="300" cy="210" r="20"/><circle cx="330" cy="204" r="24"/><circle cx="366" cy="212" r="19"/><circle cx="270" cy="150" r="16"/><circle cx="286" cy="176" r="19"/><circle cx="288" cy="122" r="14"/><circle cx="410" cy="212" r="21"/><circle cx="450" cy="208" r="25"/><circle cx="500" cy="212" r="20"/></g>
  <g fill="#EC5C97"><circle cx="318" cy="196" r="14"/><circle cx="352" cy="198" r="13"/><circle cx="434" cy="200" r="14"/><circle cx="478" cy="202" r="12"/><circle cx="282" cy="160" r="10"/></g><g fill="#4C8A55"><circle cx="312" cy="222" r="9"/><circle cx="396" cy="224" r="10"/><circle cx="470" cy="224" r="9"/></g>
- <g class="cat"><ellipse cx="404" cy="190" rx="22" ry="17" fill="#E08A3C"/><circle cx="420" cy="166" r="13" fill="#E08A3C"/><path d="M410 156 l3 -12 l8 8z M426 152 l8 -8 l2 13z" fill="#E08A3C"/><circle cx="416" cy="166" r="1.8" fill="#2a2230"/><circle cx="425" cy="166" r="1.8" fill="#2a2230"/><path class="tail" d="M384 194 q-24 4 -22 -18" stroke="#E08A3C" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M395 176 q4 6 0 12 M404 175 q4 6 0 12" stroke="#B96A22" stroke-width="2" fill="none"/></g>
+ <g><ellipse cx="404" cy="190" rx="22" ry="17" fill="#E08A3C"/><circle cx="420" cy="166" r="13" fill="#E08A3C"/><path d="M410 156 l3 -12 l8 8z M426 152 l8 -8 l2 13z" fill="#E08A3C"/><circle cx="416" cy="166" r="1.8" fill="#2a2230"/><circle cx="425" cy="166" r="1.8" fill="#2a2230"/><path d="M384 194 q-24 4 -22 -18" stroke="#E08A3C" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M395 176 q4 6 0 12 M404 175 q4 6 0 12" stroke="#B96A22" stroke-width="2" fill="none"/></g>
 </svg>`
 
 const UNI = (() => {
@@ -347,4 +363,4 @@ const UNI = (() => {
 })()
 
 const TELESCOPE = `<svg xmlns="${NS}" viewBox="0 0 150 190" width="150" height="190" aria-hidden="true" focusable="false"><path d="M75 100 L30 188 M75 100 L120 188 M75 100 V188" stroke="#4a3b36" stroke-width="5" stroke-linecap="round"/><g transform="rotate(-32 75 96)"><rect x="12" y="80" width="116" height="26" rx="6" fill="#2F8F83"/><rect x="2" y="84" width="16" height="18" rx="4" fill="#1d6a60"/><rect x="108" y="76" width="26" height="34" rx="5" fill="#E8C66A"/></g><circle cx="75" cy="100" r="7" fill="#E8C66A"/></svg>`
-const FLASK = `<svg xmlns="${NS}" viewBox="0 0 80 110" width="80" height="110" aria-hidden="true" focusable="false"><g class="steam"><path d="M30 20 q-8 -10 0 -18 M42 22 q-8 -10 0 -20" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".7"/></g><rect x="14" y="30" width="36" height="76" rx="9" fill="#C94B3A"/><rect x="14" y="52" width="36" height="8" fill="#F4E4C8"/><rect x="18" y="22" width="28" height="12" rx="4" fill="#4a3b36"/><rect x="50" y="60" width="16" height="30" rx="7" fill="none" stroke="#4a3b36" stroke-width="5"/><rect x="58" y="92" width="18" height="16" rx="3" fill="#F4E4C8"/></svg>`
+const FLASK = `<svg xmlns="${NS}" viewBox="0 0 80 110" width="80" height="110" aria-hidden="true" focusable="false"><g><path d="M30 20 q-8 -10 0 -18 M42 22 q-8 -10 0 -20" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".7"/></g><rect x="14" y="30" width="36" height="76" rx="9" fill="#C94B3A"/><rect x="14" y="52" width="36" height="8" fill="#F4E4C8"/><rect x="18" y="22" width="28" height="12" rx="4" fill="#4a3b36"/><rect x="50" y="60" width="16" height="30" rx="7" fill="none" stroke="#4a3b36" stroke-width="5"/><rect x="58" y="92" width="18" height="16" rx="3" fill="#F4E4C8"/></svg>`
