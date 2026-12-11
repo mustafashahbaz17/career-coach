@@ -60,6 +60,7 @@ export default function App() {
       <Route element={<PublicLayout />}>
         {/* Public */}
         <Route path="/" element={<Landing />} />
+        <Route path="/classic" element={<Landing />} />
         <Route path="/pricing" element={<Pricing />} />
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/walkthrough" element={<Walkthrough />} />
