@@ -8,23 +8,30 @@
     <meta name="description" content="A walk through Eliza Fatima's education, skills, work and projects." />
   </head>
   <body>
+    <a class="skip-link" href="#footer">Skip the walk</a>
     <header class="bar">
       <span class="name-pill" id="bar-name"></span>
-      <nav class="chapters" id="chapters" aria-label="Chapters"><span class="nav-line" id="nav-line" aria-hidden="true"></span></nav>
+      <nav class="chapters" id="chapters" aria-label="Chapters"><span class="nav-line" id="nav-line" aria-hidden="true"></span><span class="nav-dots" id="dots"></span></nav>
       <a class="btn-dark" href="/resume/">Plain résumé</a>
     </header>
+    <div class="sr-only" id="live" aria-live="polite"></div>
 
     <main>
       <section id="walk" aria-label="Eliza's walk">
         <div class="stage">
+          <div id="stars" class="fixed-layer" aria-hidden="true"></div>
+          <div id="sun" class="orb" aria-hidden="true"></div>
+          <div id="moon" class="orb" aria-hidden="true"></div>
+          <div id="shooting" class="fixed-layer" aria-hidden="true"><i></i><i></i></div>
           <div class="layer" data-speed="0.40" data-layer="far"></div>
+          <div class="layer" data-speed="0.50" data-layer="clouds"></div>
           <div class="layer" data-speed="0.55" data-layer="mid"></div>
           <div class="layer" data-speed="0.78" data-layer="near"></div>
-          <div class="layer" id="world" data-speed="1" data-world></div>
-          <div id="hero" aria-hidden="true"><div class="hero-box"></div></div>
+          <div class="layer" id="world" data-speed="1"></div>
+          <div id="hero" aria-hidden="true"></div>
           <div class="layer" id="grass" data-speed="1.28" data-layer="grass"></div>
+          <div class="fireflies fixed-layer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
           <a class="skip" id="skip" href="#footer">Skip the walk</a>
-          <div class="scroll-cue">Scroll to start the walk</div>
         </div>
       </section>
     </main>

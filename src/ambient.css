@@ -1,0 +1,61 @@
+/* Ambient loops: clouds, birds, smoke, kite tails, lantern bobbing, string lights, fireflies, stars, breathing, blinking.
+   Everything here is decorative. They pause when the stage is off-screen (.paused) and stop with reduced motion. */
+.cloud .drift { animation: cloud-drift 80s ease-in-out infinite alternate; }
+@keyframes cloud-drift { from { transform: translateX(-90px); } to { transform: translateX(90px); } }
+.bird { animation: bird-fly 14s linear infinite; animation-delay: var(--d); opacity: calc(1 - var(--night, 0) * 1.2); }
+.bird path { animation: flap .5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes bird-fly { from { translate: -60px 0; } to { translate: 340px -50px; } }
+@keyframes flap { from { transform: scaleY(1); } to { transform: scaleY(-.5); } }
+
+.tw { animation: twinkle 3.4s ease-in-out infinite; }
+@keyframes twinkle { 50% { opacity: .25; } }
+#shooting i { position: absolute; top: 12%; left: 62%; width: 120px; height: 2px; background: linear-gradient(90deg, #fff, transparent); opacity: 0; rotate: 28deg; transform-origin: 0 0; }
+#shooting.on i:nth-child(1) { animation: shoot 6s ease-in infinite; }
+#shooting.on i:nth-child(2) { animation: shoot 6s ease-in 3.2s infinite; top: 24%; left: 28%; }
+@keyframes shoot { 0% { opacity: 0; transform: translate(0, 0); } 3% { opacity: 1; } 16% { opacity: 0; transform: translate(-280px, 150px); } 100% { opacity: 0; } }
+
+.hero-flip .puppet #breathe { animation: breathe 3s ease-in-out infinite; transform-box: view-box; transform-origin: 28px 130px; }
+@keyframes breathe { 50% { transform: scaleY(1.012); } }
+.eyes { animation: blink 4s infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+@keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+.tote-sway { animation: sway 3.4s ease-in-out infinite alternate; transform-box: view-box; transform-origin: 4px 24px; }
+@keyframes sway { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
+.wave { animation: wave 2.6s ease-in-out .6s 1 both; transform-box: view-box; transform-origin: 28px 44px; }
+@keyframes wave { 0% { transform: rotate(0); } 12% { transform: rotate(150deg); } 24% { transform: rotate(125deg); } 36% { transform: rotate(160deg); } 48% { transform: rotate(125deg); } 60% { transform: rotate(160deg); } 80% { transform: rotate(60deg); } 100% { transform: rotate(0); } }
+
+.cat .tail { animation: swish 2.6s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 100% 100%; }
+@keyframes swish { from { transform: rotate(-10deg); } to { transform: rotate(14deg); } }
+.kite-sway { animation: kite-sway 3.6s ease-in-out infinite alternate; }
+@keyframes kite-sway { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+.kite-tail { animation: tail-wave 1.2s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 0; }
+@keyframes tail-wave { from { transform: skewX(-9deg); } to { transform: skewX(9deg); } }
+
+.smoke { width: 40px; height: 120px; }
+.smoke i { position: absolute; left: 6px; bottom: 0; width: 22px; height: 22px; border-radius: 50%; background: rgba(255, 255, 255, .7); animation: puff 3.6s ease-out infinite; }
+.smoke i:nth-child(2) { animation-delay: 1.2s; } .smoke i:nth-child(3) { animation-delay: 2.4s; }
+@keyframes puff { from { transform: translate(0, 0) scale(.4); opacity: .8; } to { transform: translate(24px, -110px) scale(1.8); opacity: 0; } }
+.steam { animation: steam 2.8s ease-in-out infinite alternate; }
+@keyframes steam { from { transform: translateY(2px); opacity: .4; } to { transform: translateY(-6px); opacity: .9; } }
+
+.lantern .bob { animation: lantern-bob 4.2s ease-in-out infinite; }
+@keyframes lantern-bob { 50% { transform: translateY(-9px) rotate(1.2deg); } }
+.lantern .glow { opacity: calc(.5 + var(--night, 0) * .5); }
+.bulb { animation: bulb 2.4s ease-in-out infinite; filter: drop-shadow(0 0 5px #ffc46b); }
+@keyframes bulb { 50% { opacity: .55; } }
+
+.fireflies i { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #ffe58a; box-shadow: 0 0 8px 3px rgba(255, 229, 138, .7); opacity: 0; animation: fly 7s ease-in-out infinite; }
+.fireflies { opacity: calc(var(--night, 0) * 1.1 - .15); }
+.fireflies i:nth-child(1) { left: 12%; top: 66%; } .fireflies i:nth-child(2) { left: 24%; top: 72%; animation-delay: -2s; } .fireflies i:nth-child(3) { left: 37%; top: 62%; animation-delay: -4s; }
+.fireflies i:nth-child(4) { left: 49%; top: 74%; animation-delay: -1s; } .fireflies i:nth-child(5) { left: 58%; top: 68%; animation-delay: -5s; } .fireflies i:nth-child(6) { left: 69%; top: 76%; animation-delay: -3s; }
+.fireflies i:nth-child(7) { left: 78%; top: 64%; animation-delay: -6s; } .fireflies i:nth-child(8) { left: 86%; top: 72%; animation-delay: -2.5s; } .fireflies i:nth-child(9) { left: 18%; top: 80%; animation-delay: -3.5s; } .fireflies i:nth-child(10) { left: 92%; top: 80%; animation-delay: -4.5s; }
+@keyframes fly { 0%, 100% { opacity: 0; transform: translate(0, 0); } 30% { opacity: 1; } 50% { transform: translate(24px, -30px); } 70% { opacity: .9; } }
+
+/* off-screen: stop all of it */
+.stage.paused *, .stage.paused *::before, .stage.paused *::after { animation-play-state: paused !important; }
+
+/* reduced motion: nothing loops, letters don't drop, the world still pans and reveals fade */
+@media (prefers-reduced-motion: reduce) {
+  .stage *, .stage *::before, .stage *::after { animation: none !important; }
+  .fireflies, .smoke, #shooting { display: none; }
+  .hello .l { opacity: 1; }
+}

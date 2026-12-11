@@ -1,22 +1,26 @@
 import content from './content.json'
-import { CHAPTERS, WORLD, BASE, clamp, groundY, measure, type Geometry } from './world'
+import { CHAPTERS, WORLD, clamp, groundY, hillY, measure, rng, type Geometry } from './world'
 import { createScroll } from './scroll'
+import { createHero } from './hero'
+import { createSky } from './sky'
+import { createChapters } from './chapters'
+import { initA11y } from './a11y'
 import './styles.css'
+import './ambient.css'
 
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!
 const NS = 'http://www.w3.org/2000/svg'
+const isTodo = (s: string) => s.startsWith('TODO')
+const clean = (s: string) => s.replace(/^TODO\s*/, '')
 
 // ---- text from content.json -------------------------------------------------------------------
-const isTodo = (s: string) => s.startsWith('TODO')
-const clean = (s: string) => (isTodo(s) ? s.replace(/^TODO\s*/, '') : s)
-
 $('#bar-name').textContent = content.name
 $('#foot-name').textContent = content.name
 $('#foot-role').textContent = `${clean(content.role)} · ${content.city}`
 $('#foot-email').textContent = clean(content.email)
-$<HTMLAnchorElement>('#foot-email').href = `mailto:${clean(content.email)}`
+$<HTMLAnchorElement>('#foot-email').href = isTodo(content.email) ? '#' : `mailto:${content.email}`
 $('#foot-links').innerHTML = content.links
-  .map((l) => `<a href="${isTodo(l.url) ? '#' : l.url}" rel="noopener">${l.label}</a>`)
+  .map((l) => (isTodo(l.url) ? `<span>${l.label}</span>` : `<a href="${l.url}" rel="noopener">${l.label}</a>`))
   .join('')
 
 // ---- elements ---------------------------------------------------------------------------------
@@ -26,42 +30,75 @@ const hero = $('#hero')
 const world = $('#world')
 const nav = $('#chapters')
 const navLine = $('#nav-line')
+const dotsEl = $('#dots')
+const live = $('#live')
 
-// ---- nav pills --------------------------------------------------------------------------------
 const pills = CHAPTERS.map((c) => {
   const b = document.createElement('button')
   b.type = 'button'
   b.className = 'pill'
   b.dataset.id = c.id
   b.textContent = c.label
-  nav.appendChild(b)
+  nav.insertBefore(b, navLine)
+  return b
+})
+const dots = CHAPTERS.map((c, i) => {
+  const b = document.createElement('button')
+  b.type = 'button'
+  b.className = 'dot'
+  b.setAttribute('aria-label', `Go to ${c.label}`)
+  b.addEventListener('click', () => goTo(i))
+  dotsEl.appendChild(b)
   return b
 })
 
-// ---- layers -----------------------------------------------------------------------------------
 type Layer = { el: HTMLElement; speed: number }
-const layers: Layer[] = [...document.querySelectorAll<HTMLElement>('.layer[data-speed]')].map((el) => ({
-  el,
-  speed: parseFloat(el.dataset.speed!),
-}))
+const layers: Layer[] = [...document.querySelectorAll<HTMLElement>('.layer[data-speed]')]
+  .filter((el) => el.id !== 'world')
+  .map((el) => ({ el, speed: parseFloat(el.dataset.speed!) }))
 
 let g: Geometry = measure()
+const svg = (w: number, h: number, inner: string) => `<svg xmlns="${NS}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true" focusable="false">${inner}</svg>`
 
-/** A wavy hill silhouette as an SVG path across `width` world px, with its top edge around `top`. */
 function hillPath(width: number, height: number, top: number, amp: number, wave: number, seed: number) {
   const pts: string[] = []
-  for (let x = 0; x <= width; x += 40) {
-    const y = top + amp * Math.sin(x / wave + seed) + amp * 0.5 * Math.sin(x / (wave * 0.37) + seed * 2)
-    pts.push(`${x},${y.toFixed(1)}`)
-  }
+  for (let x = 0; x <= width; x += 40) pts.push(`${x},${hillY(x, top, amp, wave, seed).toFixed(1)}`)
   return `M0,${height} L${pts.join(' L')} L${width},${height} Z`
 }
 
-function svg(w: number, h: number, inner: string, cls = '') {
-  return `<svg class="${cls}" xmlns="${NS}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true" focusable="false">${inner}</svg>`
+function trees(width: number, top: number, amp: number, wave: number, seed: number, step: number) {
+  const r = rng(seed * 31)
+  let out = ''
+  for (let x = 40; x < width - 40; x += step * (0.6 + r() * 0.9)) {
+    const y = hillY(x, top, amp, wave, seed) + 3
+    const h = 38 + r() * 40
+    if (r() > 0.45) out += `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)})"><rect x="-2.5" y="${-h * 0.4}" width="5" height="${h * 0.4}" fill="#4a3b36"/><ellipse cx="0" cy="${-h * 0.7}" rx="${h * 0.34}" ry="${h * 0.42}" fill="var(--tree)"/></g>`
+    else out += `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)})"><rect x="-2" y="${-h * 0.2}" width="4" height="${h * 0.2}" fill="#4a3b36"/><path d="M0 ${-h} L${h * 0.26} ${-h * 0.2} H${-h * 0.26}Z" fill="var(--tree)"/></g>`
+  }
+  return out
 }
 
-/** (Re)build the layer artwork for the current viewport. Cheap enough to run on resize. */
+function cloudsArt(width: number, H: number) {
+  const r = rng(5)
+  let out = ''
+  for (let x = 120; x < width - 120; x += 380 + r() * 380) {
+    const y = H * (0.1 + r() * 0.24), s = 0.8 + r() * 0.9
+    out += `<g class="cloud" transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) scale(${s.toFixed(2)})"><g class="drift" style="animation-duration:${(60 + r() * 50).toFixed(0)}s;animation-delay:${(-r() * 60).toFixed(0)}s"><ellipse cx="0" cy="0" rx="70" ry="22" fill="var(--cloud)"/><ellipse cx="-34" cy="-10" rx="34" ry="24" fill="var(--cloud)"/><ellipse cx="14" cy="-20" rx="40" ry="28" fill="var(--cloud)"/><ellipse cx="46" cy="-4" rx="30" ry="18" fill="var(--cloud)"/></g></g>`
+  }
+  // a few birds that flap across in the daytime
+  for (let i = 0; i < 5; i++) {
+    const bx = 400 + i * 900 + r() * 300, by = H * (0.22 + r() * 0.18)
+    out += `<g class="bird" style="--d:${(i * 1.3).toFixed(1)}s" transform="translate(${bx.toFixed(0)} ${by.toFixed(0)})"><path d="M-9 0 Q-4.5 -7 0 0 Q4.5 -7 9 0" stroke="#2c2f3a" stroke-width="2" fill="none" stroke-linecap="round"/></g>`
+  }
+  return out
+}
+
+const scroll = createScroll(walk)
+const sky = createSky(stage)
+const heroCtl = createHero(hero)
+const chapters = createChapters(world)
+const a11y = initA11y({ stage, wake: () => scroll.wake() })
+
 function build() {
   g = measure()
   walk.style.setProperty('--screens', g.vw >= 640 ? '10' : '12')
@@ -73,98 +110,89 @@ function build() {
     const w = widthOf(L.speed)
     L.el.style.width = `${w}px`
     L.el.style.height = `${H}px`
-    if (id === 'far') L.el.innerHTML = svg(w, H, `<path d="${hillPath(w, H, H * 0.52, 46, 380, 1)}" fill="var(--far)"/>`)
-    if (id === 'mid') L.el.innerHTML = svg(w, H, `<path d="${hillPath(w, H, H * 0.62, 38, 300, 3)}" fill="var(--mid)"/>`)
+    if (id === 'far') L.el.innerHTML = svg(w, H, `<path d="${hillPath(w, H, H * 0.5, 50, 420, 1)}" fill="var(--far)"/>`)
+    if (id === 'clouds') L.el.innerHTML = svg(w, H, cloudsArt(w, H))
+    if (id === 'mid') L.el.innerHTML = svg(w, H, `<path d="${hillPath(w, H, H * 0.62, 38, 300, 3)}" fill="var(--mid)"/>${trees(w, H * 0.62, 38, 300, 3, 150)}`)
     if (id === 'near') L.el.innerHTML = svg(w, H, `<path d="${hillPath(w, H, H * 0.72, 26, 240, 5)}" fill="var(--near)"/>`)
     if (id === 'grass') {
+      const r = rng(11)
       let tufts = ''
-      for (let x = 60; x < w; x += 170) tufts += `<path d="M${x},${H} q6,-34 12,0 q6,-22 12,0 q6,-30 12,0z" fill="var(--grass)"/>`
+      for (let x = 30; x < w; x += 120 + r() * 160) {
+        const hh = 26 + r() * 34
+        tufts += `<path d="M${x},${H} q4,${-hh} 9,0 q4,${-hh * 0.7} 9,0 q5,${-hh * 0.9} 9,0z" fill="var(--grass)"/>`
+        if (r() > 0.7) tufts += `<circle cx="${x + 20}" cy="${H - hh - 4}" r="4" fill="#FFE08A"/>`
+      }
       L.el.innerHTML = svg(w, H, tufts)
     }
   }
 
-  // the world layer: the ground drawn from groundY(), plus a placeholder signpost per chapter
-  const wpts: string[] = []
-  for (let x = 0; x <= WORLD + 40; x += 20) wpts.push(`${x},${groundY(x, g.baseline).toFixed(1)}`)
-  let posts = ''
-  for (const c of CHAPTERS) {
-    const x = c.start + 80
-    const y = groundY(x, g.baseline)
-    posts += `<g transform="translate(${x} ${y})"><rect x="-4" y="-150" width="8" height="150" fill="#6b4a32"/><rect x="-6" y="-190" width="190" height="52" rx="8" fill="#fff8ec"/><text x="8" y="-157" font-size="26" font-weight="600" fill="#2b2f3a" font-family="system-ui,sans-serif">${CHAPTERS.indexOf(c) + 1} · ${c.label}</text></g>`
-  }
-  // a tick every 500 px, handy for checking parallax and that the hero is planted
-  let ticks = ''
-  for (let x = 0; x <= WORLD; x += 500) ticks += `<rect x="${x}" y="${groundY(x, g.baseline) - 18}" width="4" height="18" fill="rgba(0,0,0,.35)"/>`
   world.style.width = `${WORLD}px`
   world.style.height = `${H}px`
-  world.innerHTML = svg(
-    WORLD,
-    H,
-    `<path d="M0,${H} L${wpts.join(' L')} L${WORLD},${H} Z" fill="var(--ground)"/>${ticks}${posts}`,
-  )
-
-  hero.style.setProperty('--hero-scale', String(g.scale))
+  chapters.build(g)
+  sky.rebuild()
   scroll.remeasure()
-  update(lastP, true)
+  update(lastP, 0, true)
 }
 
 // ---- per-frame update --------------------------------------------------------------------------
 let lastP = 0
 let lastChapter = -1
-const smooth = (a: number, b: number, v: number) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
-void smooth
+let frameInfo = { dy: 0, now: performance.now(), dt: 0.016 }
 
-function update(p: number, force = false) {
+function update(p: number, _dt: number, force = false) {
   lastP = p
-  const dist = p * g.maxDist
-  const heroWorldX = dist + g.heroScreenX / g.scale
   const s = g.scale
+  const dist = p * g.maxDist
+  const heroWorldX = dist + g.heroScreenX / s
 
   for (const L of layers) L.el.style.transform = `translate3d(${(-dist * L.speed * s).toFixed(2)}px,0,0) scale(${s})`
   world.style.transform = `translate3d(${(-dist * s).toFixed(2)}px,0,0) scale(${s})`
 
-  // hero: feet on the ground, a small tilt with the slope (round 2 adds the walk cycle)
-  const gy = groundY(heroWorldX, g.baseline)
-  const hero_h = 130
-  hero.style.transform = `translate3d(${g.heroScreenX}px,${(gy * s).toFixed(2)}px,0) scale(${s})`
-  hero.style.setProperty('--hero-h', `${hero_h}px`)
+  const h = heroCtl.update({ p, scrollY: 0, ...frameInfo }, heroWorldX, g)
+  hero.style.transform = `translate3d(${g.heroScreenX}px,${(h.y * s).toFixed(2)}px,0) scale(${s}) rotate(${h.tilt.toFixed(2)}deg)`
 
-  // sky is a placeholder gradient in round 1
-  stage.style.setProperty('--p', p.toFixed(4))
+  sky.update(p, force)
+  chapters.update(heroWorldX, g)
 
-  // nav: current chapter + progress inside it
   let ci = CHAPTERS.findIndex((c) => heroWorldX >= c.start && heroWorldX < c.end)
   if (ci < 0) ci = heroWorldX < 0 ? 0 : CHAPTERS.length - 1
   const c = CHAPTERS[ci]
   const inCh = clamp((heroWorldX - c.start) / (c.end - c.start), 0, 1)
   if (ci !== lastChapter || force) {
     pills.forEach((b, i) => { b.classList.toggle('on', i === ci); b.setAttribute('aria-current', i === ci ? 'true' : 'false') })
+    dots.forEach((d, i) => d.classList.toggle('on', i === ci))
+    if (lastChapter >= 0) live.textContent = `Chapter ${ci + 1} of ${CHAPTERS.length}: ${c.label}`
     lastChapter = ci
+    stage.dataset.chapter = c.id
   }
   const pill = pills[ci]
-  navLine.style.transform = `translate3d(${pill.offsetLeft}px,0,0) scaleX(${(pill.offsetWidth * inCh) / 100})`
-  navLine.style.width = '100px'
+  if (pill.offsetWidth) {
+    navLine.style.width = `${pill.offsetWidth}px`
+    navLine.style.transform = `translate3d(${pill.offsetLeft}px,0,0) scaleX(${inCh.toFixed(3)})`
+  }
+  if (heroCtl.busy()) scroll.wake()
 }
 
 // ---- wiring ------------------------------------------------------------------------------------
-const scroll = createScroll(walk)
-scroll.on((f) => update(f.p))
+scroll.on((f) => { frameInfo = { dy: f.dy, now: f.now, dt: f.dt }; update(f.p, f.dt) })
 
-pills.forEach((b, i) => {
-  b.addEventListener('click', () => {
-    const c = CHAPTERS[i]
-    const heroX = c.start + 320
-    const dist = clamp(heroX - g.heroScreenX / g.scale, 0, g.maxDist)
-    window.scrollTo({ top: scroll.yForP(dist / g.maxDist), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
-  })
-})
+function goTo(i: number) {
+  const c = CHAPTERS[i]
+  const heroX = c.start + 360
+  const dist = clamp(heroX - g.heroScreenX / g.scale, 0, g.maxDist)
+  window.scrollTo({ top: scroll.yForP(dist / g.maxDist), behavior: a11y.reduced() ? 'auto' : 'smooth' })
+}
+pills.forEach((b, i) => b.addEventListener('click', () => goTo(i)))
 
 $('#skip').addEventListener('click', (e) => {
   e.preventDefault()
-  $('#footer').scrollIntoView({ behavior: 'smooth' })
+  $('#footer').scrollIntoView({ behavior: a11y.reduced() ? 'auto' : 'smooth' })
 })
 
 let rz = 0
 window.addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(build) })
-void BASE
+void groundY
 build()
+
+// test hook (read-only numbers for the checks in scripts/checks.mjs)
+;(window as unknown as { __walk: unknown }).__walk = { amp: () => heroCtl.amp(), geom: () => g }
