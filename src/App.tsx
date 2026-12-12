@@ -3,7 +3,7 @@
 import { useEffect } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import PublicLayout from './components/PublicLayout'
-import { AuthSweep } from './components/PageTransition'
+import { AuthSweep, ViewTransitionLinks } from './components/PageTransition'
 import RequireAuth from './auth/RequireAuth'
 import Landing from './pages/Landing'
 import NotFound from './pages/NotFound'
@@ -45,6 +45,7 @@ export default function App() {
   return (
     <>
     <AuthSweep />
+    <ViewTransitionLinks />
     <Routes>
       {/* Account pages: full-screen two-column design, no top bar */}
       <Route path="/signin" element={<SignIn />} />

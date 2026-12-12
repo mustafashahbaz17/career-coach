@@ -471,11 +471,22 @@ html body :is(input:not([type=checkbox],[type=file],[type=range],[type=radio],[t
 @media (prefers-reduced-motion:reduce){.c3d-ring,.c3d-card,.c3d-text{transition:none}}
 
 /* ---------- Page transitions ---------- */
-/* Clip reveal: the new page is uncovered from the top down, with a small settle upward. Opacity is never used, so text stays crisp. */
-.pg-reveal{animation:pg-reveal .55s cubic-bezier(.2,.7,.2,1) both}
-@keyframes pg-reveal{from{clip-path:inset(0 0 100% 0);transform:translateY(14px)}to{clip-path:inset(0 0 0 0);transform:none}}
-/* once finished, the page must leave no clip or transform behind (they would trap sticky and fixed children) */
-.pg-reveal{animation-fill-mode:backwards}
+/* Soft fade and rise: the fallback when the browser is not doing a View Transition (back button, redirects, older browsers).
+   Fill is "backwards" only, so nothing (opacity, transform) is left on the page afterwards. */
+.pg-reveal{animation:pg-rise .28s cubic-bezier(.2,.7,.2,1) backwards}
+@keyframes pg-rise{from{opacity:0;transform:translateY(8px)}}
+
+/* View Transitions (link clicks): the old page fades out quickly, the new one fades in and rises; the bar stays still;
+   the page title and Coach Capy glide to their place on the next page. */
+::view-transition-old(root){animation:vt-out .15s ease both}
+::view-transition-new(root){animation:vt-in .28s cubic-bezier(.2,.7,.2,1) both}
+@keyframes vt-out{to{opacity:0}}
+@keyframes vt-in{from{opacity:0;transform:translateY(8px)}}
+.pubnav{view-transition-name:site-nav}
+::view-transition-group(site-nav){animation:none}
+.page-head h1{view-transition-name:page-title}
+.bara-peek{view-transition-name:bara}
+::view-transition-group(page-title),::view-transition-group(bara){animation-duration:.4s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
 
 /* Sweep for Sign in / Sign up: a green panel already covers the new page, then slides off. */
 .sweep{position:fixed;inset:0;z-index:9999;pointer-events:none;background:var(--green);overflow:hidden}
@@ -489,4 +500,4 @@ html body :is(input:not([type=checkbox],[type=file],[type=range],[type=radio],[t
 .sweep-capy{position:absolute;top:50%;margin-top:-90px}
 .sweep.to-right .sweep-capy{right:28px}
 .sweep.to-left .sweep-capy{left:28px}
-@media (prefers-reduced-motion:reduce){.pg-reveal,.sweep{animation:none}.sweep{display:none}}
+@media (prefers-reduced-motion:reduce){.pg-reveal,.sweep{animation:none}.sweep{display:none}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
