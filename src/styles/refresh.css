@@ -469,3 +469,24 @@ html body :is(input:not([type=checkbox],[type=file],[type=range],[type=radio],[t
 .c3d-chip.on{background:var(--green);color:var(--on-green);border-color:var(--green)}
 @media (max-width:700px){.c3d-controls{grid-template-columns:1fr auto auto;grid-template-areas:"cap cap cap" ". p n"}.c3d-caption{grid-area:cap;order:-1}.c3d-controls .c3d-arrow:first-child{grid-area:p}.c3d-controls .c3d-arrow:last-child{grid-area:n}}
 @media (prefers-reduced-motion:reduce){.c3d-ring,.c3d-card,.c3d-text{transition:none}}
+
+/* ---------- Page transitions ---------- */
+/* Clip reveal: the new page is uncovered from the top down, with a small settle upward. Opacity is never used, so text stays crisp. */
+.pg-reveal{animation:pg-reveal .55s cubic-bezier(.2,.7,.2,1) both}
+@keyframes pg-reveal{from{clip-path:inset(0 0 100% 0);transform:translateY(14px)}to{clip-path:inset(0 0 0 0);transform:none}}
+/* once finished, the page must leave no clip or transform behind (they would trap sticky and fixed children) */
+.pg-reveal{animation-fill-mode:backwards}
+
+/* Sweep for Sign in / Sign up: a green panel already covers the new page, then slides off. */
+.sweep{position:fixed;inset:0;z-index:9999;pointer-events:none;background:var(--green);overflow:hidden}
+.sweep::after{content:"";position:absolute;top:0;bottom:0;width:10px;background:#FF8C2F}
+.sweep.to-right{animation:sweep-r .7s cubic-bezier(.76,0,.24,1) .08s both}
+.sweep.to-right::after{right:0}
+.sweep.to-left{animation:sweep-l .7s cubic-bezier(.76,0,.24,1) .08s both}
+.sweep.to-left::after{left:0}
+@keyframes sweep-r{from{transform:translateX(0)}to{transform:translateX(101%)}}
+@keyframes sweep-l{from{transform:translateX(0)}to{transform:translateX(-101%)}}
+.sweep-capy{position:absolute;top:50%;margin-top:-90px}
+.sweep.to-right .sweep-capy{right:28px}
+.sweep.to-left .sweep-capy{left:28px}
+@media (prefers-reduced-motion:reduce){.pg-reveal,.sweep{animation:none}.sweep{display:none}}

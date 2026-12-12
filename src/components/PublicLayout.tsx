@@ -11,6 +11,7 @@ import NavIcon from './NavIcon'
 import { avatarOf } from '../lib/avatar'
 import { useScrollProgress } from '../lib/useMotion'
 import CapyDance, { DANCE_EVENT } from './CapyDance'
+import { PageReveal } from './PageTransition'
 
 // Links for signed-in students. The current page is highlighted.
 // Desktop: the five main tools, then a "More" menu for the rest. Phones (flat): every link in one
@@ -140,7 +141,6 @@ function useScrollToHash() {
 export default function PublicLayout() {
   const { session, profile, signOut } = useAuth()
   const navigate = useNavigate()
-  const { pathname } = useLocation()
   const name = displayName(profile, session)
   useScrollProgress() // writes how far down the page you are into --scroll-p, which the orange bar at the top uses
   useScrollToHash() // opening /walkthrough#cv or /#features from another page lands on that section
@@ -211,10 +211,8 @@ export default function PublicLayout() {
       )}
 
       <main>
-        {/* key = the page address, so each new page fades in */}
-        <div className="page-fade" key={pathname}>
-          <Outlet />
-        </div>
+        {/* PageReveal is keyed on the address, so each new page is uncovered with a clip reveal */}
+        <PageReveal><Outlet /></PageReveal>
       </main>
 
       <footer className="wrap" style={{ paddingTop: 30, paddingBottom: 40, borderTop: '1px solid var(--line)', marginTop: 48 }}>
