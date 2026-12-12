@@ -147,3 +147,13 @@ footer.wrap .foot-cols a{color:var(--on-green-2)}
 /* the landing's closing band runs straight into the footer band */
 .ed .ed-close.ed-band{margin-bottom:0;padding-bottom:clamp(40px,6vw,72px)}
 footer.wrap .foot-cols{border-top:1px solid rgba(241,235,223,.16);padding-top:30px}
+
+/* Matches: "Check my fit" result lists */
+.cmf-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.cmf-list li{display:grid;grid-template-columns:22px 1fr;gap:8px;line-height:1.5}
+.cmf-mark{font-weight:700;text-align:center}
+.cmf-mark.meets,.cmf-mark.yes{color:#2f6b3a}
+.cmf-mark.does_not_meet,.cmf-mark.no{color:var(--coral-d,#b4432a)}
+.cmf-mark.unknown,.cmf-mark.unclear{color:var(--muted,#6b6b6b)}
+[data-theme=dark] .cmf-mark.meets,[data-theme=dark] .cmf-mark.yes{color:#A9D9A0}
+.check-fit textarea.inp{resize:vertical;min-height:96px}
