@@ -32,6 +32,7 @@ export type WorkflowFailure = {
   used?: number
   limit?: number
   reason?: string // bad_image: no_person | not_a_photo | too_dark_or_blurry
+  hint?: string // job-fit-check: which kind of bad_url / bad_input / import_failed (paste_text, not_a_link, text_too_short, nothing_sent)
 }
 
 export type WorkflowResult<T> = { ok: true; data: T } | WorkflowFailure
@@ -84,6 +85,7 @@ function failure(code: string, extra: Partial<WorkflowFailure> = {}, path?: stri
     ...(extra.used !== undefined ? { used: extra.used } : {}),
     ...(extra.limit !== undefined ? { limit: extra.limit } : {}),
     ...(extra.reason !== undefined ? { reason: extra.reason } : {}),
+    ...(extra.hint !== undefined ? { hint: extra.hint } : {}),
   }
 }
 
@@ -125,8 +127,8 @@ export async function callWorkflowWith<T = Record<string, unknown>>(
     }
 
     if (json && typeof json === 'object' && (json as { ok?: unknown }).ok === false) {
-      const j = json as { code?: string; retryable?: boolean; used?: number; limit?: number; reason?: string }
-      return failure(j.code || 'ai_unavailable', { retryable: j.retryable, used: j.used, limit: j.limit, reason: j.reason }, path)
+      const j = json as { code?: string; retryable?: boolean; used?: number; limit?: number; reason?: string; hint?: string }
+      return failure(j.code || 'ai_unavailable', { retryable: j.retryable, used: j.used, limit: j.limit, reason: j.reason, hint: j.hint }, path)
     }
 
     if (!res.ok || !json || typeof json !== 'object' || (json as { ok?: unknown }).ok !== true) {

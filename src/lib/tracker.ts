@@ -13,6 +13,7 @@ export type NewApplication = {
   apply_url: string | null
   opportunity_id?: string | null
   status?: string
+  notes?: string | null
 }
 
 export type AddResult = { ok: true; id: string | null } | { ok: false; reason: 'full' | 'duplicate' | 'failed' }

@@ -518,3 +518,6 @@ html body :is(input:not([type=checkbox],[type=file],[type=range],[type=radio],[t
 .sweep.to-right .sweep-capy{right:28px}
 .sweep.to-left .sweep-capy{left:28px}
 @media (prefers-reduced-motion:reduce){.pg-reveal,.sweep,.pg > .wrap > *,.late-in,.pg > .wrap :is(.stack-s,.stack-m,.grid,.tool-grid,.stack-l) > :is(.card,article){animation:none!important}.sweep{display:none}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+
+/* text for screen readers only (used by labels and link hints across the app) */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}

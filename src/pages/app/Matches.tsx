@@ -4,7 +4,8 @@
 //  - "Find my matches" / "Refresh my matches": calls n8n `opportunity-matches` with {} (60 s timeout).
 //    Reply: { ok: true, matches: [...], total_eligible, more_on_paid_plan } (contract: eliza_workflows.md).
 //  - "Save to tracker": adds a card to `applications` (status saved). Hidden once it's on the tracker.
-// Reads: my_ranked_matches, applications (own). Writes: applications (own). Webhooks: opportunity-matches.
+//  - "Check my fit" box (components/CheckMyFit.tsx): paste a job link or text, n8n `job-fit-check` says how well the student fits.
+// Reads: my_ranked_matches, applications (own). Writes: applications (own). Webhooks: opportunity-matches, job-fit-check.
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
@@ -17,6 +18,7 @@ import { addApplication, TRACKER_FULL } from '../../lib/tracker'
 import VentDock from '../../components/VentDock'
 import LookCheckDock from '../../components/LookCheckPopup'
 import BaraPeek from '../../components/mascot/BaraPeek'
+import CheckMyFit from '../../components/CheckMyFit'
 
 type Match = {
   opportunity_id: string
@@ -154,6 +156,8 @@ export default function Matches() {
 
       {failure && <div style={{ marginBottom: 16 }}><MatchFailure failure={failure} onRetry={refresh} retrying={refreshing} onDismiss={() => setFailure(null)} /></div>}
       {refreshing && <div className="okbox row small" role="status" style={{ marginBottom: 16 }}><span className="spinner" />Checking every open opportunity against your profile, this can take up to a minute…</div>}
+
+      {!loading && !loadFailed && <CheckMyFit plan={profile?.plan as string | undefined} />}
 
       {loading ? (
         <div className="row" role="status"><span className="spinner" /><span className="muted">Loading your matches…</span></div>
