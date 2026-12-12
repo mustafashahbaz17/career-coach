@@ -28,7 +28,40 @@ let viaViewTransition = false
 export function PageReveal({ children }: { children: ReactNode }) {
   const { pathname } = useLocation()
   const prev = usePrevPath()
-  return <div key={pathname} className={prev === null || isAuth(prev) || isAuth(pathname) || viaViewTransition ? 'pg' : 'pg pg-reveal'}>{children}</div>
+  const ref = useRef<HTMLDivElement>(null)
+  useRiseIn(ref)
+  return <div ref={ref} key={pathname} className={prev === null || isAuth(prev) || isAuth(pathname) || viaViewTransition ? 'pg' : 'pg pg-reveal'}>{children}</div>
+}
+
+// Everything that appears on the page after it opens (results that arrive once the data loads, messages, panels) rises in,
+// wherever it sits in the page. Only the outermost new block is animated, and only if it is big enough to notice.
+// Blocks already on the page when it opens that the CSS rules in refresh.css don't reach are staggered the same way.
+const BLOCK = '.card, article, .table-wrap, .tcard, section'
+function useRiseIn(ref: React.RefObject<HTMLDivElement | null>) {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    const root = ref.current
+    if (!root || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const rise = (el: HTMLElement, delay = 0) => {
+      if (el.closest('.late-in, .c3d, .spinner, svg, [data-no-rise]') || el.offsetHeight < 28) return
+      const pos = getComputedStyle(el).position
+      if (pos === 'fixed' || pos === 'absolute') return
+      if (delay) el.style.animationDelay = `${delay}ms`
+      el.classList.add('late-in')
+      el.addEventListener('animationend', () => { el.classList.remove('late-in'); el.style.animationDelay = '' }, { once: true })
+    }
+    // blocks that were there from the start and are not already animated by the CSS cascade
+    let i = 0
+    root.querySelectorAll<HTMLElement>(BLOCK).forEach((el) => {
+      if (el.parentElement?.closest(BLOCK) || getComputedStyle(el).animationName !== 'none') return
+      rise(el, 60 + Math.min(i++, 7) * 45)
+    })
+    const mo = new MutationObserver((list) => {
+      for (const m of list) m.addedNodes.forEach((n) => { if (n instanceof HTMLElement && n.isConnected) rise(n) })
+    })
+    mo.observe(root, { childList: true, subtree: true })
+    return () => mo.disconnect()
+  }, [ref, pathname])
 }
 
 export function ViewTransitionLinks() {

@@ -493,6 +493,7 @@ html body :is(input:not([type=checkbox],[type=file],[type=range],[type=radio],[t
 .pg > .wrap > :not(.page-head,.c3d),
 .pg > .wrap :is(.stack-s,.stack-m,.grid,.tool-grid,.stack-l) > :is(.card,article){animation:pg-in .42s cubic-bezier(.2,.7,.2,1) backwards}
 @keyframes pg-in{from{opacity:0;transform:translateY(10px)}}
+.late-in{animation:pg-in .42s cubic-bezier(.2,.7,.2,1) backwards}
 .pg > .wrap > :not(.page-head,.c3d):nth-child(2){animation-delay:.04s}
 .pg > .wrap > :not(.page-head,.c3d):nth-child(3){animation-delay:.09s}
 .pg > .wrap > :not(.page-head,.c3d):nth-child(4){animation-delay:.14s}
@@ -516,4 +517,4 @@ html body :is(input:not([type=checkbox],[type=file],[type=range],[type=radio],[t
 .sweep-capy{position:absolute;top:50%;margin-top:-90px}
 .sweep.to-right .sweep-capy{right:28px}
 .sweep.to-left .sweep-capy{left:28px}
-@media (prefers-reduced-motion:reduce){.pg-reveal,.sweep,.pg > .wrap > *,.pg > .wrap :is(.stack-s,.stack-m,.grid,.tool-grid,.stack-l) > :is(.card,article){animation:none!important}.sweep{display:none}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+@media (prefers-reduced-motion:reduce){.pg-reveal,.sweep,.pg > .wrap > *,.late-in,.pg > .wrap :is(.stack-s,.stack-m,.grid,.tool-grid,.stack-l) > :is(.card,article){animation:none!important}.sweep{display:none}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
