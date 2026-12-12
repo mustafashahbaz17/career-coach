@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { DemoClip } from './DemoVideo'
 
-export type Tool = { clip: DemoClip; title: string; text: string; premium?: boolean; address: string; detail?: ReactNode }
+export type Tool = { clip: DemoClip; title: string; text: string; premium?: boolean; address: string; detail?: ReactNode; heading?: string }
 const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
 export default function ToolCarousel({ tools, start = 0, large = false }: { tools: Tool[]; start?: number; large?: boolean }) {
@@ -81,10 +81,10 @@ export default function ToolCarousel({ tools, start = 0, large = false }: { tool
           <div className="c3d-caption" aria-live="polite">
             {tools.map((s, i) => (
               <div key={s.clip} className={`c3d-text${i === active ? ' on' : ''}`} aria-hidden={i === active ? undefined : true}>
-                <h3>{s.title}{s.premium && <span className="ed-prem">Premium</span>}</h3>
+                <h3>{s.heading ?? s.title}{s.premium && <span className="ed-prem">Premium</span>}</h3>
                 {s.text && <p>{s.text}</p>}
                 {s.detail}
-                <p className="small muted">Sample student and organisations; the AI suggestions shown are examples.</p>
+                {!s.detail && <p className="small muted">Sample student and organisations; the AI suggestions shown are examples.</p>}
               </div>
             ))}
           </div>
