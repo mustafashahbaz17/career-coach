@@ -471,22 +471,38 @@ html body :is(input:not([type=checkbox],[type=file],[type=range],[type=radio],[t
 @media (prefers-reduced-motion:reduce){.c3d-ring,.c3d-card,.c3d-text{transition:none}}
 
 /* ---------- Page transitions ---------- */
-/* Soft fade and rise: the fallback when the browser is not doing a View Transition (back button, redirects, older browsers).
+/* Soft fade: the fallback when the browser is not doing a View Transition (back button, redirects, older browsers).
    Fill is "backwards" only, so nothing (opacity, transform) is left on the page afterwards. */
-.pg-reveal{animation:pg-rise .28s cubic-bezier(.2,.7,.2,1) backwards}
-@keyframes pg-rise{from{opacity:0;transform:translateY(8px)}}
+.pg-reveal{animation:pg-fade .22s ease-out backwards}
+@keyframes pg-fade{from{opacity:0}}
 
 /* View Transitions (link clicks): the old page fades out quickly, the new one fades in and rises; the bar stays still;
-   the page title and Coach Capy glide to their place on the next page. */
+   Coach Capy glides to his place on the next page. */
 ::view-transition-old(root){animation:vt-out .15s ease both}
 ::view-transition-new(root){animation:vt-in .28s cubic-bezier(.2,.7,.2,1) both}
 @keyframes vt-out{to{opacity:0}}
-@keyframes vt-in{from{opacity:0;transform:translateY(8px)}}
+@keyframes vt-in{from{opacity:0}}
 .pubnav{view-transition-name:site-nav}
 ::view-transition-group(site-nav){animation:none}
-.page-head h1{view-transition-name:page-title}
 .bara-peek{view-transition-name:bara}
-::view-transition-group(page-title),::view-transition-group(bara){animation-duration:.4s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+::view-transition-group(bara){animation-duration:.4s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+
+/* What is on the page rises in, one block after another, instead of appearing all at once.
+   Runs whenever an element is added, so lists that arrive after the data loads rise in too. The heading block is left out
+   because it fades with the page; the 3D carousel is left out because fading it would flatten the ring. */
+.pg > .wrap > :not(.page-head,.c3d),
+.pg > .wrap :is(.stack-s,.stack-m,.grid,.tool-grid,.stack-l) > :is(.card,article){animation:pg-in .42s cubic-bezier(.2,.7,.2,1) backwards}
+@keyframes pg-in{from{opacity:0;transform:translateY(10px)}}
+.pg > .wrap > :not(.page-head,.c3d):nth-child(2){animation-delay:.04s}
+.pg > .wrap > :not(.page-head,.c3d):nth-child(3){animation-delay:.09s}
+.pg > .wrap > :not(.page-head,.c3d):nth-child(4){animation-delay:.14s}
+.pg > .wrap > :not(.page-head,.c3d):nth-child(5){animation-delay:.19s}
+.pg > .wrap > :not(.page-head,.c3d):nth-child(n+6){animation-delay:.24s}
+.pg > .wrap :is(.stack-s,.stack-m,.grid,.tool-grid,.stack-l) > :is(.card,article):nth-child(1){animation-delay:.1s}
+.pg > .wrap :is(.stack-s,.stack-m,.grid,.tool-grid,.stack-l) > :is(.card,article):nth-child(2){animation-delay:.15s}
+.pg > .wrap :is(.stack-s,.stack-m,.grid,.tool-grid,.stack-l) > :is(.card,article):nth-child(3){animation-delay:.2s}
+.pg > .wrap :is(.stack-s,.stack-m,.grid,.tool-grid,.stack-l) > :is(.card,article):nth-child(4){animation-delay:.25s}
+.pg > .wrap :is(.stack-s,.stack-m,.grid,.tool-grid,.stack-l) > :is(.card,article):nth-child(n+5){animation-delay:.3s}
 
 /* Sweep for Sign in / Sign up: a green panel already covers the new page, then slides off. */
 .sweep{position:fixed;inset:0;z-index:9999;pointer-events:none;background:var(--green);overflow:hidden}
@@ -500,4 +516,4 @@ html body :is(input:not([type=checkbox],[type=file],[type=range],[type=radio],[t
 .sweep-capy{position:absolute;top:50%;margin-top:-90px}
 .sweep.to-right .sweep-capy{right:28px}
 .sweep.to-left .sweep-capy{left:28px}
-@media (prefers-reduced-motion:reduce){.pg-reveal,.sweep{animation:none}.sweep{display:none}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+@media (prefers-reduced-motion:reduce){.pg-reveal,.sweep,.pg > .wrap > *,.pg > .wrap :is(.stack-s,.stack-m,.grid,.tool-grid,.stack-l) > :is(.card,article){animation:none!important}.sweep{display:none}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
