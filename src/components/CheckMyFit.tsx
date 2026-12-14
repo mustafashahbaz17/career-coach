@@ -65,6 +65,13 @@ function has(r: Obj): 'yes' | 'no' | 'unclear' {
   if (raw === false || raw === 'no') return 'no'
   return 'unclear'
 }
+// A rule's `rule` is a short key (cgpa, gender, ...), not words. The line shows the note; the key is only turned into a label when there is no note.
+const RULE_LABEL: Record<string, string> = {
+  cgpa: 'CGPA', degree: 'Degree', degree_level: 'Degree level', field: 'Field of study', graduation_year: 'Graduation year',
+  gender: 'Gender', nationality: 'Nationality', age: 'Age', city: 'City', experience: 'Experience', language: 'Language',
+}
+const ruleKey = (r: Obj) => str(r.rule).toLowerCase()
+const ruleLabel = (r: Obj) => { const k = ruleKey(r); return RULE_LABEL[k] ?? (k ? k.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase()) : '') }
 const MARK = { meets: '✓', does_not_meet: '✗', unknown: '?', yes: '✓', no: '✗', unclear: '?' } as const
 const MARK_LABEL = { meets: 'You meet this', does_not_meet: 'You don’t meet this', unknown: 'Can’t tell yet', yes: 'You have this', no: 'You don’t have this', unclear: 'Unclear' } as const
 
@@ -180,9 +187,8 @@ export default function CheckMyFit({ plan }: { plan: string | null | undefined }
                       <li key={i}>
                         <span className={`cmf-mark ${st}`} role="img" aria-label={MARK_LABEL[st]}>{MARK[st]}</span>
                         <span>
-                          {str(r.rule, r.text, r.label, r.name, r.requirement, r.description)}
-                          {str(r.note) && <span className="muted"> {str(r.note)}</span>}
-                          {st === 'unknown' && <> <Link to="/onboarding?edit=1">Add your CGPA to check</Link></>}
+                          {str(r.note) || str(r.text, r.label, r.description) || ruleLabel(r)}
+                          {st === 'unknown' && ruleKey(r) === 'cgpa' && <> <Link to="/onboarding?edit=1">Add your CGPA to check</Link></>}
                         </span>
                       </li>
                     )
