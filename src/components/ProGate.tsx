@@ -14,7 +14,7 @@ export default function ProGate({ what, points, preview, children }: { what: str
     <div className="pro-gate-wrap">
       {preview && <div className="pro-gate-preview" aria-hidden="true">{preview}</div>}
       <div className="card stack-m premium-gate pro-gate flexcol" style={{ alignItems: 'center', textAlign: 'center', padding: 'clamp(24px,4vw,40px)' }}>
-        <BaraPose pose="offer" size={120} label="Coach Capy holding an offer letter" />
+        <BaraPose pose="offer" size={120} label="Bara holding an offer letter" />
         <span className="pro-pill">Pro</span>
         <h3 style={{ margin: 0 }}>{what} is part of the Pro plan</h3>
         <ul className="gate-points">

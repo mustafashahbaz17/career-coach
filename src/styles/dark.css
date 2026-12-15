@@ -61,7 +61,8 @@
 [data-theme=dark] .vent-crisis{background:var(--accent-wash)}
 [data-theme=dark] .vent-confirm{background:var(--accent-wash)}
 [data-theme=dark] .switch .knob{background:var(--sheet)}
-[data-theme=dark] .fit-bar{background:var(--sheet)}
+[data-theme=dark] .fit-bar{background:rgba(241,235,223,.18)}
+[data-theme=dark] .fit-bar i{background:#FF8C2F!important}
 [data-theme=dark] .tcard{background:var(--sheet)}
 [data-theme=dark] .tcard-x:hover{background:var(--accent-wash)}
 [data-theme=dark] .tcard-confirm{background:var(--accent-wash)}

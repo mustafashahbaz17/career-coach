@@ -37,7 +37,7 @@ export default function App() {
   useEffect(() => {
     let title = document.title
     const on = () => {
-      if (document.hidden) { title = document.title; document.title = 'Come back soon! – Coach Capy' } else document.title = title
+      if (document.hidden) { title = document.title; document.title = 'Come back soon! – Bara' } else document.title = title
     }
     document.addEventListener('visibilitychange', on)
     return () => document.removeEventListener('visibilitychange', on)
