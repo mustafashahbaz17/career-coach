@@ -14,7 +14,7 @@ import BaraPeek from '../../components/mascot/BaraPeek'
 const PLAN_NAME: Record<string, string> = { free: 'Free', pro: 'Pro', premium: 'Premium' }
 const PLAN_LINE: Record<string, string> = {
   free: 'Top 7 matches, a tracker for up to 10 applications and 2 CV reviews a month.',
-  pro: 'Every match, an unlimited tracker, 15 CV reviews a month and the Monday digest.',
+  pro: 'Your top 10 matches, an unlimited tracker, 15 CV reviews a month and the Monday digest.',
   premium: 'Everything in Pro, plus the timed interview simulator and negotiation help.',
 }
 const FEATURES: [string, string][] = [
