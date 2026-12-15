@@ -22,6 +22,7 @@ import Doodle from '../../components/Doodle'
 import { confetti } from '../../lib/confetti'
 import BaraPeek from '../../components/mascot/BaraPeek'
 import { useUnsavedWork } from '../../lib/unsavedWork'
+import { useFlip } from '../../lib/useFlip'
 
 const STATUSES = [
   { key: 'saved', label: 'Saved' },
@@ -54,6 +55,7 @@ export default function Tracker() {
   const uid = session?.user.id
   const plan = (profile?.plan as string | undefined) || 'free'
   const [apps, setApps] = useState<App[]>([])
+  const captureFlip = useFlip(apps)
   const [loading, setLoading] = useState(true)
   const [loadFailed, setLoadFailed] = useState(false)
   const [notice, setNotice] = useState('')
@@ -98,6 +100,7 @@ export default function Tracker() {
 
   function move(app: App, status: Status) {
     if (app.status === status) return
+    captureFlip()
     const changes: Partial<App> = { status }
     if (status === 'applied' && !app.applied_on) changes.applied_on = todayPk()
     void patch(app.id, changes)
@@ -108,6 +111,7 @@ export default function Tracker() {
     if (!supabase) return
     const before = apps
     setConfirmDelete(null)
+    captureFlip()
     setApps((list) => list.filter((a) => a.id !== id))
     const { error } = await supabase.from('applications').delete().eq('id', id)
     if (error) { console.error('Deleting application failed', error); setApps(before); setNotice('We couldn’t remove that card. Please try again.') }
@@ -139,6 +143,7 @@ export default function Tracker() {
     setFormBusy(false)
     if (!r.ok) { setFormError(r.reason === 'full' ? TRACKER_FULL : 'We couldn’t add that card. Please try again.'); return }
     setAdding(null)
+    captureFlip()
     await load()
   }
 
@@ -278,7 +283,7 @@ function TrackerCard(props: {
     : !props.emailOn ? 'Email reminders are off for your account'
     : a.remind ? 'Emails 3 days and 1 day before' : ''
   return (
-    <article className={`tcard pinned${props.dragging ? ' dragging' : ''}`} draggable onDragStart={props.onDragStart} onDragEnd={props.onDragEnd}>
+    <article data-flip-id={a.id} data-no-rise className={`tcard pinned${props.dragging ? ' dragging' : ''}`} draggable onDragStart={props.onDragStart} onDragEnd={props.onDragEnd}>
       <div className="tcard-top">
         <b className="tcard-title">{a.title}</b>
         {!props.confirming && (
