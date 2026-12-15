@@ -13,6 +13,7 @@ import { useScrollProgress } from '../lib/useMotion'
 import CapyDance, { DANCE_EVENT } from './CapyDance'
 import { PageReveal } from './PageTransition'
 import GoBack from './GoBack'
+import SideNav from './SideNav'
 import { requestLeave } from '../lib/unsavedWork'
 
 // Links for signed-in students. The current page is highlighted.
@@ -165,6 +166,10 @@ export default function PublicLayout() {
       <CapyDance />
       {/* shared by .hand outlines: a gentle wobble */}
       <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" focusable="false"><filter id="wobble"><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="2" seed="4" /><feDisplacementMap in="SourceGraphic" scale="4" /></filter></svg>
+      {session && (
+        <SideNav session={session} name={name} plan={profile?.plan as string | undefined} isAdmin={profile?.is_admin === true}
+          home={homeFor(profile)} onLogoClick={onLogoClick} onSignOut={onSignOut} />
+      )}
       <header className={`pubnav${session ? ' appnav' : ''}`}>
         <Link className="brand" to={session ? homeFor(profile) : '/'} style={{ padding: 0 }} onClick={onLogoClick}>
           <Logo />

@@ -17,6 +17,7 @@ import './styles/green.css'
 import './styles/refresh.css'
 import './styles/dark.css'
 import './styles/contrast.css'
+import './styles/sidebar.css'
 import App from './App'
 import { AuthProvider } from './auth/AuthProvider'
 
