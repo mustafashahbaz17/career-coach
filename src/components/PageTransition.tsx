@@ -1,9 +1,9 @@
 // Page transitions.
 //  - <ViewTransitionLinks>: clicking an ordinary link crossfades to the next page with the browser's View Transitions API.
-//    The top bar stays fixed, and Coach Capy glides to his place on the next page.
+//    The top bar stays fixed, and Bara glides to his place on the next page.
 //  - <PageReveal>: for every other way of arriving (back button, redirects, browsers without View Transitions) the new page
 //    fades in and rises 8px. It does not run on the first load, and not when only the #section or ?query changes.
-//  - <AuthSweep>: when you go to or from Sign in / Sign up, a green panel with Coach Capy sweeps across and uncovers the new page.
+//  - <AuthSweep>: when you go to or from Sign in / Sign up, a green panel with Bara sweeps across and uncovers the new page.
 // Both are decorative and are switched off with reduced motion (see the CSS in refresh.css).
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'

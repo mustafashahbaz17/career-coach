@@ -59,7 +59,7 @@
 [data-theme=light] :is(.card.match-card,.card.cand) > :first-child :is(.urgent,.deadline,b){color:#FFB37A}
 [data-theme=light] .card.match-card .fit b{color:#F1EBDF}
 [data-theme=light] .card.match-card .fit-bar{background:rgba(241,235,223,.18)}
-[data-theme=light] .card.match-card .fit-bar i{background:#FF8C2F}
+[data-theme=light] .card.match-card .fit-bar i{background:#FF8C2F!important}
 /* inside the cream body: green "why" box, orange "missing" box */
 [data-theme=light] .card.match-card .match-why{background:#E6EFDF!important;box-shadow:inset 3px 0 0 #3F7A4A;color:#2A2A2A;border-radius:8px}
 [data-theme=light] .card.match-card .match-why b{color:#2F5E38}

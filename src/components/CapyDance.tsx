@@ -1,4 +1,4 @@
-// Easter egg: click the logo three times quickly and Coach Capy pops up at the bottom of the screen for a little dance with confetti.
+// Easter egg: click the logo three times quickly and Bara pops up at the bottom of the screen for a little dance with confetti.
 import { useEffect, useState } from 'react'
 import BaraPose from './mascot/BaraPose'
 import { confetti } from '../lib/confetti'
