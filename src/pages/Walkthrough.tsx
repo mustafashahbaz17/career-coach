@@ -4,6 +4,7 @@
 // Anchors (#matches, #tracker, …) are linked from the landing page's feature sections.
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { useSmoothScroll } from '../lib/useSmoothScroll'
 import DemoVideo, { type DemoClip } from '../components/DemoVideo'
 import BaraPeek from '../components/mascot/BaraPeek'
 
@@ -90,6 +91,7 @@ const STEPS: Step[] = [
 ]
 
 export default function Walkthrough() {
+  useSmoothScroll()
   return (
     <div className="wrap wt" style={{ paddingTop: 'clamp(16px,3vw,30px)', paddingBottom: 48 }}>
       <div className="page-head">

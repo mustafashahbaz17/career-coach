@@ -206,11 +206,25 @@ scroll.on((f) => {
   cost.n++; cost.ms += performance.now() - t0
 })
 
+// Smooth, eased scrolling (Lenis) on desktop mouse/trackpad, so Bara's walk glides instead of stepping with each
+// wheel notch. Phones already scroll smoothly; off with reduced motion. Loaded after the page is up.
+type Smooth = { scrollTo(y: number, o?: { immediate?: boolean }): void }
+let smooth: Smooth | null = null
+if (matchMedia('(hover: hover) and (pointer: fine)').matches && !a11y.reduced()) {
+  void Promise.all([import('lenis'), import('lenis/dist/lenis.css')])
+    .then(([m]) => { smooth = new m.default({ autoRaf: true, lerp: 0.08 }) })
+    .catch(() => { /* plain scrolling is fine */ })
+}
+const scrollToY = (top: number) => {
+  if (smooth) smooth.scrollTo(top)
+  else window.scrollTo({ top, behavior: a11y.reduced() ? 'auto' : 'smooth' })
+}
+
 function goTo(i: number) {
   const c = CHAPTERS[i]
   const heroX = c.start + 360
   const dist = clamp(heroX - g.heroScreenX / g.scale, 0, g.maxDist)
-  window.scrollTo({ top: scroll.yForP(dist / g.maxDist), behavior: a11y.reduced() ? 'auto' : 'smooth' })
+  scrollToY(scroll.yForP(dist / g.maxDist))
 }
 pills.forEach((b, i) => b.addEventListener('click', () => goTo(i)))
 
@@ -218,7 +232,7 @@ pills.forEach((b, i) => b.addEventListener('click', () => goTo(i)))
 for (const id of ['#skip', '#skiplink']) {
   $(id).addEventListener('click', (e) => {
     e.preventDefault()
-    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: a11y.reduced() ? 'auto' : 'smooth' })
+    scrollToY(document.documentElement.scrollHeight)
   })
 }
 

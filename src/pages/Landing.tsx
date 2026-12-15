@@ -5,6 +5,7 @@
 // Reads: plan_limits (through PlanCards). Calls no n8n webhooks.
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useSmoothScroll } from '../lib/useSmoothScroll'
 import BaraPose from '../components/mascot/BaraPose'
 import Doodle from '../components/Doodle'
 import PlanCards from '../components/PlanCards'
@@ -74,6 +75,7 @@ function Shot({ s, eager }: { s: NonNullable<Feature['shot']>; eager?: boolean }
 }
 
 export default function Landing() {
+  useSmoothScroll()
   // Below the first screen, headings, the screenshot, steps, features, plans and questions fade up as you scroll (once each; off with reduced motion)
   const [root, setRoot] = useState<HTMLElement | null>(null)
   useScrollReveal(root, 'landing')
