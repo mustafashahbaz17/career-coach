@@ -120,6 +120,8 @@ export default function CheckMyFit({ plan }: { plan: string | null | undefined }
   const msg = failure ? inputMessage(failure) : null
   const verdict = reply?.verdict && VERDICT[reply.verdict] ? reply.verdict : null
   const s = pct(reply?.fit_score)
+  // A post whose deadline has passed gets no Apply button and can't be saved to the tracker (decided here, in Pakistan time).
+  const closed = !!str(reply?.job?.deadline) && deadlinePassed(str(reply?.job?.deadline))
 
   return (
     <section className="card stack-s check-fit" aria-labelledby="cmf-h" style={{ marginBottom: 16 }}>
@@ -230,12 +232,18 @@ export default function CheckMyFit({ plan }: { plan: string | null | undefined }
             {reply.tip && <div className="match-why"><b className="small">Tip</b><p style={{ margin: '2px 0 0' }}>{reply.tip}</p></div>}
 
             <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
-              {str(reply.job?.apply_url) && (
+              {str(reply.job?.apply_url) && (closed ? (
+                <a className="btn sm" href={str(reply.job?.apply_url)} target="_blank" rel="noopener noreferrer">
+                  View post<span className="sr-only"> (opens in a new tab)</span> ↗
+                </a>
+              ) : (
                 <a className="btn pri sm" href={str(reply.job?.apply_url)} target="_blank" rel="noopener noreferrer">
                   Apply<span className="sr-only"> (opens in a new tab)</span> ↗
                 </a>
-              )}
-              {saved === 'done' ? (
+              ))}
+              {closed ? (
+                <span className="small muted">Applications have closed, so this can’t be saved to your tracker.</span>
+              ) : saved === 'done' ? (
                 <Link className="chip mint" to="/tracker" style={{ textDecoration: 'none' }}>✓ In your tracker</Link>
               ) : (
                 <button type="button" className="btn sm" onClick={() => void save()} disabled={saved === 'saving'}>
