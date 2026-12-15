@@ -10,6 +10,7 @@
 // Reads: cv_versions, cv_suggestions, applications (own). Writes: cv_versions, cv_suggestions decisions.
 // Webhooks: cv-review.
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useUnsavedWork } from '../../lib/unsavedWork'
 import { Link } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
 import { callWorkflow, type WorkflowFailure } from '../../lib/callWorkflow'
@@ -89,6 +90,7 @@ export default function CvStudio() {
 
   const selected = versions.find((v) => v.id === selId) || null
   const dirty = selected ? text !== selected.content_text : text.trim().length > 0
+  useUnsavedWork(dirty, 'Your changes to this CV aren’t saved yet.')
 
   const load = useCallback(async (keep?: string) => {
     if (!supabase || !uid) return

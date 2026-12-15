@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom'
 import { callWorkflow, type WorkflowFailure } from '../lib/callWorkflow'
 import { addApplication, TRACKER_FULL } from '../lib/tracker'
 import ErrorNotice from './ErrorNotice'
+import { useUnsavedWork } from '../lib/unsavedWork'
 
 type Verdict = 'good_fit' | 'possible_fit' | 'not_eligible' | 'not_a_job'
 type Obj = Record<string, unknown>
@@ -83,6 +84,7 @@ export default function CheckMyFit({ plan }: { plan: string | null | undefined }
   const [saved, setSaved] = useState<'' | 'saving' | 'done'>('')
   const [saveError, setSaveError] = useState('')
   const box = useRef<HTMLTextAreaElement>(null)
+  useUnsavedWork(value.trim() !== '' && !reply, 'You’ve pasted a job that hasn’t been checked yet.')
 
   async function check() {
     const input = value.trim()

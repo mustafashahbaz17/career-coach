@@ -21,6 +21,7 @@ import LookCheckDock from '../../components/LookCheckPopup'
 import Doodle from '../../components/Doodle'
 import { confetti } from '../../lib/confetti'
 import BaraPeek from '../../components/mascot/BaraPeek'
+import { useUnsavedWork } from '../../lib/unsavedWork'
 
 const STATUSES = [
   { key: 'saved', label: 'Saved' },
@@ -64,6 +65,7 @@ export default function Tracker() {
   const [dragId, setDragId] = useState<string | null>(null)
   const [dropOn, setDropOn] = useState<Status | null>(null)
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null)
+  useUnsavedWork(adding !== null && Object.values(form).some((v) => String(v ?? '').trim() !== ''), 'The application you’re adding isn’t saved yet.')
 
   const load = useCallback(async () => {
     if (!supabase || !uid) return

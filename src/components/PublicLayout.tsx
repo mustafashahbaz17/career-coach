@@ -12,6 +12,8 @@ import { avatarOf } from '../lib/avatar'
 import { useScrollProgress } from '../lib/useMotion'
 import CapyDance, { DANCE_EVENT } from './CapyDance'
 import { PageReveal } from './PageTransition'
+import GoBack from './GoBack'
+import { requestLeave } from '../lib/unsavedWork'
 
 // Links for signed-in students. The current page is highlighted.
 // Desktop: the five main tools, then a "More" menu for the rest. Phones (flat): every link in one
@@ -154,8 +156,7 @@ export default function PublicLayout() {
   }
 
   async function onSignOut() {
-    await signOut()
-    navigate('/signin', { replace: true })
+    requestLeave(() => { void signOut().then(() => navigate('/signin', { replace: true })) })
   }
 
   return (
@@ -212,6 +213,7 @@ export default function PublicLayout() {
 
       <main>
         {/* PageReveal is keyed on the address, so each new page is uncovered with a clip reveal */}
+        <GoBack signedIn={Boolean(session)} />
         <PageReveal><Outlet /></PageReveal>
       </main>
 

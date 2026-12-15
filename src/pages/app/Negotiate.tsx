@@ -15,6 +15,7 @@ import { useAllowance, allowanceText } from '../../lib/useAllowance'
 import SalaryBenchmarks from '../../components/SalaryBenchmarks'
 import TipsSlideshow, { type Tip } from '../../components/TipsSlideshow'
 import BaraPeek from '../../components/mascot/BaraPeek'
+import { useUnsavedWork } from '../../lib/unsavedWork'
 
 const NEG_TIPS: Tip[] = [
   { art: 'figure', title: 'Ask once, with one number', text: 'Name one clear figure and give a reason for it. A range invites them to pick the low end.' },
@@ -62,6 +63,7 @@ function Drafter() {
   const [subject, setSubject] = useState('')
   const [body, setBody] = useState('')
   const [copied, setCopied] = useState(false)
+  const [kept, setKept] = useState(false) // the drafted email has been copied, so nothing is lost by leaving
 
   useEffect(() => {
     if (!supabase || !session) return
@@ -93,13 +95,14 @@ function Drafter() {
     setBusy(false)
     allowance.refresh()
     if (!r.ok) { setFailure(r.code === 'bad_input' ? { ...r, message: BAD_INPUT, retryable: false } : r); return }
-    setDraft(r.data); setSubject(r.data.subject); setBody(r.data.email)
+    setKept(false); setDraft(r.data); setSubject(r.data.subject); setBody(r.data.email)
   }
 
   async function copy() {
-    try { await navigator.clipboard.writeText(`Subject: ${subject}\n\n${body}`); setCopied(true); setTimeout(() => setCopied(false), 2000) } catch { /* clipboard blocked */ }
+    try { await navigator.clipboard.writeText(`Subject: ${subject}\n\n${body}`); setCopied(true); setKept(true); setTimeout(() => setCopied(false), 2000) } catch { /* clipboard blocked */ }
   }
 
+  useUnsavedWork(draft ? !kept : Object.values(f).some((v) => String(v).trim() !== ''), draft ? 'Your drafted email isn’t copied yet.' : 'You’ve started filling in this form.')
   const allow = allowanceText(allowance, 'drafts')
   const field = (k: keyof typeof EMPTY, label: string, props: Record<string, unknown> = {}) => (
     <label className="field"><span className="label">{label}</span>
