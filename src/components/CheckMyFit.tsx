@@ -71,7 +71,7 @@ const RULE_LABEL: Record<string, string> = {
   cgpa: 'CGPA', degree: 'Degree', degree_level: 'Degree level', field: 'Field of study', graduation_year: 'Graduation year',
   gender: 'Gender', nationality: 'Nationality', age: 'Age', city: 'City', experience: 'Experience', language: 'Language',
 }
-// True when the post's deadline (YYYY-MM-DD) is before today in Pakistan time. The AI has no clock, so this is decided here, not by the model.
+// True when the post's deadline (YYYY-MM-DD) is before today in Pakistan time. Decided here, not by the model, so the label is always certain (the model is also given today's date).
 const todayPK = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi' }).format(new Date())
 const deadlinePassed = (d: string) => /^\d{4}-\d{2}-\d{2}/.test(d) && d.slice(0, 10) < todayPK()
 const ruleKey = (r: Obj) => str(r.rule).toLowerCase()
