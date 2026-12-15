@@ -531,3 +531,6 @@ html body :is(input:not([type=checkbox],[type=file],[type=range],[type=radio],[t
 .leave-dlg{max-width:min(440px,calc(100vw - 32px));padding:22px;border:1px solid var(--rule,#d8d2c4);border-radius:14px;background:var(--paper,#FBF9F5);color:var(--ink,#2A2A2A);box-shadow:0 18px 50px rgba(0,0,0,.25)}
 .leave-dlg::backdrop{background:rgba(30,35,28,.5)}
 .leave-dlg:not([open]){display:none}
+
+/* A card that is travelling between columns lifts off the board (see lib/useFlip.ts) */
+.tcard.flip-lift{z-index:20;box-shadow:0 18px 34px rgba(42,42,42,.28)!important;outline:2px solid var(--orange,#FF8C2F);outline-offset:0}

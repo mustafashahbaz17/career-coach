@@ -38,8 +38,10 @@ export function useFlip(dep: unknown) {
     const els = Array.from(document.querySelectorAll<HTMLElement>('[data-flip-id]'))
     els.forEach((el) => { el.style.transition = 'none' })
     m.Flip.from(s, {
-      targets: els, duration: 0.5, ease: 'power3.inOut', nested: false,
-      onComplete: () => els.forEach((el) => { el.style.transition = '' }),
+      targets: els, duration: 0.85, ease: 'power3.inOut', nested: false,
+      // Cards that actually travel lift off the board (shadow + on top) while they move.
+      onStart: () => els.forEach((el) => { if (el.style.transform && Math.abs(new DOMMatrix(el.style.transform).m41) > 40) el.classList.add('flip-lift') }),
+      onComplete: () => els.forEach((el) => { el.style.transition = ''; el.classList.remove('flip-lift') }),
     })
   }, [dep])
 
