@@ -35,8 +35,8 @@
   --head:#3A4534;         /* Arame Seaweed: h1, h2 (8.5:1) */
   --ink-2:#3A4534;        /* secondary text */
   --muted:#646464;        /* subheads, captions (neutral-500 nudged darker: 5.0:1 on Ivory Mist, 5.9:1 on white) */
-  --rule:rgba(229,229,229,.8); /* neutral-200/80: panel borders and hairlines */
-  --rule-strong:#D4D4D4;  /* neutral-300: input borders, table header rules */
+  --rule:rgb(42 42 42 / .12);   /* Carbon at 12%: panel borders and hairlines (alpha, so it works on ivory, white or green) */
+  --rule-strong:rgb(42 42 42 / .2); /* Carbon at 20%: input borders, table header rules */
 
   /* the one accent */
   --accent:#FF8C2F;       /* Gulf orange: button fill, link underline, urgent marker */

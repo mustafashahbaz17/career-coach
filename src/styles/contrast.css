@@ -120,3 +120,13 @@ button.nav-more-item{border:0;background:transparent;font:inherit;font-weight:60
 .btn.btn-danger:hover:not(:disabled){background:#8E1C16;border-color:#8E1C16}
 .mob-nav a.btn{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .mob-nav a.btn .nav-ico{flex:none}
+
+/* ---------- Nested corners: inner radius = outer radius minus the gap between them ----------
+   Cards are 12px round with 20px padding, so anything inside a card (buttons, inputs, panels,
+   pictures) uses the 6px floor. Where something sits close to its container's corner, the
+   container is sized up instead so the curves stay parallel. */
+.board-col{border-radius:18px}                 /* tracker cards: 8px + 10px gap */
+.appnav{--nav-gap:17px}
+.pubnav.appnav{border-radius:calc(12px + var(--nav-gap))} /* nav buttons: 12px + 17px gap */
+.card .tips-art,.card .plan-pick,.wt-step .demo-frame,.card.flat li,.card .cv-drop{border-radius:6px}
+.appnav-mob .btn{border-radius:8px}             /* phone menu bar: 16px - 8px gap */
