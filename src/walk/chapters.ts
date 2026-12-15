@@ -168,7 +168,7 @@ export function createChapters(world: HTMLElement) {
   // ---- plans: name, price and the two or three things that set them apart ----
   const DIFFS: string[][] = [
     ['Your top 7 matches', 'A tracker for 10 applications', 'No Monday digest'],
-    ['All your matches, with what you’re missing', 'An unlimited tracker', 'The Monday digest email'],
+    ['Top 10 matches, with what you’re missing', 'An unlimited tracker', 'The Monday digest email'],
     ['Everything in Pro', 'Voice interview practice', 'Negotiation email drafts'],
   ]
   function planCard(pl: { key: PlanKey; name: string; price: number }, i: number, x: number, g: Geometry) {

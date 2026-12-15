@@ -212,8 +212,8 @@ export default function Matches() {
           </div>
           {extra.more && (
             <div className="card tint row between" style={{ flexWrap: 'wrap', gap: 12 }}>
-              <span><b>There are more matches for you.</b> <span className="muted">See all your matches, with what you’re missing, on Pro.</span></span>
-              <Link className="btn pri sm" to="/pricing">See all your matches on Pro</Link>
+              <span><b>There are more matches for you.</b> <span className="muted">See your top 10 matches, with what you’re missing, on Pro.</span></span>
+              <Link className="btn pri sm" to="/pricing">See your top 10 on Pro</Link>
             </div>
           )}
         </div>
