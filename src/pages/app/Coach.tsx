@@ -16,6 +16,7 @@ import BaraPose from '../../components/mascot/BaraPose'
 import { useAllowance, allowanceText } from '../../lib/useAllowance'
 import BaraPeek from '../../components/mascot/BaraPeek'
 import TipsSlideshow, { type Tip } from '../../components/TipsSlideshow'
+import { useUnsavedWork } from '../../lib/unsavedWork'
 
 type Turn = { role: 'user' | 'assistant'; content: string; suggestions?: string[] }
 type Reply = { reply: string; suggestions?: string[] }
@@ -39,6 +40,7 @@ export default function Coach() {
   const [clearing, setClearing] = useState(false)
   const [clearError, setClearError] = useState('')
   const [draft, setDraft] = useState('')
+  useUnsavedWork(draft.trim() !== '', 'You’ve typed a message that hasn’t been sent.')
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState<WorkflowFailure | null>(null)
   const [last, setLast] = useState('')

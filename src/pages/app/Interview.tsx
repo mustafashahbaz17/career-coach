@@ -19,6 +19,7 @@
 // Webhooks: interview-questions, interview-grading.
 import TipsSlideshow from '../../components/TipsSlideshow'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useUnsavedWork } from '../../lib/unsavedWork'
 import { supabase } from '../../lib/supabase'
 import { callWorkflow, type WorkflowFailure } from '../../lib/callWorkflow'
 import { useAuth } from '../../auth/AuthProvider'
@@ -158,13 +159,8 @@ function Simulator() {
     if (voice.state === 'failed' && q && !result && !review) { setTiming(false); startedAt.current = 0 }
   }, [voice.state])
 
-  // Warn before leaving mid-interview
-  useEffect(() => {
-    if (!sessionId || summary) return
-    const h = (e: BeforeUnloadEvent) => { e.preventDefault() }
-    window.addEventListener('beforeunload', h)
-    return () => window.removeEventListener('beforeunload', h)
-  }, [sessionId, summary])
+  // Warn before leaving mid-interview (closing the tab, links, Go Back)
+  useUnsavedWork(Boolean(sessionId) && !summary, 'Your interview is still in progress.')
 
   function showQuestion(index: number, text: string, n = total, s = secsNow) {
     setQ({ index, text })
