@@ -71,6 +71,9 @@ const RULE_LABEL: Record<string, string> = {
   cgpa: 'CGPA', degree: 'Degree', degree_level: 'Degree level', field: 'Field of study', graduation_year: 'Graduation year',
   gender: 'Gender', nationality: 'Nationality', age: 'Age', city: 'City', experience: 'Experience', language: 'Language',
 }
+// True when the post's deadline (YYYY-MM-DD) is before today in Pakistan time. The AI has no clock, so this is decided here, not by the model.
+const todayPK = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi' }).format(new Date())
+const deadlinePassed = (d: string) => /^\d{4}-\d{2}-\d{2}/.test(d) && d.slice(0, 10) < todayPK()
 const ruleKey = (r: Obj) => str(r.rule).toLowerCase()
 const ruleLabel = (r: Obj) => { const k = ruleKey(r); return RULE_LABEL[k] ?? (k ? k.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase()) : '') }
 const MARK = { meets: '✓', does_not_meet: '✗', unknown: '?', yes: '✓', no: '✗', unclear: '?' } as const
@@ -175,7 +178,12 @@ export default function CheckMyFit({ plan }: { plan: string | null | undefined }
               <div style={{ display: 'grid', gap: 2 }}>
                 <h3 style={{ margin: 0, overflowWrap: 'anywhere' }}>{str(reply.job.title) || 'Job opening'}</h3>
                 <span className="muted">{[str(reply.job.organisation), str(reply.job.city)].filter(Boolean).join(', ')}</span>
-                {str(reply.job.deadline) && <span className="small">Deadline: {str(reply.job.deadline)}</span>}
+                {str(reply.job.deadline) && (
+                  <span className="small">
+                    Deadline: {str(reply.job.deadline)}
+                    {deadlinePassed(str(reply.job.deadline)) && <> <span className="chip line warn-chip" style={{ fontSize: 11 }}>This deadline has passed</span></>}
+                  </span>
+                )}
               </div>
             )}
 
