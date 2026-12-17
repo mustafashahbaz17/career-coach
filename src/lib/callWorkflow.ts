@@ -33,6 +33,9 @@ export type WorkflowFailure = {
   limit?: number
   reason?: string // bad_image: no_person | not_a_photo | too_dark_or_blurry
   hint?: string // job-fit-check: which kind of bad_url / bad_input / import_failed (paste_text, not_a_link, text_too_short, nothing_sent)
+  // Set when n8n never answered properly (switched off, down, timed out, bad reply). n8n couldn't log
+  // these itself, so callWorkflow logs them through log_client_failure (supabase/24).
+  unreached?: string
 }
 
 export type WorkflowResult<T> = { ok: true; data: T } | WorkflowFailure
@@ -86,6 +89,7 @@ function failure(code: string, extra: Partial<WorkflowFailure> = {}, path?: stri
     ...(extra.limit !== undefined ? { limit: extra.limit } : {}),
     ...(extra.reason !== undefined ? { reason: extra.reason } : {}),
     ...(extra.hint !== undefined ? { hint: extra.hint } : {}),
+    ...(extra.unreached !== undefined ? { unreached: extra.unreached } : {}),
   }
 }
 
@@ -123,7 +127,7 @@ export async function callWorkflowWith<T = Record<string, unknown>>(
       json = await res.json()
     } catch {
       console.error(`n8n ${path}: reply was not JSON (HTTP ${res.status})`)
-      return failure('ai_unavailable')
+      return failure('ai_unavailable', { unreached: `Reply was not JSON (HTTP ${res.status})` })
     }
 
     if (json && typeof json === 'object' && (json as { ok?: unknown }).ok === false) {
@@ -133,7 +137,7 @@ export async function callWorkflowWith<T = Record<string, unknown>>(
 
     if (!res.ok || !json || typeof json !== 'object' || (json as { ok?: unknown }).ok !== true) {
       console.error(`n8n ${path}: unexpected reply (HTTP ${res.status})`, json)
-      return failure('ai_unavailable')
+      return failure('ai_unavailable', { unreached: `Unexpected reply (HTTP ${res.status})` })
     }
 
     const { ok: _ok, ...data } = json as Record<string, unknown>
@@ -142,7 +146,8 @@ export async function callWorkflowWith<T = Record<string, unknown>>(
   } catch (err) {
     // Timeout (abort), network down, CORS blocked, n8n offline…
     console.error(`n8n ${path}: request failed`, err)
-    return failure('ai_unavailable')
+    const timedOut = err instanceof DOMException && err.name === 'AbortError'
+    return failure('ai_unavailable', { unreached: timedOut ? 'Timed out waiting for the workflow' : 'Could not reach the workflow (network or switched off)' })
   } finally {
     clearTimeout(timer)
   }
@@ -162,6 +167,13 @@ export async function callWorkflow<T = Record<string, unknown>>(
   }
 
   const result = await callWorkflowWith<T>(import.meta.env.VITE_N8N_BASE_URL as string | undefined, token, path, body, options)
+
+  // n8n never answered properly, so it couldn't log this failure itself: log it from here so it shows
+  // in Admin → Failures. Best effort: the student sees the polite message whatever happens.
+  if (!result.ok && result.unreached && supabase) {
+    void supabase.rpc('log_client_failure', { p_workflow: path, p_error_message: result.unreached })
+      .then(({ error }) => { if (error) console.error('Logging the failure failed', error) })
+  }
 
   // Not signed in any more: sign out here. The app notices and private pages send the student to /signin.
   if (!result.ok && result.code === 'not_signed_in' && supabase) {
