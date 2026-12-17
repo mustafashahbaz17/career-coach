@@ -10,11 +10,13 @@
 //    deadline first; "Mark verified" (after ticking "I opened the link") sets verified + last_checked.
 //  - Failures: the latest failed AI runs (admin_failed_runs).
 //  - Vent safety: how many vent messages per day were labelled ok/distress/crisis (vent_safety_daily). Never the words.
+//  - Recruiter Connect (sample): see RecruiterConnect.tsx. This tab is the one exception to "no n8n": it calls recruiter-chat.
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../auth/AuthProvider'
 import ErrorNotice from '../../components/ErrorNotice'
 import { daysLeft, formatDate, todayPk } from '../../lib/deadlines'
+import RecruiterConnect from './RecruiterConnect'
 
 type Student = { id: string; email: string; full_name: string | null; university: string | null; plan: string; onboarding_step: string | null; is_admin: boolean; signed_up_at: string; last_sign_in_at: string | null; ai_runs_this_month: number; failed_runs_this_month: number; cost_pkr_this_month: number; applications: number }
 type Cost = { feature: string; runs: number; succeeded: number; failed: number; blocked_by_limit: number; success_pct: number | null; avg_latency_ms: number | null; cost_pkr: number; pkr_per_successful_run: number | null; students: number }
@@ -31,6 +33,7 @@ const TABS = [
   { key: 'opps', label: 'Opportunities' },
   { key: 'failures', label: 'Failures' },
   { key: 'vent', label: 'Vent safety' },
+  { key: 'recruiters', label: 'Recruiter Connect (sample)' },
 ] as const
 type Tab = (typeof TABS)[number]['key']
 
@@ -138,6 +141,8 @@ export default function Admin() {
           <Opportunities opps={opps} onChange={(id, ch) => setOpps((list) => list.map((x) => (x.id === id ? { ...x, ...ch } : x)))} />
         ) : tab === 'failures' ? (
           <Failures rows={fails} />
+        ) : tab === 'recruiters' ? (
+          <RecruiterConnect />
         ) : (
           <VentSafety rows={vent} />
         )}
