@@ -95,7 +95,7 @@ export default function RecruiterConnect() {
 
   return (
     <div className="stack-m rc">
-      <div className="card flat stack-s flexcol" role="note" style={{ border: '1px dashed var(--line2, #a8a29e)' }}>
+      <div className="card flat stack-s flexcol rc-note" role="note" style={{ border: '1px dashed var(--line2, #a8a29e)' }}>
         <div className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
           <span className="chip sample">Sample · admins only</span>
           <b>This is a working sample for testing, not a live feature.</b>
