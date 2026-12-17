@@ -41,6 +41,10 @@ Some features send the relevant details you have given us to an AI service, whic
 
 In interview practice, which is by voice, your microphone is used only while a question is open. Your voice goes to the voice service our course provides (the devplusops voice platform), which turns it into text. That provider records the call and keeps a transcript of it; it doesn't say for how long. You see the text and can correct it before it is scored. Career Coach itself saves only the text of your answer, never a recording.
 
+## Outfit and photo checks
+
+When you use Outfit & Photo Check, your photo is sent to our AI service for that one check and is **never saved**: not by Career Coach and not by our workflow tool. We keep only the result, such as the score, the kind of check and the date, and you can delete it from the Outfit & Photo Check page.
+
 ## Deleting your data
 
 To delete your account and data, email careercoachproject27@gmail.com from the address you signed up with and tell us you want it deleted.
