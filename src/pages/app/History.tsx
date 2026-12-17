@@ -5,7 +5,7 @@
 //  - Check my fit              job_fit_checks       (n8n job-fit-check)
 //  - CV reviews                cv_suggestions       (n8n cv-review; grouped per review)
 //  - Coach questions           coach_messages       (n8n coach-message; a question with the reply after it)
-//  - Interview practice        interview_sessions   (n8n interview-grading; report + PDF)
+//  - Interview practice        interview_sessions   (n8n interview-grading; finished sessions only, report + PDF)
 //  - Outfit & Photo checks     outfit_checks        (n8n outfit-check; score only, never a photo)
 // Each row opens to show its details. Only the student's own rows (row-level security + user_id filter).
 // Reads only. Writes: nothing. Webhooks: none.
@@ -82,7 +82,7 @@ export default function History() {
       sb.from('job_fit_checks').select('id, title, organisation, verdict, fit_score, result, created_at').eq('user_id', uid).order('created_at', { ascending: false }).limit(50),
       sb.from('cv_suggestions').select('id, ai_run_id, status, original_text, suggested_text, final_text, created_at').eq('user_id', uid).order('created_at', { ascending: false }).limit(400),
       sb.from('coach_messages').select('id, role, content, created_at').eq('user_id', uid).order('created_at', { ascending: false }).limit(120),
-      sb.from('interview_sessions').select('id, role_title, status, overall_score, report, started_at').eq('user_id', uid).order('started_at', { ascending: false }).limit(30),
+      sb.from('interview_sessions').select('id, role_title, status, overall_score, report, started_at').eq('user_id', uid).eq('status', 'completed').order('started_at', { ascending: false }).limit(30),
       sb.from('outfit_checks').select('id, mode, role_title, overall_score, band, created_at').eq('user_id', uid).order('created_at', { ascending: false }).limit(50),
     ])
     if (ir.error || li.error || t.error) {
