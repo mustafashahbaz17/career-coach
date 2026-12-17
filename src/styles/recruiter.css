@@ -1,0 +1,34 @@
+/* Admin → Recruiter Connect (sample). Cards use a warm sand shade instead of white; seaweed green only for
+   the sample notice (and, in layout B, the side column). Scoped to .rc so nothing else changes. */
+.rc .card{background:#E4DCCB;border-color:#D3C9B4;color:var(--ink)}
+.rc .card .chip.sample{background:transparent}
+.rc .card .inp{background:var(--sheet)}
+.rc .vent-msg.assistant .vent-bubble{background:var(--sheet);border-color:transparent}
+.rc .rc-firms .btn[aria-pressed=true]{background:var(--green);color:var(--on-green);border-color:var(--green)}
+
+/* The sample notice: seaweed green so it can't be missed */
+.rc .rc-note{background:var(--green);color:var(--on-green);border-color:var(--green)!important}
+.rc .rc-note :is(b,strong){color:var(--on-green)}
+.rc .rc-note .chip.sample{border-color:rgba(241,235,223,.5);color:var(--on-green)}
+
+[data-theme=dark] .rc .card{background:var(--paper-2);border-color:rgba(241,235,223,.12);color:var(--on-green)}
+[data-theme=dark] .rc .card .inp{background:var(--paper)}
+[data-theme=dark] .rc .vent-msg.assistant .vent-bubble{background:var(--paper);color:var(--on-green)}
+[data-theme=dark] .rc .rc-note{background:var(--green)}
+
+/* Layout B: the explainer cards on the right in seaweed green */
+.rc .tool-side .card{background:var(--green);color:var(--on-green);border-color:var(--green)}
+.rc .tool-side .card :is(b,strong){color:var(--on-green)}
+.rc .tool-side .card .muted{color:var(--on-green-2)}
+.rc .tool-side .card [style*="border-top"]{border-top-color:rgba(241,235,223,.18)!important}
+.rc .tool-side .card .btn.ghost{color:var(--on-green);border-color:rgba(241,235,223,.45)}
+.rc .tool-side .card .btn.ghost:hover{background:rgba(241,235,223,.1);color:var(--on-green)}
+
+/* Orange accents */
+.rc .rc-note .chip.sample{background:var(--accent);color:var(--on-accent);border:1px solid var(--accent)}
+.rc .tool-side .card > b:first-child{color:var(--accent)}
+.rc .tool-side .card .btn.ghost{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.rc .tool-side .card .btn.ghost:hover{background:var(--accent-hover);color:var(--on-accent)}
+.rc .card .chip.dark{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.rc .card .btn.ghost[href]{border:1px solid var(--accent);color:var(--ink)}
+.rc .rc-firms .btn[aria-pressed=true]{box-shadow:inset 0 -3px 0 var(--accent)}
