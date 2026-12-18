@@ -1,0 +1,286 @@
+{
+  "name": "G08 plan-upgrade",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## plan-upgrade\nThe website's **Upgrade** button (`/pricing/upgrade`). Demo only: **no payment**.\n\n**Request:** `POST /webhook/plan-upgrade`, `Authorization: Bearer <Supabase token>`, body `{\"plan\": \"free\" | \"pro\" | \"premium\"}`.\n\n**Replies:** `{ok:true, plan}` · 401 `{ok:false, code:'not_signed_in'}` · `{ok:false, code:'bad_input'}` · `{ok:false, code:'ai_unavailable', retryable:true}`.\n\nChecks the token directly (not `cc-auth-and-limits`, because plan changes have no `plan_limits` row). Sets `profiles.plan` with the service key; students can't change their own plan.\n\n**After import:** check **Check token** has the Supabase URL + anon key (same as `cc-auth-and-limits`) and **Set plan** uses *CC Supabase service*. Then switch the workflow to **Active**.",
+        "height": 380,
+        "width": 560,
+        "color": 4
+      },
+      "id": "d0530321-4c89-4abb-bbfc-e029487ae493",
+      "name": "About",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "plan-upgrade",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "https://careercoach-pk.vercel.app,https://career-coach-pink.vercel.app"
+        }
+      },
+      "id": "f5345252-ea85-4290-97c2-095bf5f53ded",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        96,
+        576
+      ],
+      "webhookId": "2f1b714b-251f-4a03-8fa5-9f1a6c9b0ff2"
+    },
+    {
+      "parameters": {
+        "url": "https://hlslkrjuaciplpeplpay.supabase.co/auth/v1/user",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "sb_publishable_HeeIrsGe1fsLbySwtP3inw_5gz9BKH6"
+            },
+            {
+              "name": "Authorization",
+              "value": "={{ $('Webhook').first().json.headers.authorization || 'Bearer none' }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "f9d1a490-8f68-41f3-aa70-34a090354f88",
+      "name": "Check token",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        320,
+        576
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"ok\": false,\n  \"code\": \"not_signed_in\"\n}",
+        "options": {
+          "responseCode": 401
+        }
+      },
+      "id": "11679ca5-9ac1-4a36-a108-09a23853ef99",
+      "name": "Reply 401",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        544,
+        784
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "67fd5240-a079-4560-8fd3-e4ef40688b40",
+              "leftValue": "={{ ['free', 'pro', 'premium'].includes($('Webhook').first().json.body?.plan) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f9e9ae7e-3455-4aeb-98cc-e993445cf731",
+      "name": "Valid plan?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        544,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"ok\": false,\n  \"code\": \"bad_input\",\n  \"retryable\": false\n}",
+        "options": {}
+      },
+      "id": "52e542da-e695-4630-994c-d3d043027706",
+      "name": "Reply bad_input",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        768,
+        736
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "profiles",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $('Check token').first().json.id }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "plan",
+              "fieldValue": "={{ $('Webhook').first().json.body.plan }}"
+            }
+          ]
+        }
+      },
+      "id": "fd1ea620-3402-4acb-aea1-79c895cf1dc3",
+      "name": "Set plan",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        768,
+        544
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "do2E3vphY4yosOMR",
+          "name": "CC Supabase service"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: true, plan: $('Webhook').first().json.body.plan } }}",
+        "options": {}
+      },
+      "id": "21525cfa-096f-425e-a38f-7644e624a275",
+      "name": "Reply ok",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        992,
+        528
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"ok\": false,\n  \"code\": \"ai_unavailable\",\n  \"retryable\": true\n}",
+        "options": {}
+      },
+      "id": "d3bd72ba-779b-414f-8da0-7957548ca8b7",
+      "name": "Reply failed",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        992,
+        720
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Check token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check token": {
+      "main": [
+        [
+          {
+            "node": "Valid plan?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply 401",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid plan?": {
+      "main": [
+        [
+          {
+            "node": "Set plan",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply bad_input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set plan": {
+      "main": [
+        [
+          {
+            "node": "Reply ok",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "OjpfAixemvQ5SBne",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "pinData": {},
+  "meta": {},
+  "tags": [],
+  "active": true,
+  "id": "sP6bHorrVGnYNB1E",
+  "versionId": "4dc110aa-ed60-4f46-ac51-b145c32a642a",
+  "activeVersionId": "4dc110aa-ed60-4f46-ac51-b145c32a642a"
+}

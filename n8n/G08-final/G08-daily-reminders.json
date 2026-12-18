@@ -1,0 +1,373 @@
+{
+  "name": "G08 daily-reminders",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## daily-reminders\nEvery day at 9:00 (Pakistan time) emails each student about tracker cards still **Saved** whose deadline is in **3 days** or **1 day**. Sends via Gmail SMTP (credential CC Gmail, app password). `email_log` stops the same reminder going out twice. No AI, so nothing goes in `ai_runs`.\n\n**After import:** credentials `CC Supabase service` and `CC Gmail`; needs `07_matches_and_emails.sql`; Settings → Error workflow → `cc-error-handler` (once it exists).",
+        "height": 260,
+        "width": 620,
+        "color": 4
+      },
+      "id": "cb50ae52-27d1-4e0a-92b1-9c0c797554ac",
+      "name": "About",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -192,
+        -304
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "6bf5825f-9d56-4101-970c-2ada4b1c6a39",
+      "name": "Every day 9:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -144,
+        320
+      ],
+      "notesInFlow": true,
+      "notes": "Runs once a day at 9:00 Asia/Karachi (set in workflow settings)"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "09a910ef-4831-4bfa-a28c-331d0d635244",
+              "name": "site_url",
+              "value": "https://careercoach-pk.vercel.app",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a67e5e74-acb3-471b-a030-d93535ec489b",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        96,
+        320
+      ],
+      "notesInFlow": true,
+      "notes": "The live site address used in email links (plus model settings where needed)"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://hlslkrjuaciplpeplpay.supabase.co/rest/v1/rpc/due_deadline_reminders",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "2f5dadf7-69cf-462c-bbea-b48401534171",
+      "name": "Get due reminders",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        336,
+        320
+      ],
+      "notesInFlow": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "do2E3vphY4yosOMR",
+          "name": "CC Supabase service"
+        }
+      },
+      "notes": "Database lists saved cards due in 3 or 1 days, reminders on, not yet emailed"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "f6423970-e0f9-4190-8082-a22ed45ab5df",
+              "leftValue": "={{ String($json.application_id ?? '') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5eb050c4-008b-4d97-8088-dab6831a40bb",
+      "name": "Any due?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        576,
+        320
+      ],
+      "notesInFlow": true,
+      "notes": "Drops the empty item when nothing is due today"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ea039aa7-aa42-4494-822d-88a450b42b7e",
+              "name": "subject",
+              "value": "={{ $json.days_left === 1 ? 'Tomorrow: ' + $json.title + ' (' + $json.organisation + ') closes' : '3 days left: ' + $json.title + ' (' + $json.organisation + ')' }}",
+              "type": "string"
+            },
+            {
+              "id": "2f4f6f9b-f92f-4b93-987a-5b60debbcbe3",
+              "name": "html",
+              "value": "=<div style=\"font-family:Arial,sans-serif;font-size:15px;color:#111827;max-width:560px\"><p>Hi {{ String($json.first_name).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }},</p><p>Your saved application <b>{{ String($json.title).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }}</b> at <b>{{ String($json.organisation).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }}</b> closes on <b>{{ DateTime.fromISO($json.deadline).toFormat('ccc, d LLL yyyy') }}</b> ({{ $json.days_left === 1 ? 'tomorrow' : 'in 3 days' }}).</p>{{ $json.apply_url ? '<p><a href=\"' + $json.apply_url + '\" style=\"background:#15803d;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none\">Open the application</a></p>' : '' }}<p>When you've applied, move the card to <b>Applied</b> in your <a href=\"{{ $('Settings').first().json.site_url }}/dashboard\">Career Coach tracker</a> and the reminders stop.</p><p style=\"color:#6b7280;font-size:12px;border-top:1px solid #e5e7eb;padding-top:12px;margin-top:24px\">You're getting this because reminders are on for this card. Turn them off on the card or in your profile.</p></div>",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6cc4bdba-128a-43b7-aa1c-cbf7636bce24",
+      "name": "Write email",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        816,
+        320
+      ],
+      "notesInFlow": true,
+      "notes": "Writes the subject and a short HTML email for each reminder"
+    },
+    {
+      "parameters": {
+        "tableId": "email_log",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "user_id",
+              "fieldValue": "={{ $('Get due reminders').item.json.user_id }}"
+            },
+            {
+              "fieldId": "application_id",
+              "fieldValue": "={{ $('Get due reminders').item.json.application_id }}"
+            },
+            {
+              "fieldId": "kind",
+              "fieldValue": "={{ $('Get due reminders').item.json.kind }}"
+            },
+            {
+              "fieldId": "status",
+              "fieldValue": "sent"
+            }
+          ]
+        }
+      },
+      "id": "f1d0c32b-45a6-494e-9387-371c9964ca57",
+      "name": "Log sent",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1296,
+        224
+      ],
+      "notesInFlow": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "do2E3vphY4yosOMR",
+          "name": "CC Supabase service"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "notes": "Records the email so this reminder is never sent again"
+    },
+    {
+      "parameters": {
+        "tableId": "email_log",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "user_id",
+              "fieldValue": "={{ $('Get due reminders').item.json.user_id }}"
+            },
+            {
+              "fieldId": "application_id",
+              "fieldValue": "={{ $('Get due reminders').item.json.application_id }}"
+            },
+            {
+              "fieldId": "kind",
+              "fieldValue": "={{ $('Get due reminders').item.json.kind }}"
+            },
+            {
+              "fieldId": "status",
+              "fieldValue": "failed"
+            },
+            {
+              "fieldId": "error_message",
+              "fieldValue": "={{ String($json.error?.message ?? $json.error ?? 'send failed').slice(0, 500) }}"
+            }
+          ]
+        }
+      },
+      "id": "5147f372-ca0e-4268-84de-a90eee95dc6d",
+      "name": "Log failed",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1296,
+        448
+      ],
+      "notesInFlow": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "do2E3vphY4yosOMR",
+          "name": "CC Supabase service"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "notes": "Records a failed send for the admin page (it stays due, so the next run tries again)"
+    },
+    {
+      "parameters": {
+        "fromEmail": "Career Coach <careercoachproject27@gmail.com>",
+        "toEmail": "={{ $('Get due reminders').item.json.email }}",
+        "subject": "={{ $json.subject }}",
+        "html": "={{ $json.html }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1024,
+        288
+      ],
+      "id": "0fea019d-2c2b-4b84-bd81-9d43f358b2e2",
+      "name": "Send reminder",
+      "webhookId": "5fdbd260-5d32-431f-b52e-2a07d8b66636",
+      "notesInFlow": true,
+      "credentials": {
+        "smtp": {
+          "id": "vgev2DvswvcjOycJ",
+          "name": "CC Gmail"
+        }
+      },
+      "onError": "continueErrorOutput",
+      "notes": "Sends the reminder email from the project Gmail (SMTP, CC Gmail) to the student"
+    }
+  ],
+  "connections": {
+    "Every day 9:00": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Get due reminders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get due reminders": {
+      "main": [
+        [
+          {
+            "node": "Any due?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any due?": {
+      "main": [
+        [
+          {
+            "node": "Write email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write email": {
+      "main": [
+        [
+          {
+            "node": "Send reminder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send reminder": {
+      "main": [
+        [
+          {
+            "node": "Log sent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "OjpfAixemvQ5SBne",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false,
+    "timezone": "Asia/Karachi"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": [],
+  "active": true,
+  "id": "BT4BItxZ6Mruz8GG",
+  "versionId": "0cbb242d-8a56-4bd8-b6a4-3b8206d6c4bb",
+  "activeVersionId": "0cbb242d-8a56-4bd8-b6a4-3b8206d6c4bb"
+}
