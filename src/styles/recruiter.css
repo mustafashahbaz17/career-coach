@@ -1,23 +1,23 @@
 /* Admin → Recruiter Connect (sample). Cards use a warm sand shade instead of white; seaweed green only for
    the sample notice (and, in layout B, the side column). Scoped to .rc so nothing else changes. */
-.rc .card{background:#E4DCCB;border-color:#D3C9B4;color:var(--ink)}
+.rc .card{background:#E4DCCB!important;border-color:#D3C9B4;color:var(--ink)}
 .rc .card .chip.sample{background:transparent}
 .rc .card .inp{background:var(--sheet)}
 .rc .vent-msg.assistant .vent-bubble{background:var(--sheet);border-color:transparent}
 .rc .rc-firms .btn[aria-pressed=true]{background:var(--green);color:var(--on-green);border-color:var(--green)}
 
 /* The sample notice: seaweed green so it can't be missed */
-.rc .rc-note{background:var(--green);color:var(--on-green);border-color:var(--green)!important}
+.rc .rc-note{background:var(--green)!important;color:var(--on-green);border-color:var(--green)!important}
 .rc .rc-note :is(b,strong){color:var(--on-green)}
 .rc .rc-note .chip.sample{border-color:rgba(241,235,223,.5);color:var(--on-green)}
 
-[data-theme=dark] .rc .card{background:var(--paper-2);border-color:rgba(241,235,223,.12);color:var(--on-green)}
+[data-theme=dark] .rc .card{background:var(--paper-2)!important;border-color:rgba(241,235,223,.12);color:var(--on-green)}
 [data-theme=dark] .rc .card .inp{background:var(--paper)}
 [data-theme=dark] .rc .vent-msg.assistant .vent-bubble{background:var(--paper);color:var(--on-green)}
-[data-theme=dark] .rc .rc-note{background:var(--green)}
+[data-theme=dark] .rc .rc-note{background:var(--green)!important}
 
 /* Layout B: the explainer cards on the right in seaweed green */
-.rc .tool-side .card{background:var(--green);color:var(--on-green);border-color:var(--green)}
+.rc .tool-side .card{background:var(--green)!important;color:var(--on-green);border-color:var(--green)}
 .rc .tool-side .card :is(b,strong){color:var(--on-green)}
 .rc .tool-side .card .muted{color:var(--on-green-2)}
 .rc .tool-side .card [style*="border-top"]{border-top-color:rgba(241,235,223,.18)!important}
