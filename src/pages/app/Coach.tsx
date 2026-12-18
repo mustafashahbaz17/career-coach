@@ -29,6 +29,11 @@ const STARTERS = [
   'What should I do this week to get ready for recruitment season?',
 ]
 
+// The coach model sometimes marks words as **bold**. Show them bold instead of as raw stars; any stray ** left over is dropped.
+function withBold(text: string) {
+  return text.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part.replace(/\*\*/g, '')))
+}
+
 export default function Coach() {
   const { session } = useAuth()
   const uid = session?.user.id
@@ -136,7 +141,7 @@ export default function Coach() {
               <div key={i} className={`vent-msg ${t.role}`}>
                 <div className="vent-row">
                   {t.role === 'assistant' && <BaraPose pose="hello" size={34} motion="none" className="vent-avatar" />}
-                  <div className="vent-bubble"><span className="sr-only">{t.role === 'user' ? 'You said: ' : 'Coach said: '}</span>{t.content}</div>
+                  <div className="vent-bubble"><span className="sr-only">{t.role === 'user' ? 'You said: ' : 'Coach said: '}</span>{t.role === 'assistant' ? withBold(t.content) : t.content}</div>
                 </div>
               </div>
             ))}
